@@ -1,0 +1,8 @@
+node_modules
+dist
+.husky
+pnpm-lock.yaml
+package-lock.json
+yarn.lock
+*.min.js
+*.min.css
