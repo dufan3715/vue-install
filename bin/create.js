@@ -249,12 +249,25 @@ const createFeatureConfig = () => {
       include: [path.resolve(__dirname, './src/**/locales/**')],
     })`
       viteConfigTs = viteConfigTs.replace(viteConfigPluginsRegex, `plugins: [${vueI18nPlugin},$1]`)
+      viteConfigTs = viteConfigTs.replace(autoImportImportsRegex, `imports: [$1, 'vue-i18n']`)
       fs.writeFileSync(viteConfigPath, viteConfigTs)
 
       const tsconfigAppPath = path.join(targetDir, 'tsconfig.app.json')
       const tsconfigApp = fs.readJsonSync(tsconfigAppPath)
       tsconfigApp.compilerOptions.types.push('@intlify/unplugin-vue-i18n/messages')
       fs.writeJsonSync(tsconfigAppPath, tsconfigApp, { spaces: 2 })
+
+      const mainTsPath = path.join(targetDir, 'src/main.ts')
+      let mainTs = fs.readFileSync(mainTsPath, 'utf-8')
+      const importI18n = `import i18n from '@/i18n'`
+      const use = `app.use(i18n)`
+      mainTs = `${importI18n}\n${mainTs}`.replace(/(app.mount\()/, `${use}\n$1`)
+      fs.writeFileSync(mainTsPath, mainTs)
+
+      const vscodeExtensionsPath = path.join(targetDir, '.vscode/extensions.json')
+      const vscodeExtensions = fs.readJsonSync(vscodeExtensionsPath)
+      vscodeExtensions.recommendations.push('lokalise.i18n-ally')
+      fs.writeJsonSync(vscodeExtensionsPath, vscodeExtensions, { spaces: 2 })
     },
 
     unpluginVueRouter: async (selected, targetDir) => {
@@ -534,7 +547,7 @@ const createPromptSystem = (featureConfig) => {
 
       // 所有步骤完成后显示完整的历史界面
       renderInterface()
-      console.log(`${chalk.green('└')} End`)
+      console.log(`${chalk.green('└')} Done`)
 
       return state
     } catch (error) {

@@ -11,8 +11,6 @@ const __dirname = path.dirname(__filename)
 const projectRoot = path.resolve(__dirname, '..')
 
 try {
-  console.log('🔧 配置 husky Git hooks 中...')
-
   // 检查是否在Git仓库中
   try {
     execSync('git rev-parse --git-dir', { stdio: 'ignore' })
@@ -20,6 +18,20 @@ try {
     console.warn('⚠️  未检测到 Git 仓库，跳过 husky 配置。')
     console.log('ℹ️  如需启用 Git hooks，请先执行：git init && npm install')
     process.exit(0)
+  }
+
+  // 检查 husky 是否已初始化
+  try {
+    const currentHooksPath = execSync('git config core.hooksPath', {
+      encoding: 'utf-8',
+      stdio: 'pipe'
+    }).trim()
+
+    if (currentHooksPath === '.husky') {
+      process.exit(0)
+    }
+  } catch (checkError) {
+    // 如果未设置 hooks 路径，忽略错误，继续初始化
   }
 
   // 设置 Git hooks 路径为相对路径（husky标准方式）

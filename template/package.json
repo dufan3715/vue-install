@@ -8,8 +8,9 @@
     "build": "vue-tsc -b && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
-    "lint:style": "stylelint \"**/*.{css,scss,vue}\"",
+    "lint:style": "stylelint \"**/*.{css,scss,less,vue}\"",
     "format": "prettier --write .",
+    "clean": "rm -rf node_modules **/*/node_modules",
     "postinstall": "node .husky/install.mjs"
   },
   "dependencies": {

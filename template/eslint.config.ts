@@ -6,6 +6,7 @@ import eslintPluginVue from 'eslint-plugin-vue'
 import importPlugin from 'eslint-plugin-import'
 import globals from 'globals'
 import ts from 'typescript-eslint'
+import autoImportGlobals from './.eslintrc-auto-import.json'
 
 export default defineConfig(
   { ignores: ['*.d.ts', 'node_modules', '**/dist'] },
@@ -27,6 +28,12 @@ export default defineConfig(
       'vue/multi-word-component-names': 'off',
       'vue/require-default-prop': 'warn',
       'vue/no-unused-vars': 'warn',
+    },
+  },
+  {
+    files: ['**/*.{vue,ts,js,tsx,jsx}'],
+    languageOptions: {
+      globals: autoImportGlobals.globals,
     },
   },
   {
