@@ -1,43 +1,39 @@
 import eslint from '@eslint/js'
-import { defineConfig } from 'eslint/config'
 import eslintConfigPrettier from 'eslint-config-prettier'
 import eslintPluginPrettier from 'eslint-plugin-prettier/recommended'
-import eslintPluginVue from 'eslint-plugin-vue'
-import importPlugin from 'eslint-plugin-import'
 import globals from 'globals'
-import typescriptEslint from 'typescript-eslint'
 
-export default defineConfig(
-  { ignores: ['*.d.ts', '**/dist'] },
+export default [
+  { ignores: ['**/dist', '**/.husky/**'] },
   {
-    plugins: {
-      import: importPlugin,
-    },
-    extends: [
-      eslint.configs.recommended,
-      ...typescriptEslint.configs.recommendedTypeChecked,
-      ...typescriptEslint.configs.stylisticTypeChecked,
-      ...eslintPluginVue.configs['flat/recommended'],
-    ],
-    files: ['**/*.{ts,vue}'],
-    languageOptions: {
-      ecmaVersion: 'latest',
-      sourceType: 'module',
-      globals: globals.browser,
-      parserOptions: {
-        parser: typescriptEslint.parser,
-        projectService: true,
-        extraFileExtensions: ['.vue'],
-      },
-    },
+    extends: [eslint.configs.recommended],
     rules: {
-      'vue/multi-word-component-names': 'off',
-      '@typescript-eslint/no-explicit-any': 'warn',
-      '@typescript-eslint/no-unused-vars': 'warn',
       'no-console': 'warn',
       'no-debugger': 'warn',
     },
   },
+  // CLI工具特殊配置 - bin目录
+  {
+    files: ['bin/**/*.js'],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
+    },
+    rules: {
+      'no-console': 'off', // CLI工具需要console输出
+    },
+  },
   eslintConfigPrettier,
-  eslintPluginPrettier
-)
+  eslintPluginPrettier,
+  // 特殊配置 - 忽略husky生成的脚本
+  {
+    files: ['**/.husky/install.mjs'],
+    languageOptions: {
+      globals: {
+        console: 'readonly',
+        process: 'readonly',
+      },
+    },
+  },
+]
