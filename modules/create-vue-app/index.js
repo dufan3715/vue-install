@@ -1,7 +1,4 @@
-#!/usr/bin/env node
-
-import { Command } from 'commander'
-import { checkbox, input, confirm } from '@inquirer/prompts'
+import { checkbox, input } from '@inquirer/prompts'
 import fs from 'fs-extra'
 import path from 'path'
 import { fileURLToPath } from 'url'
@@ -10,7 +7,6 @@ import ora from 'ora'
 import chalk from 'chalk'
 import { pastel } from 'gradient-string'
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const viteConfigPluginsRegex = /plugins:\s*\[([^\]]*)\]/
 const autoImportImportsRegex = /imports:\s*\[([^\]]*)\]/
 
@@ -69,9 +65,8 @@ async function initPackageJson(targetDir) {
 const createFeatureConfig = () => {
   const allFeatures = [
     {
-      id: 'project-name',
       title: '项目名称',
-      description: '请输入Vue项目的名称（支持中英文、数字、下划线，tab键填充默认值）',
+      description: '请输入Vue项目的名称（tab键填充默认值）',
       type: 'input',
       field: 'projectName',
       defaultValue: 'qin-vue-project',
@@ -85,7 +80,6 @@ const createFeatureConfig = () => {
       inputTheme: globalThemes.inputTheme,
     },
     {
-      id: 'base-features',
       title: '基础功能',
       description: '选择项目的基础功能 (↑/↓切换，空格选择，a全选，回车确认)',
       type: 'checkbox',
@@ -112,7 +106,6 @@ const createFeatureConfig = () => {
       checkboxTheme: globalThemes.checkboxTheme,
     },
     {
-      id: 'router-enhancement',
       title: '路由增强功能',
       description: '选择路由系统的增强功能 (↑/↓切换，空格选择，a全选，回车确认)',
       type: 'checkbox',
@@ -129,7 +122,6 @@ const createFeatureConfig = () => {
       checkboxTheme: globalThemes.checkboxTheme,
     },
     {
-      id: 'style-tools',
       title: '样式工具',
       description: '选择CSS预处理器和样式框架 (↑/↓切换，空格选择，a全选，回车确认)',
       type: 'checkbox',
@@ -148,7 +140,6 @@ const createFeatureConfig = () => {
       checkboxTheme: globalThemes.checkboxTheme,
     },
     {
-      id: 'ui-libraries',
       title: 'UI组件库',
       description: '选择Vue UI组件库 (↑/↓切换，空格选择，a全选，回车确认)',
       type: 'checkbox',
@@ -173,11 +164,6 @@ const createFeatureConfig = () => {
 
   // 获取步骤配置
   const getSteps = () => allFeatures
-  const getBaseFeatures = () => allFeatures.find((f) => f.id === 'base-features')?.choices || []
-  const getRouterEnhancement = () =>
-    allFeatures.find((f) => f.id === 'router-enhancement')?.choices || []
-  const getStyleTools = () => allFeatures.find((f) => f.id === 'style-tools')?.choices || []
-  const getUILibraries = () => allFeatures.find((f) => f.id === 'ui-libraries')?.choices || []
 
   // 功能处理映射
   const featureHandlers = {
@@ -398,7 +384,6 @@ const createFeatureConfig = () => {
       ...(answers.uiLibraries || []),
     ]
 
-    // 顺序执行以避免竞态条件
     for (const feature of selectedFeatures) {
       if (featureHandlers[feature]) {
         await featureHandlers[feature](true, targetDir)
@@ -408,10 +393,6 @@ const createFeatureConfig = () => {
 
   return {
     getSteps,
-    getBaseFeatures,
-    getRouterEnhancement,
-    getStyleTools,
-    getUILibraries,
     applyFeatures,
   }
 }
@@ -419,15 +400,11 @@ const createFeatureConfig = () => {
 // 交互系统
 const createPromptSystem = (featureConfig) => {
   const steps = featureConfig.getSteps()
-
-  // 历史记录存储
   let history = []
 
-  // 添加历史记录
   const addToHistory = (stepIndex, result) => {
     const step = steps[stepIndex]
     if (Array.isArray(result)) {
-      // 多选结果
       const selectedNames = result
         .map((sel) => step.choices.find((c) => c.value === sel)?.name)
         .filter(Boolean)
@@ -446,12 +423,9 @@ const createPromptSystem = (featureConfig) => {
     }
   }
 
-  // 生成完整界面的渲染函数
   const renderInterface = (showFailed = false) => {
     console.clear()
-
-    // 标题框
-    console.log(chalk.green('┌ ') + pastel('Create Vue Template - 开箱即用的vue项目创建工具'))
+    console.log(chalk.green('┌ ') + pastel('Create Vue App - Vue项目创建工具'))
     console.log(chalk.green('│'))
     console.log(chalk.green('◇'), chalk.green(`基础配置集成:`))
     console.log(`${chalk.green('│')}  构建工具- ${chalk.blueBright('vite (rolldown)')}`)
@@ -465,7 +439,6 @@ const createPromptSystem = (featureConfig) => {
     )
     console.log(chalk.green('│'))
 
-    // 显示历史记录（已完成的步骤）
     history.forEach((item) => {
       console.log(chalk.gray(`${item.symbol} ${item.question}`))
       console.log(
@@ -473,18 +446,10 @@ const createPromptSystem = (featureConfig) => {
       )
       console.log(chalk.green('│'))
     })
-
-    // 如果失败显示，先显示选项（如果适用），然后显示└和取消提示
-    if (showFailed) {
-      console.log(`${chalk.green('└')} ${chalk.red('✖ 操作取消')}`)
-    }
   }
 
-  // 主交互函数
   const promptUser = async () => {
-    // 重置历史记录
     history = []
-
     const state = {
       baseFeatures: [],
       routerEnhancement: [],
@@ -498,19 +463,15 @@ const createPromptSystem = (featureConfig) => {
     try {
       while (currentStep < totalSteps) {
         const step = steps[currentStep]
-
-        // 检查条件是否满足（比如路由增强是否需要Vue Router）
         if (step.condition && !step.condition(state)) {
           currentStep++
           continue
         }
 
         let result
-        // 渲染完整界面
         renderInterface()
 
         if (step.type === 'input') {
-          // 输入类型的步骤
           result = await input({
             message: `${chalk.gray(step.title)}: ${chalk.gray(step.description)}\n${chalk.green('│')}`,
             validate: step.inputValidation,
@@ -518,7 +479,6 @@ const createPromptSystem = (featureConfig) => {
             theme: step.inputTheme,
           })
         } else {
-          // 选择类型的步骤
           const choices = step.choices.map((choice) => ({
             name: choice.name,
             value: choice.value,
@@ -527,7 +487,6 @@ const createPromptSystem = (featureConfig) => {
               (step.defaultChecked && step.defaultChecked.includes(choice.value)),
             description: choice.description,
           }))
-
           result = await checkbox({
             message: `${chalk.gray(step.title)}: ${chalk.gray(step.description)}`,
             choices: choices,
@@ -535,31 +494,26 @@ const createPromptSystem = (featureConfig) => {
           })
         }
 
-        // 处理状态和历史记录
-
         state[step.field] = result
-
         addToHistory(currentStep, result)
-
-        // 进入下一步
         currentStep++
       }
 
-      // 所有步骤完成后显示完整的历史界面
       renderInterface()
       console.log(`${chalk.green('└')} Done`)
-
       return state
     } catch (error) {
-      // 保存当前状态以显示取消界面
-      renderInterface(true)
-      process.exit(0)
+      console.log(chalk.green('│'))
+      if (error.message?.includes('User force closed')) {
+        console.log(`${chalk.green('└')} ${chalk.red('✖ 操作取消')}`)
+      } else {
+        console.log(`${chalk.green('└')} ${chalk.red(error.message)}`)
+      }
+      process.exit(1)
     }
   }
 
-  return {
-    promptUser,
-  }
+  return { promptUser }
 }
 
 // 项目创建系统
@@ -567,26 +521,22 @@ const createProject = (answers) => {
   const projectName = answers.projectName
   const projectPath = path.join(process.cwd(), projectName)
 
-  // 创建项目结构函数
   const createProjectStructure = async (targetDir) => {
     const spinner = ora('正在创建项目结构...').start()
 
     try {
-      // 检查目标目录是否存在
       if (fs.existsSync(targetDir)) {
         throw new Error(`目录 ${projectName} 已存在！`)
       }
 
       fs.mkdirSync(targetDir)
 
-      // 复制模板文件
-      const templateDir = path.join(__dirname, '..', 'template')
+      // 复制模板文件 - 使用正确的相对路径
+      const currentDir = path.dirname(fileURLToPath(import.meta.url))
+      const templateDir = path.join(currentDir, 'template')
       fs.copySync(templateDir, targetDir)
 
-      // 配置基础项目
       await initPackageJson(targetDir)
-
-      // 应用选中的功能
       const featureConfig = createFeatureConfig()
       await featureConfig.applyFeatures(answers, targetDir)
 
@@ -597,14 +547,11 @@ const createProject = (answers) => {
     }
   }
 
-  // 主执行函数
   const run = async () => {
-    console.log(chalk.blue(`\n🚀 创建项目: ${projectName}\n`))
-    console.log()
+    console.log(chalk.blue(`\n🚀 创建Vue项目: ${projectName}\n`))
 
     try {
       await createProjectStructure(projectPath)
-
       console.log(chalk.green('✅ 项目配置完成！\n'))
       console.log(
         chalk.yellow(
@@ -619,26 +566,14 @@ const createProject = (answers) => {
     }
   }
 
-  return {
-    run,
-  }
+  return { run }
 }
 
-const program = new Command()
+export default async () => {
+  const featureConfig = createFeatureConfig()
+  const promptSystem = createPromptSystem(featureConfig)
+  const answers = await promptSystem.promptUser()
 
-program
-  .name('qin-vue-project')
-  .description('创建一个新的 Vue 3 项目，支持自定义功能配置')
-  .version('1.0.0')
-  .action(async () => {
-    // 创建功能配置和交互系统
-    const featureConfig = createFeatureConfig()
-    const promptSystem = createPromptSystem(featureConfig)
-    const answers = await promptSystem.promptUser()
-
-    // 创建项目
-    const project = createProject(answers)
-    await project.run()
-  })
-
-program.parse()
+  const project = createProject(answers)
+  await project.run()
+}

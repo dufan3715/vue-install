@@ -10,8 +10,8 @@
     "lint": "eslint .",
     "lint:style": "stylelint \"**/*.{css,scss,less,vue}\"",
     "format": "prettier --write .",
-    "clean": "rm -rf node_modules **/*/node_modules",
-    "postinstall": "node .husky/install.mjs"
+    "prepare": "husky install",
+    "clean": "rm -rf node_modules **/*/node_modules"
   },
   "dependencies": {
     "vue": "^3.5.24"

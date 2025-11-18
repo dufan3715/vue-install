@@ -4,7 +4,7 @@ import eslintPluginPrettier from 'eslint-plugin-prettier/recommended'
 import globals from 'globals'
 
 export default [
-  { ignores: ['**/dist', '**/.husky/**'] },
+  { ignores: ['**/dist'] },
   {
     extends: [eslint.configs.recommended],
     rules: {
@@ -26,14 +26,4 @@ export default [
   },
   eslintConfigPrettier,
   eslintPluginPrettier,
-  // 特殊配置 - 忽略husky生成的脚本
-  {
-    files: ['**/.husky/install.mjs'],
-    languageOptions: {
-      globals: {
-        console: 'readonly',
-        process: 'readonly',
-      },
-    },
-  },
 ]

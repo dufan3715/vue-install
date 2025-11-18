@@ -1,13 +1,13 @@
 {
-  "name": "create-qin-vue-template",
-  "version": "1.0.0",
+  "name": "@qin-ui/install",
+  "version": "0.1.0",
   "description": "Create a new Vue 3 project with customizable features",
   "type": "module",
   "bin": {
-    "create-qin-vue-template": "./bin/create.js"
+    "qin-ui-install": "./bin/install.js"
   },
   "scripts": {
-    "prepare": "chmod +x ./bin/create.js",
+    "prepare": "chmod +x ./bin/install.js",
     "lint": "eslint .",
     "lint:style": "stylelint \"**/*.{css,scss,vue}\"",
     "format": "prettier --write ."
@@ -42,6 +42,12 @@
     "node": "22.21.1"
   },
   "dependencies": {
-    "gradient-string": "^3.0.0"
+    "@inquirer/prompts": "^7.10.1",
+    "chalk": "^5.3.0",
+    "commander": "^12.0.0",
+    "fs-extra": "^11.0.0",
+    "gradient-string": "^3.0.0",
+    "inquirer-file-selector": "^1.0.1",
+    "ora": "^8.1.0"
   }
 }

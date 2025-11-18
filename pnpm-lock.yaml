@@ -8,9 +8,27 @@ importers:
 
   .:
     dependencies:
+      '@inquirer/prompts':
+        specifier: ^7.10.1
+        version: 7.10.1(@types/node@24.10.0)
+      chalk:
+        specifier: ^5.3.0
+        version: 5.6.2
+      commander:
+        specifier: ^12.0.0
+        version: 12.1.0
+      fs-extra:
+        specifier: ^11.0.0
+        version: 11.3.2
       gradient-string:
         specifier: ^3.0.0
         version: 3.0.0
+      inquirer-file-selector:
+        specifier: ^1.0.1
+        version: 1.0.1(@types/node@24.10.0)
+      ora:
+        specifier: ^8.1.0
+        version: 8.2.0
     devDependencies:
       '@commitlint/cli':
         specifier: ^20.1.0
@@ -21,15 +39,6 @@ importers:
       '@eslint/js':
         specifier: ^9.39.1
         version: 9.39.1
-      '@inquirer/prompts':
-        specifier: ^7.10.1
-        version: 7.10.1(@types/node@24.10.0)
-      chalk:
-        specifier: ^5.3.0
-        version: 5.6.2
-      commander:
-        specifier: ^12.0.0
-        version: 12.1.0
       eslint:
         specifier: ^9.39.1
         version: 9.39.1(jiti@2.6.1)
@@ -39,9 +48,6 @@ importers:
       eslint-plugin-prettier:
         specifier: ^5.5.4
         version: 5.5.4(eslint-config-prettier@10.1.8(eslint@9.39.1(jiti@2.6.1)))(eslint@9.39.1(jiti@2.6.1))(prettier@3.6.2)
-      fs-extra:
-        specifier: ^11.0.0
-        version: 11.3.2
       globals:
         specifier: ^16.5.0
         version: 16.5.0
@@ -51,9 +57,6 @@ importers:
       lint-staged:
         specifier: ^16.2.6
         version: 16.2.6
-      ora:
-        specifier: ^8.1.0
-        version: 8.2.0
       prettier:
         specifier: ^3.6.2
         version: 3.6.2
@@ -712,6 +715,15 @@ packages:
   ini@4.1.1:
     resolution: {integrity: sha512-QQnnxNyfvmHFIsj7gkPcYymR8Jdw/o7mp5ZFihxn6h8Ci6fh3Dx4E1gPjpQEpIuPo9XVNY/ZUwh4BPMjGyL01g==}
     engines: {node: ^14.17.0 || ^16.13.0 || >=18.0.0}
+
+  inquirer-file-selector@1.0.1:
+    resolution: {integrity: sha512-7h5ENqokfj7ywkwLzB1mm8/W8iSYE92TRkRvclN7kyM9g8uAqpAh+AMogHKFuCJaPUVOFEZ0rvnHZZ8JOkn0ug==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      '@types/node': '>=20'
+    peerDependenciesMeta:
+      '@types/node':
+        optional: true
 
   is-arrayish@0.2.1:
     resolution: {integrity: sha512-zz06S8t0ozoDXMG+ube26zeCTNXcKIPJZJi8hBrF4idCLms4CG9QtK7qBl1boi5ODzFpjswb5JPmHCbMpjaYzg==}
@@ -1808,6 +1820,15 @@ snapshots:
   imurmurhash@0.1.4: {}
 
   ini@4.1.1: {}
+
+  inquirer-file-selector@1.0.1(@types/node@24.10.0):
+    dependencies:
+      '@inquirer/core': 10.3.2(@types/node@24.10.0)
+      '@inquirer/figures': 1.0.15
+      '@inquirer/type': 3.0.10(@types/node@24.10.0)
+      chalk: 5.6.2
+    optionalDependencies:
+      '@types/node': 24.10.0
 
   is-arrayish@0.2.1: {}
 
