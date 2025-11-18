@@ -7,4 +7,10 @@ export default {
   semi: false,
   singleQuote: true,
   printWidth: 100,
+  overrides: [
+    {
+      files: '*.json',
+      options: { printWidth: 60 },
+    },
+  ],
 }

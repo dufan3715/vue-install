@@ -10,5 +10,10 @@
     "allowImportingTsExtensions": false,
     "verbatimModuleSyntax": false
   },
-  "include": ["vite.config.*", "eslint.config.*", "stylelint.config.*", "prettier.config.*"]
+  "include": [
+    "vite.config.*",
+    "eslint.config.*",
+    "stylelint.config.*",
+    "prettier.config.*"
+  ]
 }
