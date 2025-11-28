@@ -411,19 +411,19 @@ const createPromptSystem = (featureConfig) => {
         .join('、')
       history.push({
         symbol: chalk.green('◇'),
-        question: chalk.green(step.title + ':'),
+        question: chalk.green(step.title + '：'),
         answer: selectedNames,
       })
     } else if (typeof result === 'string') {
       history.push({
         symbol: chalk.green('◇'),
-        question: chalk.green(step.title + ':'),
+        question: chalk.green(step.title + '：'),
         answer: result,
       })
     }
   }
 
-  const renderInterface = (showFailed = false) => {
+  const renderInterface = () => {
     console.clear()
     console.log(chalk.green('┌ ') + pastel('Create Vue App - Vue项目创建工具'))
     console.log(chalk.green('│'))
@@ -440,7 +440,7 @@ const createPromptSystem = (featureConfig) => {
     console.log(chalk.green('│'))
 
     history.forEach((item) => {
-      console.log(chalk.gray(`${item.symbol} ${item.question}`))
+      console.log(chalk.green(`${item.symbol} ${item.question}`))
       console.log(
         `${chalk.green('│')}  ${item.answer ? chalk.blueBright(item.answer) : chalk.redBright('None')}`,
       )
@@ -473,7 +473,7 @@ const createPromptSystem = (featureConfig) => {
 
         if (step.type === 'input') {
           result = await input({
-            message: `${chalk.gray(step.title)}: ${chalk.gray(step.description)}\n${chalk.green('│')}`,
+            message: `${chalk.green(step.title + '：')}${chalk.green(step.description)}\n${chalk.green('│')}`,
             validate: step.inputValidation,
             default: step.defaultValue,
             theme: step.inputTheme,
@@ -488,7 +488,7 @@ const createPromptSystem = (featureConfig) => {
             description: choice.description,
           }))
           result = await checkbox({
-            message: `${chalk.gray(step.title)}: ${chalk.gray(step.description)}`,
+            message: `${chalk.green(step.title + '：')}${chalk.green(step.description)}`,
             choices: choices,
             theme: step.checkboxTheme,
           })
@@ -500,7 +500,7 @@ const createPromptSystem = (featureConfig) => {
       }
 
       renderInterface()
-      console.log(`${chalk.green('└')} Done`)
+      console.log(chalk.green('└'), chalk.green('Done!'))
       return state
     } catch (error) {
       console.log(chalk.green('│'))
@@ -555,11 +555,13 @@ const createProject = (answers) => {
       console.log(chalk.green('✅ 项目配置完成！\n'))
       console.log(
         chalk.yellow(
-          '⚠️  git仓库未初始化或依赖未安装，husky未初始化，你可以执行以下命令进行初始化：\n',
+          '⚠️  git仓库未初始化或依赖未安装，husky未能完成初始化，你可以执行以下命令进行初始化：\n',
         ),
       )
-      console.log(chalk.greenBright(`  cd ${projectName} && git init && pnpm install`))
-      console.log()
+      console.log(chalk.whiteBright(`   cd ${projectName} && git init && pnpm install\n`))
+      console.log(
+        chalk.black(`   注意：需先执行git init初始化仓库，然后再执行pnpm install安装依赖\n`),
+      )
     } catch (error) {
       console.error(chalk.red('❌ 配置失败:'), error.message)
       process.exit(1)
@@ -573,7 +575,6 @@ export default async () => {
   const featureConfig = createFeatureConfig()
   const promptSystem = createPromptSystem(featureConfig)
   const answers = await promptSystem.promptUser()
-
   const project = createProject(answers)
   await project.run()
 }
