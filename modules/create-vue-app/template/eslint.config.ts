@@ -1,49 +1,48 @@
+// eslint.config.ts
 import js from '@eslint/js'
+import configPrettier from 'eslint-config-prettier'
+import pluginPrettier from 'eslint-plugin-prettier/recommended'
+import pluginVue from 'eslint-plugin-vue'
 import { defineConfig } from 'eslint/config'
-import eslintConfigPrettier from 'eslint-config-prettier'
-import eslintPluginPrettier from 'eslint-plugin-prettier/recommended'
-import eslintPluginVue from 'eslint-plugin-vue'
-import importPlugin from 'eslint-plugin-import'
 import globals from 'globals'
-import ts from 'typescript-eslint'
-import autoImportGlobals from './.eslintrc-auto-import.json'
+import tseslint from 'typescript-eslint'
+import vueEslintParser from 'vue-eslint-parser'
+import autoImports from './.eslintrc-auto-import.json'
 
-export default defineConfig(
-  { ignores: ['*.d.ts', 'node_modules', '**/dist'] },
-  { plugins: { import: importPlugin } },
+export default defineConfig([
+  { ignores: ['*.d.ts', 'node_modules', '**/dist', 'eslint.config.ts'] },
   js.configs.recommended,
-  ...ts.configs.recommended,
+  tseslint.configs.recommended,
+  pluginVue.configs['flat/recommended'],
+  pluginPrettier,
   {
-    extends: [...eslintPluginVue.configs['flat/recommended']],
-    files: ['*.vue', '**/*.vue'],
     languageOptions: {
-      ecmaVersion: 'latest',
-      sourceType: 'module',
-      globals: globals.browser,
+      globals: {
+        ...globals.browser,
+        ...autoImports.globals,
+      },
+    },
+    rules: {
+      'no-unused-vars': 'off',
+      'no-console': 'warn',
+      'no-debugger': 'warn',
+      '@typescript-eslint/no-unused-vars': 'warn',
+      '@typescript-eslint/no-explicit-any': 'off',
+    },
+  },
+  {
+    files: ['**/*.vue'],
+    languageOptions: {
+      parser: vueEslintParser,
       parserOptions: {
-        parser: ts.parser,
+        parser: tseslint.parser,
+        extraFileExtensions: ['.vue'],
       },
     },
     rules: {
       'vue/multi-word-component-names': 'off',
-      'vue/require-default-prop': 'warn',
-      'vue/no-unused-vars': 'warn',
+      'vue/no-v-html': 'off',
     },
   },
-  {
-    files: ['**/*.{vue,ts,js,tsx,jsx}'],
-    languageOptions: {
-      globals: autoImportGlobals.globals,
-    },
-  },
-  {
-    rules: {
-      'no-console': 'warn',
-      'no-debugger': 'warn',
-      '@typescript-eslint/no-explicit-any': 'warn',
-      '@typescript-eslint/no-unused-vars': 'warn',
-    },
-  },
-  eslintConfigPrettier,
-  eslintPluginPrettier,
-)
+  configPrettier,
+])

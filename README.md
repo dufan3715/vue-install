@@ -144,7 +144,7 @@ my-project/
 ├── vite.config.ts        # Vite 配置
 ├── tsconfig.json         # TypeScript 配置
 ├── eslint.config.ts      # ESLint 配置（主项目）
-├── stylelint.config.ts   # Stylelint 配置
+├── stylelint.config.js   # Stylelint 配置
 └── prettier.config.js    # Prettier 配置
 ```
 

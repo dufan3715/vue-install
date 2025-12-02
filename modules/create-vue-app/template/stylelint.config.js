@@ -11,3 +11,4 @@ export default {
   },
   ignoreFiles: ['node_modules/**/*', 'dist/**/*', '**/*.js', '**/*.jsx', '**/*.ts', '**/*.tsx'],
 }
+

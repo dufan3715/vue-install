@@ -6,8 +6,9 @@ import { execSync } from 'child_process'
 import ora from 'ora'
 import chalk from 'chalk'
 import { pastel } from 'gradient-string'
+import { addImport, removeImport } from '../../utils/tsMorphHelpers.js'
 
-const viteConfigPluginsRegex = /plugins:\s*\[([^\]]*)\]/
+const pluginsRegex = /plugins:\s*\[([^\]]*)\]/
 const autoImportImportsRegex = /imports:\s*\[([^\]]*)\]/
 
 // 全局主题配置
@@ -178,10 +179,13 @@ const createFeatureConfig = () => {
       fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
 
       const mainTsPath = path.join(targetDir, 'src/main.ts')
+      addImport(mainTsPath, {
+        defaultImport: 'router',
+        moduleSpecifier: '@/router',
+      })
       let mainTs = fs.readFileSync(mainTsPath, 'utf-8')
-      const importRouter = `import router from '@/router'`
       const use = `app.use(router)`
-      mainTs = `${importRouter}\n${mainTs}`.replace(/(app.mount\()/, `${use}\n$1`)
+      mainTs = mainTs.replace(/(app.mount\()/, `${use}\n$1`)
       fs.writeFileSync(mainTsPath, mainTs)
 
       const viteConfigPath = path.join(targetDir, 'vite.config.ts')
@@ -201,10 +205,15 @@ const createFeatureConfig = () => {
       fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
 
       const mainTsPath = path.join(targetDir, 'src/main.ts')
+      addImport(mainTsPath, {
+        namedImports: ['createPinia'],
+        moduleSpecifier: 'pinia',
+        referenceImport: 'vue',
+        position: 'before',
+      })
       let mainTs = fs.readFileSync(mainTsPath, 'utf-8')
-      const importPinia = `import { createPinia } from 'pinia'`
       const use = `app.use(createPinia())`
-      mainTs = `${importPinia}\n${mainTs}`.replace(/(app.mount\()/, `${use}\n$1`)
+      mainTs = mainTs.replace(/(app.mount\()/, `${use}\n$1`)
       fs.writeFileSync(mainTsPath, mainTs)
 
       const viteConfigPath = path.join(targetDir, 'vite.config.ts')
@@ -227,14 +236,16 @@ const createFeatureConfig = () => {
       fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
 
       const viteConfigPath = path.join(targetDir, 'vite.config.ts')
+      addImport(viteConfigPath, {
+        defaultImport: 'VueI18nPlugin',
+        moduleSpecifier: '@intlify/unplugin-vue-i18n/vite',
+      })
       let viteConfigTs = fs.readFileSync(viteConfigPath, 'utf-8')
-      const import1 = `import VueI18nPlugin from '@intlify/unplugin-vue-i18n/vite'`
-      viteConfigTs = `${import1}\n${viteConfigTs}`
       const vueI18nPlugin = `
     VueI18nPlugin({
       include: [path.resolve(__dirname, './src/**/locales/**')],
     })`
-      viteConfigTs = viteConfigTs.replace(viteConfigPluginsRegex, `plugins: [${vueI18nPlugin},$1]`)
+      viteConfigTs = viteConfigTs.replace(pluginsRegex, `plugins: [${vueI18nPlugin},$1]`)
       viteConfigTs = viteConfigTs.replace(autoImportImportsRegex, `imports: [$1, 'vue-i18n']`)
       fs.writeFileSync(viteConfigPath, viteConfigTs)
 
@@ -244,10 +255,13 @@ const createFeatureConfig = () => {
       fs.writeJsonSync(tsconfigAppPath, tsconfigApp, { spaces: 2 })
 
       const mainTsPath = path.join(targetDir, 'src/main.ts')
+      addImport(mainTsPath, {
+        defaultImport: 'i18n',
+        moduleSpecifier: '@/i18n',
+      })
       let mainTs = fs.readFileSync(mainTsPath, 'utf-8')
-      const importI18n = `import i18n from '@/i18n'`
       const use = `app.use(i18n)`
-      mainTs = `${importI18n}\n${mainTs}`.replace(/(app.mount\()/, `${use}\n$1`)
+      mainTs = mainTs.replace(/(app.mount\()/, `${use}\n$1`)
       fs.writeFileSync(mainTsPath, mainTs)
 
       const vscodeExtensionsPath = path.join(targetDir, '.vscode/extensions.json')
@@ -265,10 +279,17 @@ const createFeatureConfig = () => {
       fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
 
       const routerPath = path.join(targetDir, 'src/router/index.ts')
+      addImport(routerPath, {
+        namedImports: ['routes'],
+        moduleSpecifier: 'vue-router/auto-routes',
+      })
+      removeImport(routerPath, {
+        namedImports: ['RouteRecordRaw'],
+        moduleSpecifier: 'vue-router',
+      })
       let routerTs = fs.readFileSync(routerPath, 'utf-8')
-      const importRoutes = `import { routes } from 'vue-router/auto-routes'`
       const regex = /export\s+const\s+routes[\s\S]*?(?=const\s+router\s*=\s*createRouter)/
-      routerTs = `${importRoutes}\n${routerTs}`.replace(regex, '')
+      routerTs = routerTs.replace(regex, '')
       fs.writeFileSync(routerPath, routerTs)
 
       const tsconfigAppPath = path.join(targetDir, 'tsconfig.app.json')
@@ -277,18 +298,20 @@ const createFeatureConfig = () => {
       fs.writeJsonSync(tsconfigAppPath, tsconfigApp, { spaces: 2 })
 
       const viteConfigPath = path.join(targetDir, 'vite.config.ts')
+      addImport(viteConfigPath, {
+        defaultImport: 'VueRouter',
+        moduleSpecifier: 'unplugin-vue-router/vite',
+      })
+      addImport(viteConfigPath, {
+        namedImports: ['VueRouterAutoImports'],
+        moduleSpecifier: 'unplugin-vue-router',
+      })
       let viteConfigTs = fs.readFileSync(viteConfigPath, 'utf-8')
-      const import1 = `import VueRouter from 'unplugin-vue-router/vite'`
-      const import2 = `import { VueRouterAutoImports } from 'unplugin-vue-router'`
-      viteConfigTs = `${import1}\n${import2}\n${viteConfigTs}`
       const vueRouterOptions = `
     VueRouter({
       routesFolder: [{ src: 'src/views' }],
     })`
-      viteConfigTs = viteConfigTs.replace(
-        viteConfigPluginsRegex,
-        `plugins: [${vueRouterOptions},$1]`,
-      )
+      viteConfigTs = viteConfigTs.replace(pluginsRegex, `plugins: [${vueRouterOptions},$1]`)
       viteConfigTs = viteConfigTs.replace(autoImportImportsRegex, (match, p1) => {
         const modifiedImports = p1.replace(/'vue-router'/g, 'VueRouterAutoImports')
         return `imports: [${modifiedImports}]`
@@ -299,7 +322,8 @@ const createFeatureConfig = () => {
       let eslintConfigTs = fs.readFileSync(eslintConfigPath, 'utf-8')
       eslintConfigTs = eslintConfigTs.replace(
         `export default defineConfig([`,
-        `export default defineConfig([\n\t{
+        `export default defineConfig([
+  {
     languageOptions: {
       globals: {
         definePage: 'readonly',
@@ -318,14 +342,14 @@ const createFeatureConfig = () => {
       packageJson.devDependencies['@tailwindcss/vite'] =
         `^${await getVersion('@tailwindcss/vite', '4.1.17')}`
       packageJson.devDependencies['prettier-plugin-tailwindcss'] =
-        `^${await getVersion('prettier-plugin-tailwindcss', '0.7.1')}`
+        `^${await getVersion('prettier-plugin-tailwindcss', '0.7.2')}`
       fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
 
       const prettierPath = path.join(targetDir, 'prettier.config.js')
       let prettierConfig = fs.readFileSync(prettierPath, 'utf-8')
       prettierConfig = prettierConfig.replace(
-        `export default {`,
-        `export default {\n  plugins: ['prettier-plugin-tailwindcss'],`,
+        pluginsRegex,
+        `plugins: ['prettier-plugin-tailwindcss',$1]`,
       )
       fs.writeFileSync(prettierPath, prettierConfig)
 
@@ -384,10 +408,8 @@ const createFeatureConfig = () => {
       ...(answers.uiLibraries || []),
     ]
 
-    for (const feature of selectedFeatures) {
-      if (featureHandlers[feature]) {
-        await featureHandlers[feature](true, targetDir)
-      }
+    for (const [feature, handler] of Object.entries(featureHandlers)) {
+      await handler(selectedFeatures.includes(feature), targetDir)
     }
   }
 
