@@ -1,4 +1,4 @@
-# @qin-ui/install
+# @qin-ui/vue-install
 
 一个多功能的 Vue 开发工具集，提供创建各种 Vue 相关项目和组件的命令行工具。
 
@@ -18,20 +18,20 @@
 ### 使用 npx（推荐）
 
 ```bash
-npx @qin-ui/install
+npx @qin-ui/vue-install
 ```
 
 ### 使用 pnpm
 
 ```bash
-pnpm create @qin-ui/install
+pnpm create @qin-ui/vue-install
 ```
 
 ### 全局安装
 
 ```bash
-npm install -g @qin-ui/install
-qin-ui-install
+npm install -g @qin-ui/vue-install
+vue-install
 ```
 
 ### 本地开发
@@ -41,7 +41,7 @@ git clone <repository-url>
 cd frontend-template
 pnpm install
 pnpm link
-qin-ui-install
+vue-install
 ```
 
 ## 使用方法

@@ -8,14 +8,14 @@ import { pastel } from 'gradient-string'
 const program = new Command()
 
 program
-  .name('@qin-ui/install')
+  .name('@qin-ui/vue-install')
   .description('多功能Vue开发工具集')
   .version('1.0.0')
   .action(async () => {
     try {
       // 显示主菜单
       console.clear()
-      console.log(chalk.green('┌ ') + pastel('@qin-ui/install - 多功能Vue开发工具集'))
+      console.log(chalk.green('┌ ') + pastel('@qin-ui/vue-install - 多功能Vue开发工具集'))
       console.log(chalk.green('│'))
 
       const choice = await select({
@@ -23,13 +23,18 @@ program
         choices: [
           {
             name: '🐉 创建Vue应用',
-            value: 'create-vue-app',
+            value: 'create-app',
             description: '创建功能完整的Vue 3项目',
           },
           {
             name: '🏗️  创建Monorepo项目',
             value: 'create-monorepo',
             description: '基于pnpm workspace的monorepo项目',
+          },
+          {
+            name: '🔌 添加Vue功能模块',
+            value: 'create-vue-features',
+            description: '为现有Vue项目添加功能模块（i18n等）',
           },
           {
             name: '🧱 创建组件',

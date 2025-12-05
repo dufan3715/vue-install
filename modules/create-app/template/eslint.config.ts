@@ -10,7 +10,7 @@ import vueEslintParser from 'vue-eslint-parser'
 import autoImports from './.eslintrc-auto-import.json'
 
 export default defineConfig([
-  { ignores: ['*.d.ts', 'node_modules', '**/dist', 'eslint.config.ts'] },
+  { ignores: ['**/*.d.ts', '**/node_modules/**', '**/dist/**', '**/eslint.config.ts'] },
   js.configs.recommended,
   tseslint.configs.recommended,
   pluginVue.configs['flat/recommended'],

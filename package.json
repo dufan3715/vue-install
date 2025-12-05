@@ -1,10 +1,10 @@
 {
-  "name": "@qin-ui/install",
+  "name": "@qin-ui/vue-install",
   "version": "0.1.0",
   "description": "Create a new Vue 3 project with customizable features",
   "type": "module",
   "bin": {
-    "qin-ui-install": "./bin/install.js"
+    "vue-install": "./bin/install.js"
   },
   "scripts": {
     "prepare": "chmod +x ./bin/install.js",
@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@inquirer/prompts": "^7.10.1",
+    "@vue/compiler-sfc": "^3.5.24",
     "chalk": "^5.3.0",
     "commander": "^12.0.0",
     "fs-extra": "^11.0.0",

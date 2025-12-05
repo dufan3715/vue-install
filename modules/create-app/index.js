@@ -2,14 +2,20 @@ import { checkbox, input } from '@inquirer/prompts'
 import fs from 'fs-extra'
 import path from 'path'
 import { fileURLToPath } from 'url'
-import { execSync } from 'child_process'
 import ora from 'ora'
 import chalk from 'chalk'
 import { pastel } from 'gradient-string'
-import { addImport, removeImport } from '../../utils/tsMorphHelpers.js'
-
-const pluginsRegex = /plugins:\s*\[([^\]]*)\]/
-const autoImportImportsRegex = /imports:\s*\[([^\]]*)\]/
+import {
+  addImport,
+  removeImport,
+  addStatementBefore,
+  modifyObjectProperty,
+  removeExportDeclaration,
+  addArrayElement,
+  removeArrayElement,
+} from '../../utils/tsMorphHelpers.js'
+import { getPackageVersion } from '../../utils/packageHelpers.js'
+import { featureHandler as i18nFeatureHandler } from '../create-vue-features/vue-i18n/index.js'
 
 // 全局主题配置
 const globalThemes = {
@@ -23,24 +29,6 @@ const globalThemes = {
   },
 }
 
-async function getVersion(packageName, defaultVersion) {
-  try {
-    const result = execSync(`npm view ${packageName} version`, { encoding: 'utf-8' })
-    const latestVersion = result.trim()
-    if (defaultVersion && latestVersion.split('.')[0] > defaultVersion.split('.')[0]) {
-      return defaultVersion
-    }
-    return latestVersion
-  } catch (error) {
-    console.warn(`Failed to get latest version for ${packageName}:`, error.message)
-    if (defaultVersion) {
-      return defaultVersion
-    } else {
-      throw error
-    }
-  }
-}
-
 async function initPackageJson(targetDir) {
   const packageJsonPath = path.join(targetDir, 'package.json')
   const packageJson = fs.readJsonSync(packageJsonPath)
@@ -50,12 +38,13 @@ async function initPackageJson(targetDir) {
   const dependencies = packageJson.dependencies || {}
   const devDependencies = packageJson.devDependencies || {}
 
-  dependencies['vue'] = `^${await getVersion('vue', '3.5.24')}`
+  dependencies['vue'] = `^${await getPackageVersion('vue', '3.5.24')}`
   devDependencies['vite-plugin-vue-devtools'] =
-    `^${await getVersion('vite-plugin-vue-devtools', '8.0.3')}`
-  devDependencies['unplugin-auto-import'] = `^${await getVersion('unplugin-auto-import', '20.2.0')}`
+    `^${await getPackageVersion('vite-plugin-vue-devtools', '8.0.3')}`
+  devDependencies['unplugin-auto-import'] =
+    `^${await getPackageVersion('unplugin-auto-import', '20.2.0')}`
   devDependencies['unplugin-vue-components'] =
-    `^${await getVersion('unplugin-vue-components', '30.0.0')}`
+    `^${await getPackageVersion('unplugin-vue-components', '30.0.0')}`
 
   packageJson.dependencies = dependencies
   packageJson.devDependencies = devDependencies
@@ -175,7 +164,7 @@ const createFeatureConfig = () => {
       }
       const packageJsonPath = path.join(targetDir, 'package.json')
       const packageJson = fs.readJsonSync(packageJsonPath)
-      packageJson.dependencies['vue-router'] = `^${await getVersion('vue-router', '4.6.3')}`
+      packageJson.dependencies['vue-router'] = `^${await getPackageVersion('vue-router', '4.6.3')}`
       fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
 
       const mainTsPath = path.join(targetDir, 'src/main.ts')
@@ -183,15 +172,19 @@ const createFeatureConfig = () => {
         defaultImport: 'router',
         moduleSpecifier: '@/router',
       })
-      let mainTs = fs.readFileSync(mainTsPath, 'utf-8')
-      const use = `app.use(router)`
-      mainTs = mainTs.replace(/(app.mount\()/, `${use}\n$1`)
-      fs.writeFileSync(mainTsPath, mainTs)
+      addStatementBefore(mainTsPath, {
+        targetPattern: 'app.mount(',
+        newStatement: 'app.use(router)',
+        targetType: 'call',
+      })
 
       const viteConfigPath = path.join(targetDir, 'vite.config.ts')
-      let viteConfigTs = fs.readFileSync(viteConfigPath, 'utf-8')
-      viteConfigTs = viteConfigTs.replace(autoImportImportsRegex, `imports: [$1, 'vue-router']`)
-      fs.writeFileSync(viteConfigPath, viteConfigTs)
+      addArrayElement(viteConfigPath, {
+        arrayPath: 'AutoImport.imports',
+        element: "'vue-router'",
+        position: 'end',
+        checkDuplicate: (text) => text.includes("'vue-router'"),
+      })
     },
 
     pinia: async (selected, targetDir) => {
@@ -201,7 +194,7 @@ const createFeatureConfig = () => {
       }
       const packageJsonPath = path.join(targetDir, 'package.json')
       const packageJson = fs.readJsonSync(packageJsonPath)
-      packageJson.dependencies['pinia'] = `^${await getVersion('pinia', '3.0.4')}`
+      packageJson.dependencies['pinia'] = `^${await getPackageVersion('pinia', '3.0.4')}`
       fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
 
       const mainTsPath = path.join(targetDir, 'src/main.ts')
@@ -211,71 +204,29 @@ const createFeatureConfig = () => {
         referenceImport: 'vue',
         position: 'before',
       })
-      let mainTs = fs.readFileSync(mainTsPath, 'utf-8')
-      const use = `app.use(createPinia())`
-      mainTs = mainTs.replace(/(app.mount\()/, `${use}\n$1`)
-      fs.writeFileSync(mainTsPath, mainTs)
+      addStatementBefore(mainTsPath, {
+        targetPattern: 'app.mount(',
+        newStatement: 'app.use(createPinia())',
+        targetType: 'call',
+      })
 
       const viteConfigPath = path.join(targetDir, 'vite.config.ts')
-      let viteConfigTs = fs.readFileSync(viteConfigPath, 'utf-8')
-      viteConfigTs = viteConfigTs.replace(autoImportImportsRegex, `imports: [$1, 'pinia']`)
-      fs.writeFileSync(viteConfigPath, viteConfigTs)
+      addArrayElement(viteConfigPath, {
+        arrayPath: 'AutoImport.imports',
+        element: "'pinia'",
+        position: 'end',
+        checkDuplicate: (text) => text.includes("'pinia'"),
+      })
     },
 
-    i18n: async (selected, targetDir) => {
-      if (!selected) {
-        fs.removeSync(path.join(targetDir, 'src/i18n'))
-        return
-      }
-
-      const packageJsonPath = path.join(targetDir, 'package.json')
-      const packageJson = fs.readJsonSync(packageJsonPath)
-      packageJson.dependencies['vue-i18n'] = `^${await getVersion('vue-i18n', '11.1.12')}`
-      packageJson.devDependencies['@intlify/unplugin-vue-i18n'] =
-        `^${await getVersion('@intlify/unplugin-vue-i18n', '11.0.1')}`
-      fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
-
-      const viteConfigPath = path.join(targetDir, 'vite.config.ts')
-      addImport(viteConfigPath, {
-        defaultImport: 'VueI18nPlugin',
-        moduleSpecifier: '@intlify/unplugin-vue-i18n/vite',
-      })
-      let viteConfigTs = fs.readFileSync(viteConfigPath, 'utf-8')
-      const vueI18nPlugin = `
-    VueI18nPlugin({
-      include: [path.resolve(__dirname, './src/**/locales/**')],
-    })`
-      viteConfigTs = viteConfigTs.replace(pluginsRegex, `plugins: [${vueI18nPlugin},$1]`)
-      viteConfigTs = viteConfigTs.replace(autoImportImportsRegex, `imports: [$1, 'vue-i18n']`)
-      fs.writeFileSync(viteConfigPath, viteConfigTs)
-
-      const tsconfigAppPath = path.join(targetDir, 'tsconfig.app.json')
-      const tsconfigApp = fs.readJsonSync(tsconfigAppPath)
-      tsconfigApp.compilerOptions.types.push('@intlify/unplugin-vue-i18n/messages')
-      fs.writeJsonSync(tsconfigAppPath, tsconfigApp, { spaces: 2 })
-
-      const mainTsPath = path.join(targetDir, 'src/main.ts')
-      addImport(mainTsPath, {
-        defaultImport: 'i18n',
-        moduleSpecifier: '@/i18n',
-      })
-      let mainTs = fs.readFileSync(mainTsPath, 'utf-8')
-      const use = `app.use(i18n)`
-      mainTs = mainTs.replace(/(app.mount\()/, `${use}\n$1`)
-      fs.writeFileSync(mainTsPath, mainTs)
-
-      const vscodeExtensionsPath = path.join(targetDir, '.vscode/extensions.json')
-      const vscodeExtensions = fs.readJsonSync(vscodeExtensionsPath)
-      vscodeExtensions.recommendations.push('lokalise.i18n-ally')
-      fs.writeJsonSync(vscodeExtensionsPath, vscodeExtensions, { spaces: 2 })
-    },
+    i18n: i18nFeatureHandler,
 
     unpluginVueRouter: async (selected, targetDir) => {
       if (!selected) return
       const packageJsonPath = path.join(targetDir, 'package.json')
       const packageJson = fs.readJsonSync(packageJsonPath)
       packageJson.devDependencies['unplugin-vue-router'] =
-        `^${await getVersion('unplugin-vue-router', '0.16.1')}`
+        `^${await getPackageVersion('unplugin-vue-router', '0.16.1')}`
       fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
 
       const routerPath = path.join(targetDir, 'src/router/index.ts')
@@ -287,10 +238,10 @@ const createFeatureConfig = () => {
         namedImports: ['RouteRecordRaw'],
         moduleSpecifier: 'vue-router',
       })
-      let routerTs = fs.readFileSync(routerPath, 'utf-8')
-      const regex = /export\s+const\s+routes[\s\S]*?(?=const\s+router\s*=\s*createRouter)/
-      routerTs = routerTs.replace(regex, '')
-      fs.writeFileSync(routerPath, routerTs)
+      removeExportDeclaration(routerPath, {
+        exportName: 'routes',
+        exportType: 'const',
+      })
 
       const tsconfigAppPath = path.join(targetDir, 'tsconfig.app.json')
       const tsconfigApp = fs.readJsonSync(tsconfigAppPath)
@@ -306,52 +257,74 @@ const createFeatureConfig = () => {
         namedImports: ['VueRouterAutoImports'],
         moduleSpecifier: 'unplugin-vue-router',
       })
-      let viteConfigTs = fs.readFileSync(viteConfigPath, 'utf-8')
-      const vueRouterOptions = `
-    VueRouter({
+      const vueRouterOptions = `VueRouter({
       routesFolder: [{ src: 'src/views' }],
     })`
-      viteConfigTs = viteConfigTs.replace(pluginsRegex, `plugins: [${vueRouterOptions},$1]`)
-      viteConfigTs = viteConfigTs.replace(autoImportImportsRegex, (match, p1) => {
-        const modifiedImports = p1.replace(/'vue-router'/g, 'VueRouterAutoImports')
-        return `imports: [${modifiedImports}]`
+      addArrayElement(viteConfigPath, {
+        arrayPath: 'plugins',
+        element: vueRouterOptions,
+        position: 'start',
+        checkDuplicate: (text) => text.includes('VueRouter'),
       })
-      fs.writeFileSync(viteConfigPath, viteConfigTs)
+      // 替换 'vue-router' 为 VueRouterAutoImports
+      removeArrayElement(viteConfigPath, {
+        arrayPath: 'AutoImport.imports',
+        element: "'vue-router'",
+      })
+      addArrayElement(viteConfigPath, {
+        arrayPath: 'AutoImport.imports',
+        element: 'VueRouterAutoImports',
+        position: 'end',
+        checkDuplicate: (text) => text.includes('VueRouterAutoImports'),
+      })
 
       const eslintConfigPath = path.join(targetDir, 'eslint.config.ts')
-      let eslintConfigTs = fs.readFileSync(eslintConfigPath, 'utf-8')
-      eslintConfigTs = eslintConfigTs.replace(
-        `export default defineConfig([`,
-        `export default defineConfig([
-  {
+      const newConfig = `{
     languageOptions: {
       globals: {
         definePage: 'readonly',
       },
     },
-  },`,
-      )
-      fs.writeFileSync(eslintConfigPath, eslintConfigTs)
+  }`
+      addArrayElement(eslintConfigPath, {
+        arrayPath: 'defineConfig',
+        element: newConfig,
+        position: 'start',
+        checkDuplicate: (text) => text.includes('definePage'),
+      })
     },
 
     tailwindcss: async (selected, targetDir) => {
       if (!selected) return
       const packageJsonPath = path.join(targetDir, 'package.json')
       const packageJson = fs.readJsonSync(packageJsonPath)
-      packageJson.devDependencies['tailwindcss'] = `^${await getVersion('tailwindcss', '4.1.17')}`
+      packageJson.devDependencies['tailwindcss'] =
+        `^${await getPackageVersion('tailwindcss', '4.1.17')}`
       packageJson.devDependencies['@tailwindcss/vite'] =
-        `^${await getVersion('@tailwindcss/vite', '4.1.17')}`
+        `^${await getPackageVersion('@tailwindcss/vite', '4.1.17')}`
       packageJson.devDependencies['prettier-plugin-tailwindcss'] =
-        `^${await getVersion('prettier-plugin-tailwindcss', '0.7.2')}`
+        `^${await getPackageVersion('prettier-plugin-tailwindcss', '0.7.2')}`
       fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
 
+      const viteConfigPath = path.join(targetDir, 'vite.config.ts')
+      addImport(viteConfigPath, {
+        defaultImport: 'tailwindcss',
+        moduleSpecifier: '@tailwindcss/vite',
+      })
+      addArrayElement(viteConfigPath, {
+        arrayPath: 'plugins',
+        element: 'tailwindcss()',
+        position: 'end',
+        checkDuplicate: (text) => text.includes('tailwindcss()'),
+      })
+
       const prettierPath = path.join(targetDir, 'prettier.config.js')
-      let prettierConfig = fs.readFileSync(prettierPath, 'utf-8')
-      prettierConfig = prettierConfig.replace(
-        pluginsRegex,
-        `plugins: ['prettier-plugin-tailwindcss',$1]`,
-      )
-      fs.writeFileSync(prettierPath, prettierConfig)
+      addArrayElement(prettierPath, {
+        arrayPath: 'plugins',
+        element: "'prettier-plugin-tailwindcss'",
+        position: 'start',
+        checkDuplicate: (text) => text.includes("'prettier-plugin-tailwindcss'"),
+      })
 
       const mainCssPath = path.join(targetDir, 'src/assets/styles/main.css')
       let mainCss = fs.readFileSync(mainCssPath, 'utf-8')
@@ -363,9 +336,9 @@ const createFeatureConfig = () => {
       if (!selected) return
       const packageJsonPath = path.join(targetDir, 'package.json')
       const packageJson = fs.readJsonSync(packageJsonPath)
-      packageJson.devDependencies['less'] = `^${await getVersion('less', '4.4.2')}`
+      packageJson.devDependencies['less'] = `^${await getPackageVersion('less', '4.4.2')}`
       packageJson.devDependencies['stylelint-config-standard-less'] =
-        `^${await getVersion('stylelint-config-standard-less', '3.0.1')}`
+        `^${await getPackageVersion('stylelint-config-standard-less', '3.0.1')}`
       fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
     },
 
@@ -373,9 +346,9 @@ const createFeatureConfig = () => {
       if (!selected) return
       const packageJsonPath = path.join(targetDir, 'package.json')
       const packageJson = fs.readJsonSync(packageJsonPath)
-      packageJson.devDependencies['sass'] = `^${await getVersion('sass', '1.94.0')}`
+      packageJson.devDependencies['sass'] = `^${await getPackageVersion('sass', '1.94.0')}`
       packageJson.devDependencies['stylelint-config-standard-scss'] =
-        `^${await getVersion('stylelint-config-standard-scss', '16.0.0')}`
+        `^${await getPackageVersion('stylelint-config-standard-scss', '16.0.0')}`
       fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
     },
 
@@ -383,9 +356,10 @@ const createFeatureConfig = () => {
       if (!selected) return
       const packageJsonPath = path.join(targetDir, 'package.json')
       const packageJson = fs.readJsonSync(packageJsonPath)
-      packageJson.dependencies['ant-design-vue'] = `^${await getVersion('ant-design-vue', '4.2.6')}`
+      packageJson.dependencies['ant-design-vue'] =
+        `^${await getPackageVersion('ant-design-vue', '4.2.6')}`
       packageJson.dependencies['@ant-design/icons-vue'] =
-        `^${await getVersion('@ant-design/icons-vue', '7.0.1')}`
+        `^${await getPackageVersion('@ant-design/icons-vue', '7.0.1')}`
       fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
     },
 
@@ -393,9 +367,10 @@ const createFeatureConfig = () => {
       if (!selected) return
       const packageJsonPath = path.join(targetDir, 'package.json')
       const packageJson = fs.readJsonSync(packageJsonPath)
-      packageJson.dependencies['element-plus'] = `^${await getVersion('element-plus', '2.11.7')}`
+      packageJson.dependencies['element-plus'] =
+        `^${await getPackageVersion('element-plus', '2.11.7')}`
       packageJson.dependencies['@element-plus/icons-vue'] =
-        `^${await getVersion('@element-plus/icons-vue', '2.3.2')}`
+        `^${await getPackageVersion('@element-plus/icons-vue', '2.3.2')}`
       fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
     },
   }
