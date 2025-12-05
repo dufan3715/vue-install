@@ -15,7 +15,9 @@ import {
   removeArrayElement,
 } from '../../utils/tsMorphHelpers.js'
 import { getPackageVersion } from '../../utils/packageHelpers.js'
-import { featureHandler as i18nFeatureHandler } from '../create-vue-features/vue-i18n/index.js'
+import { featureHandler as i18nFeatureHandler } from '../create-features/vue-i18n/index.js'
+import { featureHandler as piniaFeatureHandler } from '../create-features/pinia/index.js'
+import { featureHandler as vueRouterFeatureHandler } from '../create-features/vue-router/index.js'
 
 // 全局主题配置
 const globalThemes = {
@@ -157,142 +159,12 @@ const createFeatureConfig = () => {
 
   // 功能处理映射
   const featureHandlers = {
-    vueRouter: async (selected, targetDir) => {
-      if (!selected) {
-        fs.removeSync(path.join(targetDir, 'src/router'))
-        return
-      }
-      const packageJsonPath = path.join(targetDir, 'package.json')
-      const packageJson = fs.readJsonSync(packageJsonPath)
-      packageJson.dependencies['vue-router'] = `^${await getPackageVersion('vue-router', '4.6.3')}`
-      fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
+    // vueRouter 和 unpluginVueRouter 合并处理
+    vueRouter: null, // 占位，在 applyFeatures 中特殊处理
 
-      const mainTsPath = path.join(targetDir, 'src/main.ts')
-      addImport(mainTsPath, {
-        defaultImport: 'router',
-        moduleSpecifier: '@/router',
-      })
-      addStatementBefore(mainTsPath, {
-        targetPattern: 'app.mount(',
-        newStatement: 'app.use(router)',
-        targetType: 'call',
-      })
-
-      const viteConfigPath = path.join(targetDir, 'vite.config.ts')
-      addArrayElement(viteConfigPath, {
-        arrayPath: 'AutoImport.imports',
-        element: "'vue-router'",
-        position: 'end',
-        checkDuplicate: (text) => text.includes("'vue-router'"),
-      })
-    },
-
-    pinia: async (selected, targetDir) => {
-      if (!selected) {
-        fs.removeSync(path.join(targetDir, 'src/stores'))
-        return
-      }
-      const packageJsonPath = path.join(targetDir, 'package.json')
-      const packageJson = fs.readJsonSync(packageJsonPath)
-      packageJson.dependencies['pinia'] = `^${await getPackageVersion('pinia', '3.0.4')}`
-      fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
-
-      const mainTsPath = path.join(targetDir, 'src/main.ts')
-      addImport(mainTsPath, {
-        namedImports: ['createPinia'],
-        moduleSpecifier: 'pinia',
-        referenceImport: 'vue',
-        position: 'before',
-      })
-      addStatementBefore(mainTsPath, {
-        targetPattern: 'app.mount(',
-        newStatement: 'app.use(createPinia())',
-        targetType: 'call',
-      })
-
-      const viteConfigPath = path.join(targetDir, 'vite.config.ts')
-      addArrayElement(viteConfigPath, {
-        arrayPath: 'AutoImport.imports',
-        element: "'pinia'",
-        position: 'end',
-        checkDuplicate: (text) => text.includes("'pinia'"),
-      })
-    },
+    pinia: piniaFeatureHandler,
 
     i18n: i18nFeatureHandler,
-
-    unpluginVueRouter: async (selected, targetDir) => {
-      if (!selected) return
-      const packageJsonPath = path.join(targetDir, 'package.json')
-      const packageJson = fs.readJsonSync(packageJsonPath)
-      packageJson.devDependencies['unplugin-vue-router'] =
-        `^${await getPackageVersion('unplugin-vue-router', '0.16.1')}`
-      fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
-
-      const routerPath = path.join(targetDir, 'src/router/index.ts')
-      addImport(routerPath, {
-        namedImports: ['routes'],
-        moduleSpecifier: 'vue-router/auto-routes',
-      })
-      removeImport(routerPath, {
-        namedImports: ['RouteRecordRaw'],
-        moduleSpecifier: 'vue-router',
-      })
-      removeExportDeclaration(routerPath, {
-        exportName: 'routes',
-        exportType: 'const',
-      })
-
-      const tsconfigAppPath = path.join(targetDir, 'tsconfig.app.json')
-      const tsconfigApp = fs.readJsonSync(tsconfigAppPath)
-      tsconfigApp.compilerOptions.types.push('unplugin-vue-router/client')
-      fs.writeJsonSync(tsconfigAppPath, tsconfigApp, { spaces: 2 })
-
-      const viteConfigPath = path.join(targetDir, 'vite.config.ts')
-      addImport(viteConfigPath, {
-        defaultImport: 'VueRouter',
-        moduleSpecifier: 'unplugin-vue-router/vite',
-      })
-      addImport(viteConfigPath, {
-        namedImports: ['VueRouterAutoImports'],
-        moduleSpecifier: 'unplugin-vue-router',
-      })
-      const vueRouterOptions = `VueRouter({
-      routesFolder: [{ src: 'src/views' }],
-    })`
-      addArrayElement(viteConfigPath, {
-        arrayPath: 'plugins',
-        element: vueRouterOptions,
-        position: 'start',
-        checkDuplicate: (text) => text.includes('VueRouter'),
-      })
-      // 替换 'vue-router' 为 VueRouterAutoImports
-      removeArrayElement(viteConfigPath, {
-        arrayPath: 'AutoImport.imports',
-        element: "'vue-router'",
-      })
-      addArrayElement(viteConfigPath, {
-        arrayPath: 'AutoImport.imports',
-        element: 'VueRouterAutoImports',
-        position: 'end',
-        checkDuplicate: (text) => text.includes('VueRouterAutoImports'),
-      })
-
-      const eslintConfigPath = path.join(targetDir, 'eslint.config.ts')
-      const newConfig = `{
-    languageOptions: {
-      globals: {
-        definePage: 'readonly',
-      },
-    },
-  }`
-      addArrayElement(eslintConfigPath, {
-        arrayPath: 'defineConfig',
-        element: newConfig,
-        position: 'start',
-        checkDuplicate: (text) => text.includes('definePage'),
-      })
-    },
 
     tailwindcss: async (selected, targetDir) => {
       if (!selected) return
@@ -383,7 +255,14 @@ const createFeatureConfig = () => {
       ...(answers.uiLibraries || []),
     ]
 
+    // 特殊处理 vueRouter（合并 unpluginVueRouter）
+    const useVueRouter = selectedFeatures.includes('vueRouter')
+    const useUnpluginRouter = selectedFeatures.includes('unpluginVueRouter')
+    await vueRouterFeatureHandler(useVueRouter, targetDir, { useUnpluginRouter })
+
+    // 处理其他功能
     for (const [feature, handler] of Object.entries(featureHandlers)) {
+      if (feature === 'vueRouter' || !handler) continue
       await handler(selectedFeatures.includes(feature), targetDir)
     }
   }

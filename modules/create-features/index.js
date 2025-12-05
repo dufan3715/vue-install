@@ -6,15 +6,28 @@ import { pastel } from 'gradient-string'
 
 /**
  * 可用的功能模块列表
+ * @type {Array<{name: string, value: string, description: string, dirPath: string, hasOptions?: boolean}>}
  */
-const features = [
+export const features = [
+  {
+    name: '🧭 Vue Router 路由管理',
+    value: 'vue-router',
+    description: '添加 Vue Router 路由管理',
+    dirPath: 'src/router',
+    hasOptions: true,
+  },
+  {
+    name: '🍍 Pinia 状态管理',
+    value: 'pinia',
+    description: '添加 Pinia 状态管理',
+    dirPath: 'src/stores',
+  },
   {
     name: '🌐 国际化 (i18n)',
     value: 'vue-i18n',
     description: '添加 vue-i18n 多语言支持',
     dirPath: 'src/i18n',
   },
-  // 未来可扩展其他功能...
 ]
 
 /**
@@ -22,7 +35,7 @@ const features = [
  * @param {string} targetDir - 目标目录
  * @returns {{ valid: boolean, message?: string }}
  */
-function detectVueProject(targetDir) {
+export function detectVueProject(targetDir) {
   const packageJsonPath = path.join(targetDir, 'package.json')
   const viteConfigPath = path.join(targetDir, 'vite.config.ts')
   const viteConfigJsPath = path.join(targetDir, 'vite.config.js')
@@ -69,7 +82,7 @@ function detectVueProject(targetDir) {
  * @param {string} targetDir - 目标目录
  * @returns {{ exists: boolean, dirPath?: string }}
  */
-function checkFeatureDir(featureValue, targetDir) {
+export function checkFeatureDir(featureValue, targetDir) {
   const feature = features.find((f) => f.value === featureValue)
   if (!feature || !feature.dirPath) {
     return { exists: false }
@@ -80,6 +93,80 @@ function checkFeatureDir(featureValue, targetDir) {
     exists: fs.existsSync(fullPath),
     dirPath: feature.dirPath,
   }
+}
+
+/**
+ * 执行功能模块（供 install.js 直接调用）
+ * @param {string} featureValue - 功能标识
+ */
+export async function executeFeature(featureValue) {
+  const targetDir = process.cwd()
+
+  // 检测是否为 Vue 项目
+  const detection = detectVueProject(targetDir)
+  if (!detection.valid) {
+    console.log(chalk.green('│'))
+    console.log(`${chalk.green('└')} ${chalk.red(`✖ ${detection.message}`)}`)
+    console.log()
+    console.log(chalk.yellow('  请在 Vue 项目根目录下运行此命令'))
+    process.exit(1)
+  }
+
+  console.log(chalk.green('◇'), chalk.green('检测到 Vue 项目'))
+  console.log(chalk.green('│'))
+
+  // 检查目录是否已存在
+  const dirCheck = checkFeatureDir(featureValue, targetDir)
+  if (dirCheck.exists) {
+    console.log(`${chalk.green('│')} ${chalk.yellow(`⚠ 检测到 ${dirCheck.dirPath} 目录已存在`)}`)
+
+    const shouldReplace = await confirm({
+      message: chalk.green('是否替换现有目录？'),
+      default: false,
+      theme: {
+        prefix: chalk.green('◆'),
+      },
+    })
+
+    if (!shouldReplace) {
+      console.log(chalk.green('│'))
+      console.log(`${chalk.green('└')} ${chalk.blue('操作已取消')}`)
+      process.exit(0)
+    }
+
+    // 删除现有目录
+    fs.removeSync(path.join(targetDir, dirCheck.dirPath))
+  }
+
+  // 处理带选项的功能（如 vue-router）
+  let options = {}
+  const selectedFeature = features.find((f) => f.value === featureValue)
+  if (selectedFeature?.hasOptions && featureValue === 'vue-router') {
+    console.log(chalk.green('│'))
+    const useUnpluginRouter = await confirm({
+      message: chalk.green('是否启用文件系统路由 (unplugin-vue-router)？'),
+      default: true,
+      theme: {
+        prefix: chalk.green('◆'),
+      },
+    })
+    options = { useUnpluginRouter }
+  }
+
+  console.log(chalk.green('│'))
+  console.log(`${chalk.green('└')} ${chalk.blue('正在安装功能模块...')}`)
+  console.log()
+
+  // 动态导入并执行对应的 featureHandler
+  const featureModule = await import(`./${featureValue}/index.js`)
+  await featureModule.featureHandler(true, targetDir, options)
+
+  console.log()
+  console.log(chalk.green('✅ 功能模块安装完成！'))
+  console.log()
+  console.log(chalk.yellow('请运行以下命令安装新依赖：'))
+  console.log(chalk.whiteBright('   pnpm install'))
+  console.log()
 }
 
 export default async () => {
@@ -136,13 +223,28 @@ export default async () => {
       fs.removeSync(path.join(targetDir, dirCheck.dirPath))
     }
 
+    // 处理带选项的功能（如 vue-router）
+    let options = {}
+    const selectedFeature = features.find((f) => f.value === choice)
+    if (selectedFeature?.hasOptions && choice === 'vue-router') {
+      console.log(chalk.green('│'))
+      const useUnpluginRouter = await confirm({
+        message: chalk.green('是否启用文件系统路由 (unplugin-vue-router)？'),
+        default: true,
+        theme: {
+          prefix: chalk.green('◆'),
+        },
+      })
+      options = { useUnpluginRouter }
+    }
+
     console.log(chalk.green('│'))
     console.log(`${chalk.green('└')} ${chalk.blue('正在安装功能模块...')}`)
     console.log()
 
     // 动态导入并执行对应的 featureHandler
     const featureModule = await import(`./${choice}/index.js`)
-    await featureModule.featureHandler(true, targetDir)
+    await featureModule.featureHandler(true, targetDir, options)
 
     console.log()
     console.log(chalk.green('✅ 功能模块安装完成！'))
