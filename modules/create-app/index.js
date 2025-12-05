@@ -2,6 +2,7 @@ import { checkbox, input } from '@inquirer/prompts'
 import fs from 'fs-extra'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import { execSync } from 'child_process'
 import ora from 'ora'
 import chalk from 'chalk'
 import { pastel } from 'gradient-string'
@@ -416,6 +417,26 @@ const createProject = (answers) => {
       const featureConfig = createFeatureConfig()
       await featureConfig.applyFeatures(answers, targetDir)
 
+      // 设置 husky hooks 文件的可执行权限
+      const huskyDir = path.join(targetDir, '.husky')
+      if (fs.existsSync(huskyDir)) {
+        const hookFiles = fs.readdirSync(huskyDir)
+        hookFiles.forEach((file) => {
+          const hookPath = path.join(huskyDir, file)
+          if (fs.statSync(hookPath).isFile()) {
+            fs.chmodSync(hookPath, 0o755)
+          }
+        })
+      }
+
+      // 初始化 git 并配置 husky hooks 路径
+      try {
+        execSync('git init', { cwd: targetDir, stdio: 'ignore' })
+        execSync('git config core.hooksPath .husky', { cwd: targetDir, stdio: 'ignore' })
+      } catch {
+        // git 初始化失败不影响项目创建
+      }
+
       spinner.succeed('项目结构已创建\n')
     } catch (error) {
       spinner.fail('创建项目结构失败')
@@ -429,15 +450,8 @@ const createProject = (answers) => {
     try {
       await createProjectStructure(projectPath)
       console.log(chalk.green('✅ 项目配置完成！\n'))
-      console.log(
-        chalk.yellow(
-          '⚠️  git仓库未初始化或依赖未安装，husky未能完成初始化，你可以执行以下命令进行初始化：\n',
-        ),
-      )
-      console.log(chalk.whiteBright(`   cd ${projectName} && git init && pnpm install\n`))
-      console.log(
-        chalk.black(`   注意：需先执行git init初始化仓库，然后再执行pnpm install安装依赖\n`),
-      )
+      console.log(chalk.yellow('📦 请执行以下命令安装依赖：\n'))
+      console.log(chalk.whiteBright(`   cd ${projectName} && pnpm install\n`))
     } catch (error) {
       console.error(chalk.red('❌ 配置失败:'), error.message)
       process.exit(1)
