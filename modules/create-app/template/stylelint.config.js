@@ -8,7 +8,7 @@ export default {
     'custom-property-pattern': null,
     'no-descending-specificity': null,
     'no-empty-source': null,
+    'import-notation': 'string',
   },
   ignoreFiles: ['node_modules/**/*', 'dist/**/*', '**/*.js', '**/*.jsx', '**/*.ts', '**/*.tsx'],
 }
-

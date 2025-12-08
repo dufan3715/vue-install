@@ -1,23 +1,24 @@
 import { checkbox, input } from '@inquirer/prompts'
+import chalk from 'chalk'
+import { execSync } from 'child_process'
 import fs from 'fs-extra'
+import { pastel } from 'gradient-string'
+import ora from 'ora'
 import path from 'path'
 import { fileURLToPath } from 'url'
-import { execSync } from 'child_process'
-import ora from 'ora'
-import chalk from 'chalk'
-import { pastel } from 'gradient-string'
+import { getPackageVersion } from '../../utils/packageHelpers.js'
 import {
+  addArrayElement,
   addImport,
-  removeImport,
   addStatementBefore,
   modifyObjectProperty,
-  removeExportDeclaration,
-  addArrayElement,
   removeArrayElement,
+  removeExportDeclaration,
+  removeImport,
 } from '../../utils/tsMorphHelpers.js'
-import { getPackageVersion } from '../../utils/packageHelpers.js'
-import { featureHandler as i18nFeatureHandler } from '../create-features/vue-i18n/index.js'
 import { featureHandler as piniaFeatureHandler } from '../create-features/pinia/index.js'
+import { featureHandler as themeFeatureHandler } from '../create-features/theme/index.js'
+import { featureHandler as i18nFeatureHandler } from '../create-features/vue-i18n/index.js'
 import { featureHandler as vueRouterFeatureHandler } from '../create-features/vue-router/index.js'
 
 // 全局主题配置
@@ -93,6 +94,11 @@ const createFeatureConfig = () => {
           value: 'i18n',
           description: '完整的多语言支持，内置中英文模板',
         },
+        {
+          name: '主题切换 (Theme)',
+          value: 'theme',
+          description: '支持 dark/light/system 主题切换',
+        },
       ],
       defaultChecked: ['vueRouter', 'pinia'],
       condition: null,
@@ -167,6 +173,8 @@ const createFeatureConfig = () => {
 
     i18n: i18nFeatureHandler,
 
+    theme: themeFeatureHandler,
+
     tailwindcss: async (selected, targetDir) => {
       if (!selected) return
       const packageJsonPath = path.join(targetDir, 'package.json')
@@ -201,7 +209,7 @@ const createFeatureConfig = () => {
 
       const mainCssPath = path.join(targetDir, 'src/assets/styles/main.css')
       let mainCss = fs.readFileSync(mainCssPath, 'utf-8')
-      mainCss = `@import url('tailwindcss');\n\n${mainCss}`
+      mainCss = `@import 'tailwindcss';\n\n${mainCss}`
       fs.writeFileSync(mainCssPath, mainCss)
     },
 

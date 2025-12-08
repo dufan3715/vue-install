@@ -28,6 +28,12 @@ export const features = [
     description: '添加 vue-i18n 多语言支持',
     dirPath: 'src/i18n',
   },
+  {
+    name: '🎨 主题切换 (Theme)',
+    value: 'theme',
+    description: '添加 dark/light/system 主题切换功能',
+    dirPath: 'src/theme',
+  },
 ]
 
 /**
