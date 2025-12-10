@@ -6,11 +6,10 @@
 /* ========================================
    浅色主题 (Light Theme)
    ======================================== */
-:root,
-.light,
-[data-theme='light'] {
+:root.light,
+:root[data-theme='light'] {
   /* 背景色 */
-  --color-background: #ffffff;
+  --color-background: #fff;
   --color-background-soft: #f8f8f8;
   --color-background-mute: #f2f2f2;
 
@@ -26,35 +25,35 @@
   /* 主色调 */
   --color-primary: #3b82f6;
   --color-primary-soft: #60a5fa;
-  --color-primary-foreground: #ffffff;
+  --color-primary-foreground: #fff;
 
   /* 成功色 */
   --color-success: #22c55e;
   --color-success-soft: #4ade80;
-  --color-success-foreground: #ffffff;
+  --color-success-foreground: #fff;
 
   /* 警告色 */
   --color-warning: #f59e0b;
   --color-warning-soft: #fbbf24;
-  --color-warning-foreground: #ffffff;
+  --color-warning-foreground: #fff;
 
   /* 错误色 */
   --color-danger: #ef4444;
   --color-danger-soft: #f87171;
-  --color-danger-foreground: #ffffff;
+  --color-danger-foreground: #fff;
 
   /* 阴影 */
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 5%);
+  --shadow: 0 1px 3px 0 rgb(0 0 0 / 10%), 0 1px 2px -1px rgb(0 0 0 / 10%);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 10%), 0 2px 4px -2px rgb(0 0 0 / 10%);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 10%), 0 4px 6px -4px rgb(0 0 0 / 10%);
 }
 
 /* ========================================
-   深色主题 (Dark Theme)
-   ======================================== */
-.dark,
-[data-theme='dark'] {
+      深色主题 (Dark Theme)
+      ======================================== */
+:root.dark,
+:root[data-theme='dark'] {
   /* 背景色 */
   --color-background: #0a0a0a;
   --color-background-soft: #141414;
@@ -72,26 +71,26 @@
   /* 主色调 */
   --color-primary: #3b82f6;
   --color-primary-soft: #2563eb;
-  --color-primary-foreground: #ffffff;
+  --color-primary-foreground: #fff;
 
   /* 成功色 */
   --color-success: #22c55e;
   --color-success-soft: #16a34a;
-  --color-success-foreground: #ffffff;
+  --color-success-foreground: #fff;
 
   /* 警告色 */
   --color-warning: #f59e0b;
   --color-warning-soft: #d97706;
-  --color-warning-foreground: #ffffff;
+  --color-warning-foreground: #fff;
 
   /* 错误色 */
   --color-danger: #ef4444;
   --color-danger-soft: #dc2626;
-  --color-danger-foreground: #ffffff;
+  --color-danger-foreground: #fff;
 
   /* 阴影 */
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
-  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.4);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.4);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.4), 0 4px 6px -4px rgb(0 0 0 / 0.4);
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 30%);
+  --shadow: 0 1px 3px 0 rgb(0 0 0 / 40%), 0 1px 2px -1px rgb(0 0 0 / 40%);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 40%), 0 2px 4px -2px rgb(0 0 0 / 40%);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 40%), 0 4px 6px -4px rgb(0 0 0 / 40%);
 }

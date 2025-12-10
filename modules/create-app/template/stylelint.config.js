@@ -1,9 +1,12 @@
 /** @type {import('stylelint').Config} */
 export default {
-  extends: ['stylelint-config-standard', 'stylelint-config-recommended-vue'],
+  extends: [
+    'stylelint-config-standard',
+    'stylelint-config-recommended-vue',
+    'stylelint-config-recess-order',
+  ],
   plugins: ['stylelint-order'],
   rules: {
-    'order/properties-alphabetical-order': true,
     'selector-class-pattern': null,
     'custom-property-pattern': null,
     'no-descending-specificity': null,

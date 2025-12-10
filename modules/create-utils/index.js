@@ -1,4 +1,10 @@
 import chalk from 'chalk'
+import fs from 'fs-extra'
+import path from 'path'
+import { fileURLToPath } from 'url'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const utilsDir = path.join(__dirname, 'utils')
 
 /**
  * 模块信息（二级节点）
@@ -9,35 +15,63 @@ export const moduleInfo = {
 }
 
 /**
- * 功能列表（三级节点）
+ * 动态扫描 utils 子目录并加载功能信息
+ * @returns {Promise<Array>} 功能列表
  */
-export const features = [
-  {
-    name: 'debounce',
-    value: 'debounce',
-    description: '创建防抖函数',
-  },
-  {
-    name: 'throttle',
-    value: 'throttle',
-    description: '创建节流函数',
-  },
-  {
-    name: 'deepClone',
-    value: 'deep-clone',
-    description: '创建深拷贝函数',
-  },
-]
+export async function loadFeatures() {
+  const features = []
+
+  if (!fs.existsSync(utilsDir)) {
+    return features
+  }
+
+  const entries = fs.readdirSync(utilsDir, { withFileTypes: true })
+
+  for (const entry of entries) {
+    // 跳过非目录和特殊目录
+    if (!entry.isDirectory() || entry.name === 'node_modules' || entry.name.startsWith('.')) {
+      continue
+    }
+
+    const indexPath = path.join(utilsDir, entry.name, 'index.js')
+    if (fs.existsSync(indexPath)) {
+      try {
+        const mod = await import(`./utils/${entry.name}/index.js`)
+        if (mod.featureInfo) {
+          features.push(mod.featureInfo)
+        }
+      } catch (err) {
+        console.warn(chalk.yellow(`警告: 无法加载模块 ${entry.name}: ${err.message}`))
+      }
+    }
+  }
+
+  return features
+}
 
 /**
  * 执行功能
  * @param {string} featureValue - 功能标识
  */
 export async function executeFeature(featureValue) {
-  console.log()
-  console.log(chalk.yellow('⚠️ 此功能正在开发中...'))
-  console.log(chalk.dim(`   选择的功能: ${featureValue}`))
-  console.log()
+  const indexPath = path.join(utilsDir, featureValue, 'index.js')
+  if (fs.existsSync(indexPath)) {
+    const mod = await import(`./utils/${featureValue}/index.js`)
+    if (mod.featureHandler) {
+      await mod.featureHandler(process.cwd())
+    } else if (mod.default) {
+      await mod.default(process.cwd())
+    } else {
+      console.log()
+      console.log(chalk.yellow('⚠️ 此功能正在开发中...'))
+      console.log(chalk.dim(`   选择的功能: ${featureValue}`))
+      console.log()
+    }
+  } else {
+    console.log()
+    console.log(chalk.red(`✖ 未找到功能: ${featureValue}`))
+    console.log()
+  }
 }
 
 export default async () => {
@@ -46,6 +80,12 @@ export default async () => {
   console.log(chalk.green('│'))
   console.log(chalk.green('◇') + ' 在当前Vue项目中创建工具函数')
   console.log(chalk.green('│'))
-  console.log(chalk.yellow('⚠️ 此功能正在开发中...'))
-  console.log(`${chalk.green('└')} ${chalk.red('暂时不可用')}`)
+  const features = await loadFeatures()
+  if (features.length === 0) {
+    console.log(chalk.yellow('⚠️ 暂无可用的工具函数'))
+    console.log(`${chalk.green('└')} ${chalk.dim('请先在 utils/ 目录下添加工具模块')}`)
+  } else {
+    console.log(chalk.green('◇') + ` 可用的工具: ${features.map((f) => f.name).join(', ')}`)
+    console.log(`${chalk.green('└')} ${chalk.dim('请通过菜单选择具体功能')}`)
+  }
 }

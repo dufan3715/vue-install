@@ -1,5 +1,5 @@
-import { inject, provide, ref, readonly } from 'vue'
-import type { Theme, ResolvedTheme, ThemeConfig, ThemeStore } from './theme'
+import { inject, provide, ref } from 'vue'
+import type { Theme, ThemeConfig, ThemeStore } from './theme'
 
 /**
  * Theme Store 注入 Key
@@ -10,9 +10,8 @@ export const ThemeStoreKey = Symbol('ThemeStore')
  * 主题选项列表
  */
 export const themeOptions = [
-  { value: 'light' as const, label: '浅色', icon: '☀️' },
-  { value: 'dark' as const, label: '深色', icon: '🌙' },
-  { value: 'system' as const, label: '跟随系统', icon: '💻' },
+  { value: 'light' as const, label: '浅色' },
+  { value: 'dark' as const, label: '深色' },
 ]
 
 /**
@@ -20,23 +19,8 @@ export const themeOptions = [
  */
 const DEFAULT_CONFIG: Required<ThemeConfig> = {
   attribute: 'class',
-  defaultTheme: 'system',
+  defaultTheme: 'light',
   storageKey: '__theme__',
-}
-
-/**
- * 获取系统偏好主题
- */
-function getSystemTheme(): ResolvedTheme {
-  if (typeof window === 'undefined') return 'light'
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-}
-
-/**
- * 解析主题
- */
-function resolveTheme(theme: Theme): ResolvedTheme {
-  return theme === 'system' ? getSystemTheme() : theme
 }
 
 /**
@@ -45,7 +29,7 @@ function resolveTheme(theme: Theme): ResolvedTheme {
 function getStoredTheme(storageKey: string): Theme | null {
   if (typeof window === 'undefined') return null
   const stored = localStorage.getItem(storageKey)
-  if (stored && ['light', 'dark', 'system'].includes(stored)) {
+  if (stored && ['light', 'dark'].includes(stored)) {
     return stored as Theme
   }
   return null
@@ -54,7 +38,7 @@ function getStoredTheme(storageKey: string): Theme | null {
 /**
  * 应用主题到 DOM
  */
-function applyTheme(theme: ResolvedTheme, attribute: 'class' | 'data-theme'): void {
+function applyTheme(theme: Theme, attribute: 'class' | 'data-theme'): void {
   const root = document.documentElement
 
   if (attribute === 'class') {
@@ -79,24 +63,21 @@ export function createThemeStore(userConfig?: ThemeConfig): ThemeStore {
 
   // 创建响应式状态
   const theme = ref<Theme>(initialTheme)
-  const resolvedTheme = ref<ResolvedTheme>(resolveTheme(initialTheme))
 
   /**
    * 设置主题
    */
   function setTheme(t: Theme): void {
     theme.value = t
-    resolvedTheme.value = resolveTheme(t)
     localStorage.setItem(config.storageKey, t)
-    applyTheme(resolvedTheme.value, config.attribute)
+    applyTheme(t, config.attribute)
   }
 
   // 初始化 DOM
-  applyTheme(resolvedTheme.value, config.attribute)
+  applyTheme(initialTheme, config.attribute)
 
   return {
     theme,
-    resolvedTheme: readonly(resolvedTheme),
     setTheme,
     themeOptions,
   }

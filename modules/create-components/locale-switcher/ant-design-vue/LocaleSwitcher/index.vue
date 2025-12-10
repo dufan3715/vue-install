@@ -1,0 +1,42 @@
+<script setup lang="ts">
+import LocaleProvider from '@/i18n/LocaleProvider.vue'
+import { GlobalOutlined } from '@ant-design/icons-vue'
+</script>
+
+<template>
+  <LocaleProvider v-slot="{ locale, localeOptions, setLocale }">
+    <a-dropdown>
+      <a-button type="text" class="locale-btn">
+        <GlobalOutlined />
+        <span class="locale-text">{{
+          localeOptions.find((o) => o.value === locale)?.label || locale
+        }}</span>
+      </a-button>
+      <template #overlay>
+        <a-menu @click="({ key }) => setLocale(key as string)">
+          <a-menu-item
+            v-for="option in localeOptions"
+            :key="option.value"
+            :class="{ 'menu-item-active': locale === option.value }"
+          >
+            {{ option.label }}
+          </a-menu-item>
+        </a-menu>
+      </template>
+    </a-dropdown>
+  </LocaleProvider>
+</template>
+
+<style scoped>
+.locale-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 12px;
+}
+
+.locale-text {
+  font-size: 14px;
+}
+</style>

@@ -18,9 +18,15 @@ const localeOptions = [
   { value: 'ru', label: 'Русский' },
   { value: 'ja', label: '日本語' },
 ].filter((item) => availableLocales.includes(item.value))
+
+/**
+ * 设置语言
+ */
+function setLocale(newLocale: string) {
+  setGlobalLocale(newLocale)
+}
 </script>
 
 <template>
-  <slot :locale="locale" :locale-options="localeOptions" @update:locale="setGlobalLocale" />
+  <slot :locale="locale" :locale-options="localeOptions" :set-locale="setLocale" />
 </template>
-

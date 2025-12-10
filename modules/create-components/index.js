@@ -1,4 +1,9 @@
 import chalk from 'chalk'
+import fs from 'fs-extra'
+import path from 'path'
+import { fileURLToPath } from 'url'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 /**
  * 模块信息（二级节点）
@@ -9,35 +14,61 @@ export const moduleInfo = {
 }
 
 /**
- * 功能列表（三级节点）
+ * 动态扫描子目录并加载功能信息
+ * @returns {Promise<Array>} 功能列表
  */
-export const features = [
-  {
-    name: '表单组件',
-    value: 'form-component',
-    description: '创建带验证的表单组件',
-  },
-  {
-    name: '表格组件',
-    value: 'table-component',
-    description: '创建带分页排序的表格组件',
-  },
-  {
-    name: '模态框组件',
-    value: 'modal-component',
-    description: '创建可复用的模态框组件',
-  },
-]
+export async function loadFeatures() {
+  const features = []
+  const entries = fs.readdirSync(__dirname, { withFileTypes: true })
+
+  for (const entry of entries) {
+    // 跳过非目录和特殊目录
+    if (!entry.isDirectory() || entry.name === 'node_modules' || entry.name.startsWith('.')) {
+      continue
+    }
+
+    const indexPath = path.join(__dirname, entry.name, 'index.js')
+    if (fs.existsSync(indexPath)) {
+      try {
+        const mod = await import(`./${entry.name}/index.js`)
+        if (mod.featureInfo) {
+          features.push(mod.featureInfo)
+        }
+      } catch (err) {
+        // 忽略加载失败的模块
+        console.warn(chalk.yellow(`警告: 无法加载模块 ${entry.name}: ${err.message}`))
+      }
+    }
+  }
+
+  return features
+}
 
 /**
  * 执行功能
  * @param {string} featureValue - 功能标识
  */
 export async function executeFeature(featureValue) {
-  console.log()
-  console.log(chalk.yellow('⚠️ 此功能正在开发中...'))
-  console.log(chalk.dim(`   选择的功能: ${featureValue}`))
-  console.log()
+  const indexPath = path.join(__dirname, featureValue, 'index.js')
+  if (fs.existsSync(indexPath)) {
+    const mod = await import(`./${featureValue}/index.js`)
+    if (mod.featureHandler) {
+      // 组件需要 UI 库和目标目录，这里提示用户
+      console.log()
+      console.log(chalk.yellow('⚠️ 此功能需要通过 create-app 流程使用'))
+      console.log(chalk.dim(`   功能: ${featureValue}`))
+      console.log()
+    } else {
+      console.log()
+      console.log(chalk.yellow('⚠️ 此功能正在开发中...'))
+      console.log(chalk.dim(`   选择的功能: ${featureValue}`))
+      console.log()
+    }
+  } else {
+    console.log()
+    console.log(chalk.red(`✖ 未找到功能: ${featureValue}`))
+    console.log()
+  }
 }
 
 export default async () => {
@@ -46,6 +77,6 @@ export default async () => {
   console.log(chalk.green('│'))
   console.log(chalk.green('◇') + ' 在当前Vue项目中创建组件')
   console.log(chalk.green('│'))
-  console.log(chalk.yellow('⚠️ 此功能正在开发中...'))
-  console.log(`${chalk.green('└')} ${chalk.red('暂时不可用')}`)
+  console.log(chalk.yellow('⚠️ 此功能需要通过 create-app 流程使用'))
+  console.log(`${chalk.green('└')} ${chalk.dim('组件会在创建项目时自动安装')}`)
 }

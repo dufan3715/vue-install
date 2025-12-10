@@ -1,8 +1,8 @@
 import fs from 'fs-extra'
 import path from 'path'
 import { fileURLToPath } from 'url'
-import { addImport, addStatementBefore, addArrayElement } from '../../../utils/tsMorphHelpers.js'
 import { getPackageVersion } from '../../../utils/packageHelpers.js'
+import { addArrayElement, addImport, addStatementBefore } from '../../../utils/tsMorphHelpers.js'
 
 /**
  * 获取模板目录路径
@@ -41,8 +41,6 @@ export async function featureHandler(selected, targetDir) {
   addImport(mainTsPath, {
     namedImports: ['createPinia'],
     moduleSpecifier: 'pinia',
-    referenceImport: 'vue',
-    position: 'before',
   })
   addStatementBefore(mainTsPath, {
     targetPattern: 'app.mount(',

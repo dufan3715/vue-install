@@ -1,8 +1,8 @@
 import type { App } from 'vue'
-import type { ThemeConfig } from './theme'
+import type { ThemeConfig } from './theme.d'
 import { createThemeStore, ThemeStoreKey } from './useTheme'
 
-export * from './theme'
+export * from './theme.d'
 export * from './useTheme'
 
 /**

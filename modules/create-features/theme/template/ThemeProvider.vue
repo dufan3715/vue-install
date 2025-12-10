@@ -1,14 +1,9 @@
 <script setup lang="ts">
 import { useTheme } from './useTheme'
 
-const { theme, resolvedTheme, setTheme, themeOptions } = useTheme()
+const { theme, setTheme, themeOptions } = useTheme()
 </script>
 
 <template>
-  <slot
-    :theme="theme"
-    :resolved-theme="resolvedTheme"
-    :theme-options="themeOptions"
-    :set-theme="setTheme"
-  />
+  <slot :theme="theme" :theme-options="themeOptions" :set-theme="setTheme" />
 </template>

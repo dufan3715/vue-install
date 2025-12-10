@@ -3,7 +3,7 @@
  * @type {import("prettier").Config}
  */
 export default {
-  plugins: ['prettier-plugin-organize-imports'],
+  plugins: [],
   $schema: 'https://json.schemastore.org/prettierrc',
   semi: false,
   singleQuote: true,

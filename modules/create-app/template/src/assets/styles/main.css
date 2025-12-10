@@ -1,3 +1,25 @@
+/**
+ * 基础 CSS 变量（默认浅色主题）
+ * 当启用 Theme 功能时，这些变量会被 theme.css 覆盖
+ */
+:root {
+  /* 背景色 */
+  --color-background: #ffffff;
+  --color-background-soft: #f8f8f8;
+
+  /* 前景色/文字色 */
+  --color-foreground: #1a1a1a;
+
+  /* 边框色 */
+  --color-border: #e2e2e2;
+
+  /* 主色调 */
+  --color-primary: #3b82f6;
+
+  /* 阴影 */
+  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+}
+
 *,
 *::before,
 *::after {
@@ -7,8 +29,8 @@
 }
 
 body {
-  background-color: var(--color-background, #ffffff);
-  color: var(--color-foreground, #1a1a1a);
+  background-color: var(--color-background-soft);
+  color: var(--color-foreground);
   font-family:
     Inter,
     -apple-system,

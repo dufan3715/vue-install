@@ -1,6 +1,7 @@
 // eslint.config.ts
 import js from '@eslint/js'
 import configPrettier from 'eslint-config-prettier'
+import perfectionist from 'eslint-plugin-perfectionist'
 import pluginPrettier from 'eslint-plugin-prettier/recommended'
 import pluginVue from 'eslint-plugin-vue'
 import { defineConfig } from 'eslint/config'
@@ -10,10 +11,11 @@ import vueEslintParser from 'vue-eslint-parser'
 import autoImports from './.eslintrc-auto-import.json'
 
 export default defineConfig([
-  { ignores: ['**/*.d.ts', '**/node_modules/**', '**/dist/**', '**/eslint.config.ts'] },
+  { ignores: ['**/*.d.ts', '**/node_modules/**', '**/dist/**'] },
   js.configs.recommended,
   tseslint.configs.recommended,
   pluginVue.configs['flat/recommended'],
+  perfectionist.configs['recommended-alphabetical'],
   pluginPrettier,
   {
     languageOptions: {

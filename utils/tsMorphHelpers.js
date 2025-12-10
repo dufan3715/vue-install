@@ -1,6 +1,7 @@
-import { Project, SyntaxKind } from 'ts-morph'
+import { parse as parseTemplate } from '@vue/compiler-dom'
 import { parse } from '@vue/compiler-sfc'
 import fs from 'fs-extra'
+import { Project, SyntaxKind } from 'ts-morph'
 
 /**
  * 使用ts-morph添加import语句的辅助函数
@@ -10,8 +11,6 @@ import fs from 'fs-extra'
  * @param {string[]} [importDeclaration.namedImports] - 命名导入数组
  * @param {string} [importDeclaration.namespaceImport] - 命名空间导入名称
  * @param {string} importDeclaration.moduleSpecifier - 模块路径
- * @param {string} [importDeclaration.referenceImport] - 参考导入的模块路径，用于定位插入位置
- * @param {string} [importDeclaration.position] - 插入位置：'before' 或 'after'，默认为 'after'，仅在指定 referenceImport 时有效
  */
 export function addImport(filePath, importDeclaration) {
   const project = new Project()
@@ -50,39 +49,8 @@ export function addImport(filePath, importDeclaration) {
       importOptions.namespaceImport = importDeclaration.namespaceImport
     }
 
-    // 如果指定了参考导入，则在参考导入的位置插入
-    if (importDeclaration.referenceImport) {
-      const referenceImportDecl = sourceFile.getImportDeclarations().find((imp) => {
-        const moduleSpecifier = imp.getModuleSpecifierValue()
-        return moduleSpecifier === importDeclaration.referenceImport
-      })
-
-      if (referenceImportDecl) {
-        const position = importDeclaration.position || 'after'
-        // 获取所有导入声明的索引
-        const allImports = sourceFile.getImportDeclarations()
-        const referenceIndex = allImports.indexOf(referenceImportDecl)
-
-        if (referenceIndex !== -1) {
-          if (position === 'before') {
-            // 在参考导入之前插入
-            sourceFile.insertImportDeclaration(referenceIndex, importOptions)
-          } else {
-            // 在参考导入之后插入
-            sourceFile.insertImportDeclaration(referenceIndex + 1, importOptions)
-          }
-        } else {
-          // 如果找不到索引，使用默认方式添加
-          sourceFile.addImportDeclaration(importOptions)
-        }
-      } else {
-        // 如果找不到参考导入，使用默认方式添加
-        sourceFile.addImportDeclaration(importOptions)
-      }
-    } else {
-      // 没有指定参考导入，使用默认方式添加（ts-morph会自动放在合适位置）
-      sourceFile.addImportDeclaration(importOptions)
-    }
+    // ts-morph会自动放在合适位置
+    sourceFile.addImportDeclaration(importOptions)
   }
 
   // 保存文件
@@ -684,6 +652,137 @@ export function modifyVueScript(filePath, modifier) {
 }
 
 /**
+ * 修改 Vue 文件 script 中的代码（AST 方式）
+ * @param {string} filePath - Vue 文件路径
+ * @param {function} astModifier - AST 修改函数，接收 SourceFile 对象，直接修改
+ */
+export function modifyVueScriptAST(filePath, astModifier) {
+  const content = fs.readFileSync(filePath, 'utf-8')
+  const { descriptor } = parse(content, { filename: filePath })
+
+  // 优先使用 scriptSetup，其次使用 script
+  const scriptBlock = descriptor.scriptSetup || descriptor.script
+
+  // 检查文件是否已有 script 标签（解析器可能对空内容返回 null）
+  const openTagMatch = content.match(/<script[^>]*>/)
+  const closeTagMatch = content.match(/<\/script>/)
+  const hasScriptTag = openTagMatch && closeTagMatch
+
+  if (!scriptBlock && !hasScriptTag) {
+    // 文件确实没有 script 标签，在 <template 前插入新的
+    const templateMatch = content.match(/<template/)
+    if (templateMatch && templateMatch.index !== undefined) {
+      const insertPos = templateMatch.index
+      const project = new Project({ useInMemoryFileSystem: true })
+      const sourceFile = project.createSourceFile('temp.ts', '')
+
+      // 执行 AST 修改
+      astModifier(sourceFile)
+
+      const modifiedScript = sourceFile.getFullText()
+      const newContent =
+        content.substring(0, insertPos) +
+        '<script setup lang="ts">\n' +
+        modifiedScript +
+        '\n</script>\n\n' +
+        content.substring(insertPos)
+
+      fs.writeFileSync(filePath, newContent)
+      return
+    }
+    throw new Error('Vue file does not have a script block and cannot add one')
+  }
+
+  // 计算内容替换范围
+  let contentStart, contentEnd, scriptContent
+
+  if (scriptBlock && scriptBlock.content && scriptBlock.content.trim()) {
+    // 解析器返回了 scriptBlock 且有实际内容，使用 loc
+    contentStart = scriptBlock.loc.start.offset
+    contentEnd = scriptBlock.loc.end.offset
+    scriptContent = scriptBlock.content
+  } else {
+    // 解析器未返回或内容为空，使用正则查找位置
+    contentStart = openTagMatch.index + openTagMatch[0].length
+    contentEnd = closeTagMatch.index
+    scriptContent = content.substring(contentStart, contentEnd)
+  }
+
+  // 创建 ts-morph 项目处理 script 内容
+  const project = new Project({ useInMemoryFileSystem: true })
+  const sourceFile = project.createSourceFile('temp.ts', scriptContent.trim() ? scriptContent : '')
+
+  // 执行 AST 修改
+  astModifier(sourceFile)
+
+  // 获取修改后的内容
+  const modifiedScript = sourceFile.getFullText()
+
+  const newContent =
+    content.substring(0, contentStart) + // 保留原有 <script...> 标签
+    '\n' +
+    modifiedScript + // 替换为修改后的内容
+    content.substring(contentEnd) // 保留原有 </script> 标签及之后内容
+
+  fs.writeFileSync(filePath, newContent)
+}
+
+/**
+ * 修改 Vue 文件 template 中的代码（AST 方式）
+ * @param {string} filePath - Vue 文件路径
+ * @param {function} astModifier - 修改函数，接收 (templateAst, templateContent)，返回修改后的 template 内容
+ */
+export function modifyVueTemplateAST(filePath, astModifier) {
+  const content = fs.readFileSync(filePath, 'utf-8')
+  const { descriptor } = parse(content, { filename: filePath })
+
+  const templateBlock = descriptor.template
+  if (!templateBlock) {
+    throw new Error('Vue file does not have a template block')
+  }
+
+  // 使用 @vue/compiler-dom 解析 template 内容获取 AST
+  const templateContent = templateBlock.content
+  const templateAst = parseTemplate(templateContent)
+
+  // 调用修改函数，返回修改后的 template 内容
+  const modifiedTemplate = astModifier(templateAst, templateContent)
+
+  // 如果没有修改，直接返回
+  if (modifiedTemplate === templateContent) {
+    return
+  }
+
+  // templateBlock.loc 指向内容位置（不包含标签）
+  const contentStart = templateBlock.loc.start.offset
+  const contentEnd = templateBlock.loc.end.offset
+
+  const newContent =
+    content.substring(0, contentStart) + // 保留原有 <template> 标签
+    modifiedTemplate + // 替换为修改后的内容
+    content.substring(contentEnd) // 保留原有 </template> 标签及之后内容
+
+  fs.writeFileSync(filePath, newContent)
+}
+
+/**
+ * 在 Vue template AST 中查找指定标签的节点
+ * @param {object} node - AST 节点
+ * @param {string} tagName - 要查找的标签名
+ * @returns {object|null} 找到的节点或 null
+ */
+export function findTemplateNode(node, tagName) {
+  if (node.tag === tagName) return node
+  if (node.children) {
+    for (const child of node.children) {
+      const found = findTemplateNode(child, tagName)
+      if (found) return found
+    }
+  }
+  return null
+}
+
+/**
  * 将修改后的 Vue 文件各部分写回文件
  * @param {string} filePath - Vue 文件路径
  * @param {object} parts - 包含 script、template、styles 的对象
@@ -728,4 +827,41 @@ export function writeVueFile(filePath, parts) {
   }
 
   fs.writeFileSync(filePath, blocks.join(''))
+}
+
+/**
+ * 生成占位符注释的正则表达式
+ * @param {string} feature - 功能名称 (theme/i18n)
+ * @param {string} component - 组件名称 (ThemeSwitcher/LocaleSwitcher)
+ * @returns {RegExp} 匹配占位符的正则表达式
+ */
+function getSlotRegex(feature, component) {
+  return new RegExp(`<!--\\s*${feature}:${component}\\s*-->`, 'g')
+}
+
+/**
+ * 检测文件是否包含指定占位符
+ * @param {string} filePath - 文件路径
+ * @param {string} feature - 功能名称 (theme/i18n)
+ * @param {string} component - 组件名称 (ThemeSwitcher/LocaleSwitcher)
+ * @returns {boolean} 是否包含占位符
+ */
+export function hasSlot(filePath, feature, component) {
+  if (!fs.existsSync(filePath)) return false
+  const content = fs.readFileSync(filePath, 'utf-8')
+  return getSlotRegex(feature, component).test(content)
+}
+
+/**
+ * 替换 Vue 文件中的占位符注释
+ * @param {string} filePath - Vue 文件路径
+ * @param {string} feature - 功能名称 (theme/i18n)
+ * @param {string} component - 组件名称 (ThemeSwitcher/LocaleSwitcher)
+ * @param {string} replacement - 替换内容 (<ThemeSwitcher />)
+ */
+export function replaceSlot(filePath, feature, component, replacement) {
+  if (!fs.existsSync(filePath)) return
+  let content = fs.readFileSync(filePath, 'utf-8')
+  content = content.replace(getSlotRegex(feature, component), replacement)
+  fs.writeFileSync(filePath, content)
 }

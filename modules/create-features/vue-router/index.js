@@ -1,15 +1,15 @@
 import fs from 'fs-extra'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import { getPackageVersion } from '../../../utils/packageHelpers.js'
 import {
-  addImport,
-  removeImport,
-  addStatementBefore,
   addArrayElement,
+  addImport,
+  addStatementBefore,
   removeArrayElement,
   removeExportDeclaration,
+  removeImport,
 } from '../../../utils/tsMorphHelpers.js'
-import { getPackageVersion } from '../../../utils/packageHelpers.js'
 
 /**
  * 获取模板目录路径
@@ -122,6 +122,7 @@ async function applyUnpluginVueRouter(targetDir, packageJson, packageJsonPath) {
 
   const vueRouterOptions = `VueRouter({
       routesFolder: [{ src: 'src/views' }],
+      dts: './src/router/typed-router.d.ts',
     })`
   addArrayElement(viteConfigPath, {
     arrayPath: 'plugins',
@@ -160,4 +161,3 @@ async function applyUnpluginVueRouter(targetDir, packageJson, packageJsonPath) {
 }
 
 export default featureHandler
-

@@ -1,19 +1,11 @@
-import type { Ref, DeepReadonly } from 'vue'
+import type { Ref } from 'vue'
 
 /**
  * 主题类型
  * - 'light': 浅色主题
  * - 'dark': 深色主题
- * - 'system': 跟随系统偏好
  */
-export type Theme = 'light' | 'dark' | 'system'
-
-/**
- * 解析后的实际主题类型
- * - 'light': 浅色主题
- * - 'dark': 深色主题
- */
-export type ResolvedTheme = 'light' | 'dark'
+export type Theme = 'light' | 'dark'
 
 /**
  * 主题配置选项
@@ -28,7 +20,7 @@ export interface ThemeConfig {
   attribute?: 'class' | 'data-theme'
   /**
    * 默认主题
-   * @default 'system'
+   * @default 'light'
    */
   defaultTheme?: Theme
   /**
@@ -52,13 +44,9 @@ export interface ThemeOption {
  */
 export interface ThemeStore {
   /**
-   * 当前主题设置
+   * 当前主题
    */
   theme: Ref<Theme>
-  /**
-   * 解析后的实际主题（只读）
-   */
-  resolvedTheme: DeepReadonly<Ref<ResolvedTheme>>
   /**
    * 设置主题
    */

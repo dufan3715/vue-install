@@ -1,22 +1,22 @@
 #!/usr/bin/env node
 
-import { Command } from 'commander'
 import { select, Separator } from '@inquirer/prompts'
 import chalk from 'chalk'
-import gradient from 'gradient-string'
+import { Command } from 'commander'
 import fs from 'fs-extra'
+import gradient from 'gradient-string'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
 // 导入功能模块
+import * as componentsModule from '../modules/create-components/index.js'
+import * as examplesModule from '../modules/create-examples/index.js'
 import {
-  features as featuresModuleFeatures,
   executeFeature,
+  features as featuresModuleFeatures,
 } from '../modules/create-features/index.js'
 import * as hooksModule from '../modules/create-hooks/index.js'
 import * as utilsModule from '../modules/create-utils/index.js'
-import * as examplesModule from '../modules/create-examples/index.js'
-import * as componentsModule from '../modules/create-components/index.js'
 
 // 读取 package.json 获取版本号
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -127,13 +127,22 @@ program
         // 二级：模块标题
         choices.push(createSpacer())
         choices.push(createModuleTitle(mod.moduleInfo.name))
-        // 三级：具体功能
-        for (const f of mod.features) {
+        // 三级：具体功能（动态加载）
+        const features = await mod.loadFeatures()
+        if (features.length === 0) {
           choices.push({
-            name: `      ${f.name}`,
-            value: `${mod.moduleInfo.value}:${f.value}`,
-            description: f.description,
+            name: `      ${chalk.dim('暂无可用功能')}`,
+            value: `${mod.moduleInfo.value}:disabled`,
+            disabled: true,
           })
+        } else {
+          for (const f of features) {
+            choices.push({
+              name: `      ${f.name}`,
+              value: `${mod.moduleInfo.value}:${f.value}`,
+              description: f.description,
+            })
+          }
         }
       }
 
@@ -149,7 +158,8 @@ program
             description: (text) => chalk.dim.italic(text),
           },
         },
-        pageSize: 99,
+        loop: false,
+        pageSize: 10,
       })
 
       console.log(chalk.green('│'))

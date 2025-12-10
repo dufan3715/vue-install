@@ -16,6 +16,7 @@ import {
   removeExportDeclaration,
   removeImport,
 } from '../../utils/tsMorphHelpers.js'
+import { featureHandler as layoutFeatureHandler } from '../create-components/layout/index.js'
 import { featureHandler as piniaFeatureHandler } from '../create-features/pinia/index.js'
 import { featureHandler as themeFeatureHandler } from '../create-features/theme/index.js'
 import { featureHandler as i18nFeatureHandler } from '../create-features/vue-i18n/index.js'
@@ -242,6 +243,19 @@ const createFeatureConfig = () => {
       packageJson.dependencies['@ant-design/icons-vue'] =
         `^${await getPackageVersion('@ant-design/icons-vue', '7.0.1')}`
       fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
+
+      // 配置 unplugin-vue-components 自动导入（Ant Design Vue 只需要配置 Components）
+      const viteConfigPath = path.join(targetDir, 'vite.config.ts')
+      addImport(viteConfigPath, {
+        namedImports: ['AntDesignVueResolver'],
+        moduleSpecifier: 'unplugin-vue-components/resolvers',
+      })
+      addArrayElement(viteConfigPath, {
+        arrayPath: 'Components.resolvers',
+        element: 'AntDesignVueResolver({ importStyle: false })',
+        position: 'end',
+        checkDuplicate: (text) => text.includes('AntDesignVueResolver'),
+      })
     },
 
     'element-plus': async (selected, targetDir) => {
@@ -253,6 +267,27 @@ const createFeatureConfig = () => {
       packageJson.dependencies['@element-plus/icons-vue'] =
         `^${await getPackageVersion('@element-plus/icons-vue', '2.3.2')}`
       fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
+
+      // 配置 unplugin-auto-import 和 unplugin-vue-components 自动导入
+      const viteConfigPath = path.join(targetDir, 'vite.config.ts')
+      addImport(viteConfigPath, {
+        namedImports: ['ElementPlusResolver'],
+        moduleSpecifier: 'unplugin-vue-components/resolvers',
+      })
+
+      // Element Plus 需要同时配置 AutoImport 和 Components 的 resolvers
+      addArrayElement(viteConfigPath, {
+        arrayPath: 'AutoImport.resolvers',
+        element: 'ElementPlusResolver()',
+        position: 'end',
+        checkDuplicate: (text) => text.includes('ElementPlusResolver'),
+      })
+      addArrayElement(viteConfigPath, {
+        arrayPath: 'Components.resolvers',
+        element: "ElementPlusResolver({ importStyle: 'sass' })",
+        position: 'end',
+        checkDuplicate: (text) => text.includes('ElementPlusResolver'),
+      })
     },
   }
 
@@ -274,6 +309,14 @@ const createFeatureConfig = () => {
       if (feature === 'vueRouter' || !handler) continue
       await handler(selectedFeatures.includes(feature), targetDir)
     }
+
+    // 处理 Layout 组件
+    // 根据选择的 UI 库，复制对应的 Layout 模板
+    // Layout handler 会自动检测已安装的功能（theme/i18n）并触发集成
+    const selectedUILibrary = answers.uiLibraries?.find((lib) =>
+      ['ant-design-vue', 'element-plus'].includes(lib),
+    )
+    await layoutFeatureHandler(selectedUILibrary, targetDir)
   }
 
   return {
