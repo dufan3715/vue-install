@@ -27,8 +27,8 @@ function getTemplateDir() {
  */
 function getLocaleSwitcherTemplateDir(uiLibrary) {
   const currentDir = path.dirname(fileURLToPath(import.meta.url))
-  const componentsDir = path.join(currentDir, '../../create-components')
-  return path.join(componentsDir, 'locale-switcher', uiLibrary, 'LocaleSwitcher')
+  const uiDir = path.join(currentDir, '../../create-ui')
+  return path.join(uiDir, uiLibrary, 'components', 'locale-switcher')
 }
 
 /**

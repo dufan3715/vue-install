@@ -16,11 +16,11 @@ import {
   removeExportDeclaration,
   removeImport,
 } from '../../utils/tsMorphHelpers.js'
-import { featureHandler as layoutFeatureHandler } from '../create-components/layout/index.js'
 import { featureHandler as piniaFeatureHandler } from '../create-features/pinia/index.js'
 import { featureHandler as themeFeatureHandler } from '../create-features/theme/index.js'
 import { featureHandler as i18nFeatureHandler } from '../create-features/vue-i18n/index.js'
 import { featureHandler as vueRouterFeatureHandler } from '../create-features/vue-router/index.js'
+import { getComponentHandler, getUILibraryHandler, loadUILibraries } from '../create-ui/index.js'
 
 // 全局主题配置
 const globalThemes = {
@@ -144,26 +144,27 @@ const createFeatureConfig = () => {
       description: '选择Vue UI组件库 (↑/↓切换，空格选择，a全选，回车确认)',
       type: 'checkbox',
       field: 'uiLibraries',
-      choices: [
-        {
-          name: 'Ant Design Vue',
-          value: 'ant-design-vue',
-          description: '这里是 Ant Design 的 Vue 实现，开发和服务于企业级后台产品。',
-        },
-        {
-          name: 'Element Plus',
-          value: 'element-plus',
-          description: '基于 Vue 3，面向设计师和开发者的组件库',
-        },
-      ],
+      choices: [], // 动态加载
       defaultChecked: ['ant-design-vue'],
       condition: null,
       checkboxTheme: globalThemes.checkboxTheme,
     },
   ]
 
-  // 获取步骤配置
-  const getSteps = () => allFeatures
+  // 获取步骤配置（动态加载 UI 库选项）
+  const getSteps = async () => {
+    // 动态加载 UI 库列表
+    const uiLibraries = await loadUILibraries()
+    const uiStep = allFeatures.find((f) => f.field === 'uiLibraries')
+    if (uiStep) {
+      uiStep.choices = uiLibraries.map((lib) => ({
+        name: lib.name,
+        value: lib.value,
+        description: lib.description,
+      }))
+    }
+    return allFeatures
+  }
 
   // 功能处理映射
   const featureHandlers = {
@@ -234,61 +235,7 @@ const createFeatureConfig = () => {
       fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
     },
 
-    'ant-design-vue': async (selected, targetDir) => {
-      if (!selected) return
-      const packageJsonPath = path.join(targetDir, 'package.json')
-      const packageJson = fs.readJsonSync(packageJsonPath)
-      packageJson.dependencies['ant-design-vue'] =
-        `^${await getPackageVersion('ant-design-vue', '4.2.6')}`
-      packageJson.dependencies['@ant-design/icons-vue'] =
-        `^${await getPackageVersion('@ant-design/icons-vue', '7.0.1')}`
-      fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
-
-      // 配置 unplugin-vue-components 自动导入（Ant Design Vue 只需要配置 Components）
-      const viteConfigPath = path.join(targetDir, 'vite.config.ts')
-      addImport(viteConfigPath, {
-        namedImports: ['AntDesignVueResolver'],
-        moduleSpecifier: 'unplugin-vue-components/resolvers',
-      })
-      addArrayElement(viteConfigPath, {
-        arrayPath: 'Components.resolvers',
-        element: 'AntDesignVueResolver({ importStyle: false })',
-        position: 'end',
-        checkDuplicate: (text) => text.includes('AntDesignVueResolver'),
-      })
-    },
-
-    'element-plus': async (selected, targetDir) => {
-      if (!selected) return
-      const packageJsonPath = path.join(targetDir, 'package.json')
-      const packageJson = fs.readJsonSync(packageJsonPath)
-      packageJson.dependencies['element-plus'] =
-        `^${await getPackageVersion('element-plus', '2.11.7')}`
-      packageJson.dependencies['@element-plus/icons-vue'] =
-        `^${await getPackageVersion('@element-plus/icons-vue', '2.3.2')}`
-      fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
-
-      // 配置 unplugin-auto-import 和 unplugin-vue-components 自动导入
-      const viteConfigPath = path.join(targetDir, 'vite.config.ts')
-      addImport(viteConfigPath, {
-        namedImports: ['ElementPlusResolver'],
-        moduleSpecifier: 'unplugin-vue-components/resolvers',
-      })
-
-      // Element Plus 需要同时配置 AutoImport 和 Components 的 resolvers
-      addArrayElement(viteConfigPath, {
-        arrayPath: 'AutoImport.resolvers',
-        element: 'ElementPlusResolver()',
-        position: 'end',
-        checkDuplicate: (text) => text.includes('ElementPlusResolver'),
-      })
-      addArrayElement(viteConfigPath, {
-        arrayPath: 'Components.resolvers',
-        element: "ElementPlusResolver({ importStyle: 'sass' })",
-        position: 'end',
-        checkDuplicate: (text) => text.includes('ElementPlusResolver'),
-      })
-    },
+    // UI 库处理器通过 create-ui 模块动态加载
   }
 
   const applyFeatures = async (answers, targetDir) => {
@@ -296,7 +243,6 @@ const createFeatureConfig = () => {
       ...(answers.baseFeatures || []),
       ...(answers.routerEnhancement || []),
       ...(answers.styleTools || []),
-      ...(answers.uiLibraries || []),
     ]
 
     // 特殊处理 vueRouter（合并 unpluginVueRouter）
@@ -304,19 +250,33 @@ const createFeatureConfig = () => {
     const useUnpluginRouter = selectedFeatures.includes('unpluginVueRouter')
     await vueRouterFeatureHandler(useVueRouter, targetDir, { useUnpluginRouter })
 
-    // 处理其他功能
+    // 处理其他功能（不包含 UI 库）
     for (const [feature, handler] of Object.entries(featureHandlers)) {
       if (feature === 'vueRouter' || !handler) continue
       await handler(selectedFeatures.includes(feature), targetDir)
     }
 
+    // 处理 UI 库（通过 create-ui 模块动态加载处理器）
+    const selectedUILibraries = answers.uiLibraries || []
+    for (const uiLib of selectedUILibraries) {
+      const handler = await getUILibraryHandler(uiLib)
+      if (handler) {
+        await handler(true, targetDir)
+      }
+    }
+
     // 处理 Layout 组件
-    // 根据选择的 UI 库，复制对应的 Layout 模板
+    // 根据选择的 UI 库，从 create-ui 中获取对应的 Layout 组件处理器
     // Layout handler 会自动检测已安装的功能（theme/i18n）并触发集成
-    const selectedUILibrary = answers.uiLibraries?.find((lib) =>
+    const selectedUILibrary = selectedUILibraries.find((lib) =>
       ['ant-design-vue', 'element-plus'].includes(lib),
     )
-    await layoutFeatureHandler(selectedUILibrary, targetDir)
+    if (selectedUILibrary) {
+      const layoutHandler = await getComponentHandler(selectedUILibrary, 'layout')
+      if (layoutHandler) {
+        await layoutHandler(targetDir)
+      }
+    }
   }
 
   return {
@@ -326,8 +286,8 @@ const createFeatureConfig = () => {
 }
 
 // 交互系统
-const createPromptSystem = (featureConfig) => {
-  const steps = featureConfig.getSteps()
+const createPromptSystem = async (featureConfig) => {
+  const steps = await featureConfig.getSteps()
   let history = []
 
   const addToHistory = (stepIndex, result) => {
@@ -514,7 +474,7 @@ const createProject = (answers) => {
 
 export default async () => {
   const featureConfig = createFeatureConfig()
-  const promptSystem = createPromptSystem(featureConfig)
+  const promptSystem = await createPromptSystem(featureConfig)
   const answers = await promptSystem.promptUser()
   const project = createProject(answers)
   await project.run()

@@ -25,8 +25,8 @@ function getTemplateDir() {
  */
 function getThemeSwitcherTemplateDir(uiLibrary) {
   const currentDir = path.dirname(fileURLToPath(import.meta.url))
-  const componentsDir = path.join(currentDir, '../../create-components')
-  return path.join(componentsDir, 'theme-switcher', uiLibrary, 'ThemeSwitcher')
+  const uiDir = path.join(currentDir, '../../create-ui')
+  return path.join(uiDir, uiLibrary, 'components', 'theme-switcher')
 }
 
 /**

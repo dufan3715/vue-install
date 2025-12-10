@@ -1,0 +1,85 @@
+import fs from 'fs-extra'
+import path from 'path'
+import { fileURLToPath } from 'url'
+import { getPackageVersion } from '../../../utils/packageHelpers.js'
+import { addArrayElement, addImport } from '../../../utils/tsMorphHelpers.js'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+
+/**
+ * UI 库信息
+ */
+export const libraryInfo = {
+  name: 'Ant Design Vue',
+  description: '这里是 Ant Design 的 Vue 实现，开发和服务于企业级后台产品。',
+}
+
+/**
+ * 获取组件模板目录
+ * @param {string} componentName - 组件名称
+ * @returns {string} 模板目录路径
+ */
+export function getComponentTemplateDir(componentName) {
+  return path.join(__dirname, 'components', componentName)
+}
+
+/**
+ * 检查是否支持某个组件
+ * @param {string} componentName - 组件名称
+ * @returns {boolean}
+ */
+export function hasComponent(componentName) {
+  return fs.existsSync(getComponentTemplateDir(componentName))
+}
+
+/**
+ * 复制组件到目标项目
+ * @param {string} componentName - 组件名称
+ * @param {string} targetDir - 目标项目目录
+ * @param {string} [targetPath] - 目标路径（默认 src/components/{componentName}）
+ */
+export function copyComponent(componentName, targetDir, targetPath) {
+  const templateDir = getComponentTemplateDir(componentName)
+  if (!fs.existsSync(templateDir)) {
+    return false
+  }
+
+  const destDir = targetPath || path.join(targetDir, 'src/components', componentName)
+  fs.ensureDirSync(destDir)
+  fs.copySync(templateDir, destDir)
+  return true
+}
+
+/**
+ * Ant Design Vue 安装处理器
+ * @param {boolean} selected - 是否选择
+ * @param {string} targetDir - 目标项目目录
+ */
+export async function featureHandler(selected, targetDir) {
+  if (!selected) return
+
+  // 1. 添加依赖
+  const packageJsonPath = path.join(targetDir, 'package.json')
+  const packageJson = fs.readJsonSync(packageJsonPath)
+  packageJson.dependencies['ant-design-vue'] =
+    `^${await getPackageVersion('ant-design-vue', '4.2.6')}`
+  packageJson.dependencies['@ant-design/icons-vue'] =
+    `^${await getPackageVersion('@ant-design/icons-vue', '7.0.1')}`
+  fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
+
+  // 2. 配置 unplugin-vue-components 自动导入
+  const viteConfigPath = path.join(targetDir, 'vite.config.ts')
+  addImport(viteConfigPath, {
+    namedImports: ['AntDesignVueResolver'],
+    moduleSpecifier: 'unplugin-vue-components/resolvers',
+  })
+  addArrayElement(viteConfigPath, {
+    arrayPath: 'Components.resolvers',
+    element: 'AntDesignVueResolver({ importStyle: false })',
+    position: 'end',
+    checkDuplicate: (text) => text.includes('AntDesignVueResolver'),
+  })
+}
+
+export default featureHandler
+

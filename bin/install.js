@@ -16,6 +16,12 @@ import {
   features as featuresModuleFeatures,
 } from '../modules/create-features/index.js'
 import * as hooksModule from '../modules/create-hooks/index.js'
+import {
+  executeComponent,
+  executeUILibrary,
+  loadUIComponents,
+  loadUILibraries,
+} from '../modules/create-ui/index.js'
 import * as utilsModule from '../modules/create-utils/index.js'
 
 // 读取 package.json 获取版本号
@@ -117,6 +123,58 @@ program
       }
 
       // ═══════════════════════════════════════════
+      // 一级：UI 组件库
+      // ═══════════════════════════════════════════
+      choices.push(createSpacer())
+      choices.push(createSpacer())
+      choices.push(createCategoryTitle('UI 组件库'))
+
+      // 二级：UI Libraries（安装 UI 库）
+      choices.push(createSpacer())
+      choices.push(createModuleTitle('🎨 UI Libraries'))
+      const uiLibraries = await loadUILibraries()
+      if (uiLibraries.length === 0) {
+        choices.push({
+          name: `      ${chalk.dim('暂无可用 UI 库')}`,
+          value: 'ui-lib:disabled',
+          disabled: true,
+        })
+      } else {
+        for (const lib of uiLibraries) {
+          choices.push({
+            name: `      ${lib.name}`,
+            value: `ui-lib:${lib.value}`,
+            description: lib.description,
+          })
+        }
+      }
+
+      // 二级：UI Components（安装组件，按 UI 库分组）
+      choices.push(createSpacer())
+      choices.push(createModuleTitle('🧱 UI Components'))
+      for (const lib of uiLibraries) {
+        // 三级：UI 库名称
+        choices.push(createSpacer())
+        choices.push(new Separator(chalk.dim(`      ${lib.name}`)))
+        const components = await loadUIComponents(lib.value)
+        if (components.length === 0) {
+          choices.push({
+            name: `        ${chalk.dim('暂无可用组件')}`,
+            value: `ui-comp:${lib.value}:disabled`,
+            disabled: true,
+          })
+        } else {
+          for (const comp of components) {
+            choices.push({
+              name: `        ${comp.name}`,
+              value: `ui-comp:${lib.value}:${comp.value}`,
+              description: comp.description,
+            })
+          }
+        }
+      }
+
+      // ═══════════════════════════════════════════
       // 一级：代码生成（含二级和三级）
       // ═══════════════════════════════════════════
       choices.push(createSpacer())
@@ -171,6 +229,18 @@ program
         console.log(`${chalk.green('└')} ${chalk.blue('正在添加功能模块...')}`)
         console.log()
         await executeFeature(featureValue)
+      } else if (choice.startsWith('ui-lib:')) {
+        // UI 库安装
+        const libraryName = choice.replace('ui-lib:', '')
+        console.log(`${chalk.green('└')} ${chalk.blue('正在安装 UI 库...')}`)
+        console.log()
+        await executeUILibrary(libraryName)
+      } else if (choice.startsWith('ui-comp:')) {
+        // UI 组件安装
+        const [, libraryName, componentName] = choice.split(':')
+        console.log(`${chalk.green('└')} ${chalk.blue('正在安装组件...')}`)
+        console.log()
+        await executeComponent(libraryName, componentName)
       } else if (choice.includes(':')) {
         // 代码生成模块
         const [modulePath, featureValue] = choice.split(':')
