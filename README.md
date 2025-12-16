@@ -55,11 +55,24 @@ vue-install
 - Vue Router（支持传统路由和文件系统路由）
 - Pinia 状态管理
 - 多语言支持 (i18n)
+- 主题切换 (Theme) - 支持 light/dark 模式
 - UI 库 (Ant Design Vue 或 Element Plus)
 - CSS 框架 (Tailwind CSS)
 - CSS 预处理器 (Less 或 Sass)
 - 自动导入配置
 - 完整的开发工具链
+
+### 🔧 添加功能模块
+
+在现有 Vue 项目中添加功能模块，支持按需集成：
+
+- 🧭 Vue Router - 路由管理（支持文件系统路由）
+- 🍍 Pinia - 状态管理
+- 🌐 vue-i18n - 国际化支持
+- 🎨 Theme - 主题切换功能
+- 🎨 Tailwind CSS - 原子化 CSS 框架
+- 📝 Less - CSS 预处理器
+- 💅 Sass/SCSS - CSS 预处理器
 
 ### 🏗️ 创建 Monorepo 项目
 
@@ -103,15 +116,46 @@ vue-install
 
 ## 配置选项
 
+### 创建 Vue 应用时的配置
+
 创建 Vue 应用时，可选择以下配置：
 
 - **Vue Router**: 是否安装 Vue Router
   - 可选择 unplugin-vue-router 实现文件系统路由
 - **Pinia**: 是否启用 Pinia 状态管理
 - **i18n**: 是否使用国际化支持
+- **Theme**: 是否启用主题切换功能（light/dark）
+  - 与 Tailwind CSS 集成时，自动使用 Tailwind 的暗黑模式
+  - 支持 Ant Design Vue 和 Element Plus 的主题切换
 - **Tailwind CSS**: 是否安装原子化 CSS 框架
+  - 自动配置暗黑模式支持
+  - 与 Sass 同时使用时，自动处理 stylelint 配置冲突
 - **CSS 预处理器**: None / Less / Sass
+  - Less: 自动配置 stylelint-config-standard-less
+  - Sass: 自动配置 stylelint-config-standard-scss
+  - 与 Tailwind CSS 同时使用时，自动处理规则冲突
 - **UI 库**: None / Ant Design Vue / Element Plus
+  - Ant Design Vue: 包含完整的布局组件和主题配置
+  - Element Plus: 包含完整的布局组件和主题配置
+
+### 功能模块独立安装
+
+在现有项目中，可以独立安装功能模块：
+
+```bash
+# 运行 vue-install（无参数）
+vue-install
+
+# 在交互式菜单中选择 "功能模块" 分类
+# 然后选择要添加的功能：
+# - 🧭 Vue Router - 路由管理
+# - 🍍 Pinia - 状态管理
+# - 🌐 国际化 (i18n) - 多语言支持
+# - 🎨 主题切换 (Theme) - 主题切换功能
+# - 🎨 Tailwind CSS - 原子化 CSS 框架
+# - 📝 Less 预处理器 - CSS 预处理器
+# - 💅 Sass/SCSS 预处理器 - CSS 预处理器
+```
 
 ## 生成项目结构
 
@@ -133,6 +177,9 @@ my-project/
 │   │   │   ├── zh-CN.ts
 │   │   │   └── zh-TW.ts
 │   │   └── index.ts
+│   ├── theme/            # 主题切换（可选）
+│   │   ├── index.ts      # 主题工具函数
+│   │   └── useTheme.ts   # useTheme hook
 │   ├── router/           # 路由配置（可选）
 │   ├── layout/           # 布局组件（可选）
 │   ├── assets/           # 静态资源
@@ -150,6 +197,29 @@ my-project/
 
 ## 开发指南
 
+### 创建新项目
+
+```bash
+# 使用 npx 创建项目
+npx @qin-ui/vue-install
+
+# 选择 "创建 Vue 应用"
+# 按提示选择需要的功能模块
+```
+
+### 在现有项目中添加功能
+
+```bash
+# 在项目根目录运行（无参数）
+vue-install
+
+# 在交互式菜单中选择 "功能模块" 分类
+# 然后选择要添加的功能模块
+# 工具会自动检测项目类型并安装相应的功能
+```
+
+### 项目开发命令
+
 ```bash
 cd my-project
 pnpm install          # 安装依赖
@@ -161,6 +231,39 @@ pnpm lint:style       # 样式检查
 pnpm format           # 代码格式化
 pnpm type-check       # 类型检查
 ```
+
+## 功能特性说明
+
+### 主题切换 (Theme)
+
+- 支持 light/dark 两种模式
+- 自动持久化用户偏好到 localStorage
+- 与 Tailwind CSS 集成时，使用 Tailwind 的暗黑模式类选择器
+- 支持 Ant Design Vue 和 Element Plus 的主题切换
+- 提供 `useTheme` hook 方便在组件中使用
+
+### Tailwind CSS 集成
+
+- 自动配置 Tailwind CSS v4
+- 配置暗黑模式支持（使用类选择器）
+- 自动处理与 Sass 的 stylelint 配置冲突
+- 集成 Prettier 插件，自动排序 Tailwind 类名
+
+### CSS 预处理器
+
+- **Less**: 自动配置 stylelint-config-standard-less
+- **Sass**: 自动配置 stylelint-config-standard-scss
+- 与 Tailwind CSS 同时使用时，自动处理 stylelint 规则冲突
+  - 当 Tailwind CSS 和 Sass 同时存在时，`at-rule-no-unknown` 设置为 `null`
+  - 使用 `scss/at-rule-no-unknown` 规则来处理 Tailwind at-rules
+
+### 代码规范
+
+- **ESLint**: 基于 @eslint/js 和 TypeScript ESLint
+- **Prettier**: 统一的代码格式化
+- **Stylelint**: CSS/Less/Sass 样式检查
+- **Commitlint**: Git 提交信息规范
+- **Husky**: Git hooks 管理
 
 ## 许可证
 

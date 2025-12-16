@@ -7,22 +7,15 @@ import ora from 'ora'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { getPackageVersion } from '../../utils/packageHelpers.js'
-import {
-  addArrayElement,
-  addImport,
-  addStatementBefore,
-  modifyObjectProperty,
-  removeArrayElement,
-  removeExportDeclaration,
-  removeImport,
-} from '../../utils/tsMorphHelpers.js'
+import { featureHandler as lessFeatureHandler } from '../create-features/less/index.js'
 import { featureHandler as piniaFeatureHandler } from '../create-features/pinia/index.js'
+import { featureHandler as sassFeatureHandler } from '../create-features/sass/index.js'
+import { featureHandler as tailwindcssFeatureHandler } from '../create-features/tailwindcss/index.js'
 import { featureHandler as themeFeatureHandler } from '../create-features/theme/index.js'
 import { featureHandler as i18nFeatureHandler } from '../create-features/vue-i18n/index.js'
 import { featureHandler as vueRouterFeatureHandler } from '../create-features/vue-router/index.js'
 import { getComponentHandler, getUILibraryHandler, loadUILibraries } from '../create-ui/index.js'
 
-// 全局主题配置
 const globalThemes = {
   prefix: chalk.green('◆'),
   checkboxTheme: {
@@ -56,7 +49,6 @@ async function initPackageJson(targetDir) {
   fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
 }
 
-// 统一的配置系统
 const createFeatureConfig = () => {
   const allFeatures = [
     {
@@ -177,65 +169,11 @@ const createFeatureConfig = () => {
 
     theme: themeFeatureHandler,
 
-    tailwindcss: async (selected, targetDir) => {
-      if (!selected) return
-      const packageJsonPath = path.join(targetDir, 'package.json')
-      const packageJson = fs.readJsonSync(packageJsonPath)
-      packageJson.devDependencies['tailwindcss'] =
-        `^${await getPackageVersion('tailwindcss', '4.1.17')}`
-      packageJson.devDependencies['@tailwindcss/vite'] =
-        `^${await getPackageVersion('@tailwindcss/vite', '4.1.17')}`
-      packageJson.devDependencies['prettier-plugin-tailwindcss'] =
-        `^${await getPackageVersion('prettier-plugin-tailwindcss', '0.7.2')}`
-      fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
+    tailwindcss: tailwindcssFeatureHandler,
 
-      const viteConfigPath = path.join(targetDir, 'vite.config.ts')
-      addImport(viteConfigPath, {
-        defaultImport: 'tailwindcss',
-        moduleSpecifier: '@tailwindcss/vite',
-      })
-      addArrayElement(viteConfigPath, {
-        arrayPath: 'plugins',
-        element: 'tailwindcss()',
-        position: 'end',
-        checkDuplicate: (text) => text.includes('tailwindcss()'),
-      })
+    less: lessFeatureHandler,
 
-      const prettierPath = path.join(targetDir, 'prettier.config.js')
-      addArrayElement(prettierPath, {
-        arrayPath: 'plugins',
-        element: "'prettier-plugin-tailwindcss'",
-        position: 'start',
-        checkDuplicate: (text) => text.includes("'prettier-plugin-tailwindcss'"),
-      })
-
-      const mainCssPath = path.join(targetDir, 'src/assets/styles/main.css')
-      let mainCss = fs.readFileSync(mainCssPath, 'utf-8')
-      mainCss = `@import 'tailwindcss';\n\n${mainCss}`
-      fs.writeFileSync(mainCssPath, mainCss)
-    },
-
-    less: async (selected, targetDir) => {
-      if (!selected) return
-      const packageJsonPath = path.join(targetDir, 'package.json')
-      const packageJson = fs.readJsonSync(packageJsonPath)
-      packageJson.devDependencies['less'] = `^${await getPackageVersion('less', '4.4.2')}`
-      packageJson.devDependencies['stylelint-config-standard-less'] =
-        `^${await getPackageVersion('stylelint-config-standard-less', '3.0.1')}`
-      fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
-    },
-
-    sass: async (selected, targetDir) => {
-      if (!selected) return
-      const packageJsonPath = path.join(targetDir, 'package.json')
-      const packageJson = fs.readJsonSync(packageJsonPath)
-      packageJson.devDependencies['sass'] = `^${await getPackageVersion('sass', '1.94.0')}`
-      packageJson.devDependencies['stylelint-config-standard-scss'] =
-        `^${await getPackageVersion('stylelint-config-standard-scss', '16.0.0')}`
-      fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
-    },
-
-    // UI 库处理器通过 create-ui 模块动态加载
+    sass: sassFeatureHandler,
   }
 
   const applyFeatures = async (answers, targetDir) => {
@@ -316,7 +254,7 @@ const createPromptSystem = async (featureConfig) => {
     console.log(chalk.green('┌ ') + pastel('Create Vue App - Vue项目创建工具'))
     console.log(chalk.green('│'))
     console.log(chalk.green('◇'), chalk.green(`基础配置集成:`))
-    console.log(`${chalk.green('│')}  构建工具- ${chalk.blueBright('vite (rolldown)')}`)
+    console.log(`${chalk.green('│')}  构建工具- ${chalk.blueBright('vite')}`)
     console.log(
       `${chalk.green('│')}  开发效率- ${chalk.blueBright('unplugin-auto-import、unplugin-components、vue-devtools')}`,
     )

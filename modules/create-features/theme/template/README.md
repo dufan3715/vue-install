@@ -12,7 +12,6 @@
 import Theme from '@/theme'
 
 app.use(Theme, {
-  attribute: 'class', // 'class' | 'data-theme'
   defaultTheme: 'system',
   storageKey: '__theme__',
 })
@@ -39,7 +38,7 @@ setTheme('dark')
     :key="option.value"
     @click="setTheme(option.value)"
   >
-    {{ option.icon }} {{ option.label }}
+    {{ option.label }}
   </button>
 </ThemeProvider>
 ```

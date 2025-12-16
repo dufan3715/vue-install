@@ -12,13 +12,6 @@ export type Theme = 'light' | 'dark'
  */
 export interface ThemeConfig {
   /**
-   * 主题属性应用方式
-   * - 'class': 在 html 元素上添加 class (如 class="dark")
-   * - 'data-theme': 在 html 元素上添加 data-theme 属性 (如 data-theme="dark")
-   * @default 'class'
-   */
-  attribute?: 'class' | 'data-theme'
-  /**
    * 默认主题
    * @default 'light'
    */
@@ -36,7 +29,6 @@ export interface ThemeConfig {
 export interface ThemeOption {
   value: Theme
   label: string
-  icon: string
 }
 
 /**

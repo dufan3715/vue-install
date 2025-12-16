@@ -1,8 +1,8 @@
-import { select, confirm } from '@inquirer/prompts'
-import fs from 'fs-extra'
-import path from 'path'
+import { confirm, select } from '@inquirer/prompts'
 import chalk from 'chalk'
+import fs from 'fs-extra'
 import { pastel } from 'gradient-string'
+import path from 'path'
 
 /**
  * 可用的功能模块列表
@@ -34,6 +34,24 @@ export const features = [
     description: '添加 dark/light/system 主题切换功能',
     dirPath: 'src/theme',
   },
+  {
+    name: '🎨 Tailwind CSS',
+    value: 'tailwindcss',
+    description: '添加 Tailwind CSS 原子化 CSS 框架',
+    dirPath: null,
+  },
+  {
+    name: '📝 Less 预处理器',
+    value: 'less',
+    description: '添加 Less CSS 预处理器支持',
+    dirPath: null,
+  },
+  {
+    name: '💅 Sass/SCSS 预处理器',
+    value: 'sass',
+    description: '添加 Sass/SCSS CSS 预处理器支持',
+    dirPath: null,
+  },
 ]
 
 /**
@@ -46,7 +64,6 @@ export function detectVueProject(targetDir) {
   const viteConfigPath = path.join(targetDir, 'vite.config.ts')
   const viteConfigJsPath = path.join(targetDir, 'vite.config.js')
 
-  // 检查 package.json 是否存在
   if (!fs.existsSync(packageJsonPath)) {
     return {
       valid: false,
@@ -54,7 +71,6 @@ export function detectVueProject(targetDir) {
     }
   }
 
-  // 检查是否有 vite 配置文件
   if (!fs.existsSync(viteConfigPath) && !fs.existsSync(viteConfigJsPath)) {
     return {
       valid: false,
@@ -62,7 +78,6 @@ export function detectVueProject(targetDir) {
     }
   }
 
-  // 检查 package.json 中是否有 vue 依赖
   try {
     const packageJson = fs.readJsonSync(packageJsonPath)
     const deps = { ...packageJson.dependencies, ...packageJson.devDependencies }
@@ -108,7 +123,6 @@ export function checkFeatureDir(featureValue, targetDir) {
 export async function executeFeature(featureValue) {
   const targetDir = process.cwd()
 
-  // 检测是否为 Vue 项目
   const detection = detectVueProject(targetDir)
   if (!detection.valid) {
     console.log(chalk.green('│'))
@@ -121,7 +135,6 @@ export async function executeFeature(featureValue) {
   console.log(chalk.green('◇'), chalk.green('检测到 Vue 项目'))
   console.log(chalk.green('│'))
 
-  // 检查目录是否已存在
   const dirCheck = checkFeatureDir(featureValue, targetDir)
   if (dirCheck.exists) {
     console.log(`${chalk.green('│')} ${chalk.yellow(`⚠ 检测到 ${dirCheck.dirPath} 目录已存在`)}`)
@@ -144,7 +157,6 @@ export async function executeFeature(featureValue) {
     fs.removeSync(path.join(targetDir, dirCheck.dirPath))
   }
 
-  // 处理带选项的功能（如 vue-router）
   let options = {}
   const selectedFeature = features.find((f) => f.value === featureValue)
   if (selectedFeature?.hasOptions && featureValue === 'vue-router') {
@@ -163,7 +175,6 @@ export async function executeFeature(featureValue) {
   console.log(`${chalk.green('└')} ${chalk.blue('正在安装功能模块...')}`)
   console.log()
 
-  // 动态导入并执行对应的 featureHandler
   const featureModule = await import(`./${featureValue}/index.js`)
   await featureModule.featureHandler(true, targetDir, options)
 
@@ -225,11 +236,9 @@ export default async () => {
         process.exit(0)
       }
 
-      // 删除现有目录
       fs.removeSync(path.join(targetDir, dirCheck.dirPath))
     }
 
-    // 处理带选项的功能（如 vue-router）
     let options = {}
     const selectedFeature = features.find((f) => f.value === choice)
     if (selectedFeature?.hasOptions && choice === 'vue-router') {
@@ -248,7 +257,6 @@ export default async () => {
     console.log(`${chalk.green('└')} ${chalk.blue('正在安装功能模块...')}`)
     console.log()
 
-    // 动态导入并执行对应的 featureHandler
     const featureModule = await import(`./${choice}/index.js`)
     await featureModule.featureHandler(true, targetDir, options)
 

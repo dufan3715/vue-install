@@ -18,7 +18,6 @@ export const themeOptions = [
  * 默认配置
  */
 const DEFAULT_CONFIG: Required<ThemeConfig> = {
-  attribute: 'class',
   defaultTheme: 'light',
   storageKey: '__theme__',
 }
@@ -37,17 +36,22 @@ function getStoredTheme(storageKey: string): Theme | null {
 
 /**
  * 应用主题到 DOM
+ * 使用 class 模式，与 Tailwind CSS dark mode 兼容
  */
-function applyTheme(theme: Theme, attribute: 'class' | 'data-theme'): void {
+function applyTheme(theme: Theme): void {
   const root = document.documentElement
 
-  if (attribute === 'class') {
-    root.classList.remove('light', 'dark')
-    root.classList.add(theme)
+  // 移除所有主题类名
+  root.classList.remove('light', 'dark')
+  // 添加当前主题类名（Tailwind 使用 'dark' class）
+  if (theme === 'dark') {
+    root.classList.add('dark')
   } else {
-    root.setAttribute('data-theme', theme)
+    // light 主题不需要添加 class，移除 dark 即可
+    root.classList.remove('dark')
   }
 
+  // 设置 color-scheme 以支持系统级主题
   root.style.colorScheme = theme
 }
 
@@ -70,11 +74,11 @@ export function createThemeStore(userConfig?: ThemeConfig): ThemeStore {
   function setTheme(t: Theme): void {
     theme.value = t
     localStorage.setItem(config.storageKey, t)
-    applyTheme(t, config.attribute)
+    applyTheme(t)
   }
 
   // 初始化 DOM
-  applyTheme(initialTheme, config.attribute)
+  applyTheme(initialTheme)
 
   return {
     theme,

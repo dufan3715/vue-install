@@ -1,0 +1,164 @@
+import fs from 'fs-extra'
+import path from 'path'
+import { fileURLToPath } from 'url'
+import { Project, SyntaxKind } from 'ts-morph'
+import { getPackageVersion } from '../../../utils/packageHelpers.js'
+import { addArrayElement, addImport } from '../../../utils/tsMorphHelpers.js'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+
+/**
+ * UI 库信息
+ */
+export const libraryInfo = {
+  name: 'Vant',
+  description: '轻量、可定制的移动端 Vue 组件库',
+}
+
+/**
+ * 获取组件模板目录
+ * @param {string} componentName - 组件名称
+ * @returns {string} 模板目录路径
+ */
+export function getComponentTemplateDir(componentName) {
+  return path.join(__dirname, 'components', componentName)
+}
+
+/**
+ * 检查是否支持某个组件
+ * @param {string} componentName - 组件名称
+ * @returns {boolean}
+ */
+export function hasComponent(componentName) {
+  return fs.existsSync(getComponentTemplateDir(componentName))
+}
+
+/**
+ * 复制组件到目标项目
+ * @param {string} componentName - 组件名称
+ * @param {string} targetDir - 目标项目目录
+ * @param {string} [targetPath] - 目标路径（默认 src/components/{componentName}）
+ */
+export function copyComponent(componentName, targetDir, targetPath) {
+  const templateDir = getComponentTemplateDir(componentName)
+  if (!fs.existsSync(templateDir)) {
+    return false
+  }
+
+  const destDir = targetPath || path.join(targetDir, 'src/components', componentName)
+  fs.ensureDirSync(destDir)
+  fs.copySync(templateDir, destDir)
+  return true
+}
+
+/**
+ * Vant 安装处理器
+ * @param {boolean} selected - 是否选择
+ * @param {string} targetDir - 目标项目目录
+ */
+export async function featureHandler(selected, targetDir) {
+  if (!selected) return
+
+  // 1. 添加依赖
+  const packageJsonPath = path.join(targetDir, 'package.json')
+  const packageJson = fs.readJsonSync(packageJsonPath)
+  packageJson.dependencies['vant'] = `^${await getPackageVersion('vant', '4.9.21')}`
+  packageJson.devDependencies['@vant/auto-import-resolver'] =
+    `^${await getPackageVersion('@vant/auto-import-resolver', '1.3.0')}`
+  packageJson.devDependencies['postcss-px-to-viewport-8-plugin'] =
+    `^${await getPackageVersion('postcss-px-to-viewport-8-plugin', '1.2.5')}`
+  fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
+
+  // 2. 配置 unplugin-auto-import 和 unplugin-vue-components 自动导入
+  const viteConfigPath = path.join(targetDir, 'vite.config.ts')
+  addImport(viteConfigPath, {
+    namedImports: ['VantResolver'],
+    moduleSpecifier: '@vant/auto-import-resolver',
+  })
+
+  // Vant 需要同时配置 AutoImport 和 Components 的 resolvers
+  addArrayElement(viteConfigPath, {
+    arrayPath: 'AutoImport.resolvers',
+    element: 'VantResolver()',
+    position: 'end',
+    checkDuplicate: (text) => text.includes('VantResolver'),
+  })
+  addArrayElement(viteConfigPath, {
+    arrayPath: 'Components.resolvers',
+    element: 'VantResolver()',
+    position: 'end',
+    checkDuplicate: (text) => text.includes('VantResolver'),
+  })
+
+  // 3. 修改 html 模板
+  const indexHtmlPath = path.join(targetDir, 'index.html')
+  const indexHtml = fs.readFileSync(indexHtmlPath, 'utf-8')
+  // 在 head 标签中添加 meta 标签，并设置 viewport-fit=cover 值
+  let newIndexHtml = indexHtml.replace(
+    '<head>',
+    `<head><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">`,
+  )
+  // 在 body 标签上添加一个空的 ontouchstart 属性：
+  newIndexHtml = indexHtml.replace('<body>', `<body ontouchstart="">`)
+  fs.writeFileSync(indexHtmlPath, newIndexHtml)
+
+  // 4. 配置 vite.config.js 使用 postcss-px-to-viewport-8-plugin 插件
+  addImport(viteConfigPath, {
+    defaultImport: 'pxToViewport',
+    moduleSpecifier: 'postcss-px-to-viewport-8-plugin',
+  })
+
+  // 配置 css.postcss.plugins
+  const project = new Project()
+  const sourceFile = project.addSourceFileAtPath(viteConfigPath)
+  const defineConfigCall = sourceFile
+    .getDescendantsOfKind(SyntaxKind.CallExpression)
+    .find((callExpr) => callExpr.getExpression().getText() === 'defineConfig')
+
+  if (!defineConfigCall) return
+
+  const configObj = defineConfigCall.getArguments()[0]
+  if (!configObj || configObj.getKind() !== SyntaxKind.ObjectLiteralExpression) return
+
+  // 获取或创建 css 对象
+  const getOrCreateObject = (parent, name) => {
+    let property = parent.getProperty(name)
+    if (!property) {
+      property = parent.addPropertyAssignment({ name, initializer: '{}' })
+    }
+    let obj = property.getInitializer()
+    if (!obj || obj.getKind() !== SyntaxKind.ObjectLiteralExpression) {
+      property.setInitializer('{}')
+      obj = property.getInitializer()
+    }
+    return obj
+  }
+
+  // 获取或创建 plugins 数组
+  const getOrCreateArray = (parent, name) => {
+    let property = parent.getProperty(name)
+    if (!property) {
+      property = parent.addPropertyAssignment({ name, initializer: '[]' })
+    }
+    let arr = property.getInitializer()
+    if (!arr || arr.getKind() !== SyntaxKind.ArrayLiteralExpression) {
+      property.setInitializer('[]')
+      arr = property.getInitializer()
+    }
+    return arr
+  }
+
+  const cssObj = getOrCreateObject(configObj, 'css')
+  const postcssObj = getOrCreateObject(cssObj, 'postcss')
+  const pluginsArray = getOrCreateArray(postcssObj, 'plugins')
+
+  // 添加 pxToViewport 插件（如果不存在）
+  const exists = pluginsArray.getElements().some((el) => el.getText().includes('pxToViewport'))
+  if (!exists) {
+    pluginsArray.addElement('pxToViewport({ viewportWidth: 375 })')
+  }
+
+  sourceFile.saveSync()
+}
+
+export default featureHandler

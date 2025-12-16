@@ -1,4 +1,5 @@
 import vue from '@vitejs/plugin-vue'
+import HtmlAutoReload from 'html-auto-reload/vite'
 import path from 'node:path'
 import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
@@ -21,11 +22,15 @@ export default defineConfig({
       dirs: [],
       resolvers: [],
     }),
+    HtmlAutoReload(),
     vueDevTools(),
   ],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'src'),
     },
+  },
+  server: {
+    host: '0.0.0.0',
   },
 })

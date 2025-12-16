@@ -2,15 +2,11 @@
 import { theme } from 'ant-design-vue'
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
+
 import Header from './Header.vue'
 import Sider from './Sider.vue'
 
 const route = useRoute()
-
-const currentTheme = ref('light')
-const algorithm = computed(() => {
-  return currentTheme.value === 'dark' ? theme.darkAlgorithm : theme.defaultAlgorithm
-})
 
 /**
  * 侧边栏折叠状态
@@ -18,14 +14,20 @@ const algorithm = computed(() => {
 const collapsed = ref(false)
 
 const layoutConfig = computed(() => {
-  const { hideLayout, hideLayoutSider, hideLayoutHeader, hideLayoutBreadcrumb } = route.meta
+  const { hideLayout, hideLayoutBreadcrumb, hideLayoutHeader, hideLayoutSider } = route.meta
   return {
     hideLayout,
-    hideLayoutSider,
-    hideLayoutHeader,
     hideLayoutBreadcrumb,
+    hideLayoutHeader,
+    hideLayoutSider,
   }
 })
+
+const currentTheme = ref('light')
+
+const { darkAlgorithm, defaultAlgorithm, useToken } = theme
+const { token } = useToken()
+const colorBgContainer = computed(() => token.value.colorBgContainer)
 </script>
 
 <template>
@@ -35,17 +37,18 @@ const layoutConfig = computed(() => {
 
   <template v-else>
     <a-config-provider :theme="{
-      algorithm,
+      algorithm: currentTheme === 'dark' ? darkAlgorithm : defaultAlgorithm,
     }">
       <a-layout>
         <!-- 侧边栏 -->
-        <a-layout-sider v-if="!layoutConfig.hideLayoutSider" v-model:collapsed="collapsed" collapsible>
+        <a-layout-sider v-if="!layoutConfig.hideLayoutSider" v-model:collapsed="collapsed" :theme="currentTheme"
+          :style="{ background: colorBgContainer }">
           <Sider :collapsed="collapsed" />
         </a-layout-sider>
 
         <a-layout>
           <!-- 顶部导航 -->
-          <a-layout-header v-if="!layoutConfig.hideLayoutHeader">
+          <a-layout-header v-if="!layoutConfig.hideLayoutHeader" :style="{ background: colorBgContainer }">
             <Header :hide-breadcrumb="!!layoutConfig.hideLayoutBreadcrumb" />
           </a-layout-header>
 
@@ -60,32 +63,17 @@ const layoutConfig = computed(() => {
 </template>
 
 <style scoped>
-.ant-layout,
-.ant-layout-content {
-  background-color: transparent;
-}
-
-.ant-layout-content {
+:deep(.ant-layout-content) {
   padding: 16px;
-}
 
-.ant-layout-sider,
-.ant-layout-header {
-  background-color: var(--color-background);
+  [page-content] {
+    height: 100%;
+    padding: 16px;
+    background-color: v-bind('colorBgContainer');
+  }
 }
 
 .ant-layout-sider {
   height: 100vh;
-}
-
-:deep(.ant-layout-sider-trigger) {
-  color: var(--color-foreground);
-  background-color: var(--color-background);
-}
-
-:deep([page-content]) {
-  height: 100%;
-  padding: 16px;
-  background: var(--color-background);
 }
 </style>

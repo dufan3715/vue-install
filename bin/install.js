@@ -8,7 +8,6 @@ import gradient from 'gradient-string'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-// 导入功能模块
 import * as componentsModule from '../modules/create-components/index.js'
 import * as examplesModule from '../modules/create-examples/index.js'
 import {
@@ -24,16 +23,13 @@ import {
 } from '../modules/create-ui/index.js'
 import * as utilsModule from '../modules/create-utils/index.js'
 
-// 读取 package.json 获取版本号
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const pkg = fs.readJsonSync(path.join(__dirname, '../package.json'))
 
 const program = new Command()
 
-// 自定义渐变色 (Vue 绿 -> 蓝紫)
 const titleGradient = gradient(['#42d392', '#647eff'])
 
-// 代码生成模块配置
 const codeGenModules = [hooksModule, utilsModule, examplesModule, componentsModule]
 
 /**
@@ -63,7 +59,6 @@ program
   .version(pkg.version)
   .action(async () => {
     try {
-      // 显示主菜单
       console.clear()
       console.log()
       console.log(
@@ -87,7 +82,6 @@ program
       console.log(chalk.green('  └───────────────────────────────────────┘'))
       console.log()
 
-      // 构建菜单选项
       const choices = []
 
       // ═══════════════════════════════════════════
@@ -129,7 +123,6 @@ program
       choices.push(createSpacer())
       choices.push(createCategoryTitle('UI 组件库'))
 
-      // 二级：UI Libraries（安装 UI 库）
       choices.push(createSpacer())
       choices.push(createModuleTitle('🎨 UI Libraries'))
       const uiLibraries = await loadUILibraries()
@@ -149,11 +142,9 @@ program
         }
       }
 
-      // 二级：UI Components（安装组件，按 UI 库分组）
       choices.push(createSpacer())
       choices.push(createModuleTitle('🧱 UI Components'))
       for (const lib of uiLibraries) {
-        // 三级：UI 库名称
         choices.push(createSpacer())
         choices.push(new Separator(chalk.dim(`      ${lib.name}`)))
         const components = await loadUIComponents(lib.value)
@@ -182,10 +173,8 @@ program
       choices.push(createCategoryTitle('代码生成'))
 
       for (const mod of codeGenModules) {
-        // 二级：模块标题
         choices.push(createSpacer())
         choices.push(createModuleTitle(mod.moduleInfo.name))
-        // 三级：具体功能（动态加载）
         const features = await mod.loadFeatures()
         if (features.length === 0) {
           choices.push({
@@ -222,27 +211,22 @@ program
 
       console.log(chalk.green('│'))
 
-      // 解析选择并执行
       if (choice.startsWith('feature:')) {
-        // 功能模块（create-features）
         const featureValue = choice.replace('feature:', '')
         console.log(`${chalk.green('└')} ${chalk.blue('正在添加功能模块...')}`)
         console.log()
         await executeFeature(featureValue)
       } else if (choice.startsWith('ui-lib:')) {
-        // UI 库安装
         const libraryName = choice.replace('ui-lib:', '')
         console.log(`${chalk.green('└')} ${chalk.blue('正在安装 UI 库...')}`)
         console.log()
         await executeUILibrary(libraryName)
       } else if (choice.startsWith('ui-comp:')) {
-        // UI 组件安装
         const [, libraryName, componentName] = choice.split(':')
         console.log(`${chalk.green('└')} ${chalk.blue('正在安装组件...')}`)
         console.log()
         await executeComponent(libraryName, componentName)
       } else if (choice.includes(':')) {
-        // 代码生成模块
         const [modulePath, featureValue] = choice.split(':')
         console.log(`${chalk.green('└')} ${chalk.blue('正在执行...')}`)
         console.log()
@@ -251,7 +235,6 @@ program
           await mod.executeFeature(featureValue)
         }
       } else {
-        // 独立模块（create-app, create-monorepo）
         console.log(`${chalk.green('└')} ${chalk.blue('正在加载模块...')}`)
         const module = await import(`../modules/${choice}/index.js`)
         await module.default()

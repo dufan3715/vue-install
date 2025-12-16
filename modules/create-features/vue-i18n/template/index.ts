@@ -92,5 +92,7 @@ export const setGlobalLocale = (locale: string) => {
   document.documentElement.lang = locale
 }
 
+export { default as LocaleProvider } from './LocaleProvider.vue'
+
 export default i18n
 

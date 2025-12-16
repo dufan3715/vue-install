@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { AppstoreOutlined, HomeOutlined } from '@ant-design/icons-vue'
 import type { ItemType, MenuProps } from 'ant-design-vue'
+
+import { AppstoreOutlined, HomeOutlined } from '@ant-design/icons-vue'
 import { computed, h } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+
 import Logo from './Logo.vue'
 
 defineProps<{ collapsed: boolean }>()
@@ -19,8 +21,8 @@ const selectedKeys = computed(() => [route.path])
  * 图标映射
  */
 const iconMap: Record<string, any> = {
-  home: HomeOutlined,
   default: AppstoreOutlined,
+  home: HomeOutlined,
 }
 
 /**
@@ -36,7 +38,7 @@ function getIcon(iconName?: string) {
  */
 const menuItems = computed<ItemType[]>(() => {
   const routes = router.getRoutes()
-  const items: Array<{ key: string; icon: any; label: string; order: number }> = []
+  const items: Array<{ icon: any; key: string; label: string; order: number }> = []
 
   routes.forEach((routeRecord) => {
     const meta = routeRecord.meta || {}
@@ -58,8 +60,8 @@ const menuItems = computed<ItemType[]>(() => {
     const title = (meta.title as string) || routeRecord.name?.toString() || routeRecord.path
 
     items.push({
-      key: routeRecord.path,
       icon: getIcon(meta.icon as string),
+      key: routeRecord.path,
       label: title,
       order: (meta.order as number) ?? 999,
     })
@@ -99,6 +101,5 @@ const menuClick: MenuProps['onClick'] = ({ key }) => {
 .ant-menu.menu {
   flex: 1;
   border: none;
-  background: transparent;
 }
 </style>
