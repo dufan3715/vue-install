@@ -52,6 +52,12 @@ export const features = [
     description: '添加 Sass/SCSS CSS 预处理器支持',
     dirPath: null,
   },
+  {
+    name: '🌐 Axios 请求封装',
+    value: 'axios',
+    description: '添加 Axios HTTP 请求封装',
+    dirPath: null,
+  },
 ]
 
 /**
@@ -105,7 +111,20 @@ export function detectVueProject(targetDir) {
  */
 export function checkFeatureDir(featureValue, targetDir) {
   const feature = features.find((f) => f.value === featureValue)
-  if (!feature || !feature.dirPath) {
+  if (!feature) {
+    return { exists: false }
+  }
+
+  // 特殊处理 axios（检查 request.ts 文件）
+  if (featureValue === 'axios') {
+    const requestPath = path.join(targetDir, 'src/utils/request.ts')
+    return {
+      exists: fs.existsSync(requestPath),
+      dirPath: 'src/utils/request.ts',
+    }
+  }
+
+  if (!feature.dirPath) {
     return { exists: false }
   }
 
@@ -236,7 +255,12 @@ export default async () => {
         process.exit(0)
       }
 
-      fs.removeSync(path.join(targetDir, dirCheck.dirPath))
+      // 特殊处理 axios（删除文件而不是目录）
+      if (choice === 'axios' && dirCheck.dirPath?.endsWith('.ts')) {
+        fs.removeSync(path.join(targetDir, dirCheck.dirPath))
+      } else if (dirCheck.dirPath) {
+        fs.removeSync(path.join(targetDir, dirCheck.dirPath))
+      }
     }
 
     let options = {}

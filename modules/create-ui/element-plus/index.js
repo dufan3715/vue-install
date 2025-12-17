@@ -61,8 +61,7 @@ export async function featureHandler(selected, targetDir) {
   // 1. 添加依赖
   const packageJsonPath = path.join(targetDir, 'package.json')
   const packageJson = fs.readJsonSync(packageJsonPath)
-  packageJson.dependencies['element-plus'] =
-    `^${await getPackageVersion('element-plus', '2.11.7')}`
+  packageJson.dependencies['element-plus'] = `^${await getPackageVersion('element-plus', '2.11.7')}`
   packageJson.dependencies['@element-plus/icons-vue'] =
     `^${await getPackageVersion('@element-plus/icons-vue', '2.3.2')}`
   fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
@@ -87,7 +86,19 @@ export async function featureHandler(selected, targetDir) {
     position: 'end',
     checkDuplicate: (text) => text.includes('ElementPlusResolver'),
   })
+
+  // 3. 检测并集成 axios（如果已安装）
+  const requestPath = path.join(targetDir, 'src/utils/request/index.ts')
+  if (fs.existsSync(requestPath)) {
+    try {
+      const axiosModule = await import('../../create-features/axios/index.js')
+      if (axiosModule.runIntegrations) {
+        await axiosModule.runIntegrations(targetDir)
+      }
+    } catch (error) {
+      // 如果导入失败，忽略错误（axios 可能未安装）
+    }
+  }
 }
 
 export default featureHandler
-

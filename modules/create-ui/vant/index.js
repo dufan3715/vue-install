@@ -117,8 +117,30 @@ export async function featureHandler(selected, targetDir) {
 
   if (!defineConfigCall) return
 
-  const configObj = defineConfigCall.getArguments()[0]
-  if (!configObj || configObj.getKind() !== SyntaxKind.ObjectLiteralExpression) return
+  const firstArg = defineConfigCall.getArguments()[0]
+  let configObj = null
+
+  // 检查是否是箭头函数（新的函数式 defineConfig）
+  if (firstArg && firstArg.getKind() === SyntaxKind.ArrowFunction) {
+    // 查找 return 语句中的对象字面量
+    const returnStatement = firstArg
+      .getDescendantsOfKind(SyntaxKind.ReturnStatement)
+      .find((stmt) => {
+        const returnExpr = stmt.getExpression()
+        return returnExpr && returnExpr.getKind() === SyntaxKind.ObjectLiteralExpression
+      })
+    if (returnStatement) {
+      const returnExpr = returnStatement.getExpression()
+      if (returnExpr && returnExpr.getKind() === SyntaxKind.ObjectLiteralExpression) {
+        configObj = returnExpr
+      }
+    }
+  } else if (firstArg && firstArg.getKind() === SyntaxKind.ObjectLiteralExpression) {
+    // 兼容旧的对象字面量形式
+    configObj = firstArg
+  }
+
+  if (!configObj) return
 
   // 获取或创建 css 对象
   const getOrCreateObject = (parent, name) => {
@@ -159,6 +181,19 @@ export async function featureHandler(selected, targetDir) {
   }
 
   sourceFile.saveSync()
+
+  // 5. 检测并集成 axios（如果已安装）
+  const requestPath = path.join(targetDir, 'src/utils/request/index.ts')
+  if (fs.existsSync(requestPath)) {
+    try {
+      const axiosModule = await import('../../create-features/axios/index.js')
+      if (axiosModule.runIntegrations) {
+        await axiosModule.runIntegrations(targetDir)
+      }
+    } catch (error) {
+      // 如果导入失败，忽略错误（axios 可能未安装）
+    }
+  }
 }
 
 export default featureHandler

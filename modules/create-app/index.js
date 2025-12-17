@@ -7,6 +7,7 @@ import ora from 'ora'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { getPackageVersion } from '../../utils/packageHelpers.js'
+import { featureHandler as axiosFeatureHandler } from '../create-features/axios/index.js'
 import { featureHandler as lessFeatureHandler } from '../create-features/less/index.js'
 import { featureHandler as piniaFeatureHandler } from '../create-features/pinia/index.js'
 import { featureHandler as sassFeatureHandler } from '../create-features/sass/index.js'
@@ -92,8 +93,13 @@ const createFeatureConfig = () => {
           value: 'theme',
           description: '支持 dark/light/system 主题切换',
         },
+        {
+          name: 'Axios 请求封装',
+          value: 'axios',
+          description: 'HTTP 请求封装',
+        },
       ],
-      defaultChecked: ['vueRouter', 'pinia'],
+      defaultChecked: ['vueRouter', 'pinia', 'axios'],
       condition: null,
       checkboxTheme: globalThemes.checkboxTheme,
     },
@@ -127,7 +133,7 @@ const createFeatureConfig = () => {
         { name: 'Less', value: 'less', description: '动态样式语言，支持变量和嵌套' },
         { name: 'Sass (SCSS)', value: 'sass', description: '强大的CSS预处理器，提供高级特性' },
       ],
-      defaultChecked: ['tailwindcss', 'less'],
+      defaultChecked: ['tailwindcss'],
       condition: null,
       checkboxTheme: globalThemes.checkboxTheme,
     },
@@ -168,6 +174,8 @@ const createFeatureConfig = () => {
     i18n: i18nFeatureHandler,
 
     theme: themeFeatureHandler,
+
+    axios: axiosFeatureHandler,
 
     tailwindcss: tailwindcssFeatureHandler,
 

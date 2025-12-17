@@ -199,25 +199,9 @@ export function createRequest(options: CreateRequestOptions = {}) {
 
 export const { cancelRequest, request, requestLoading } = createRequest({
   axiosConfig: {
-    baseURL: import.meta.env.VITE_REQUEST_BASE_URL, // '/api'
+    baseURL: import.meta.env.VITE_SERVICE_BASE_URL, // '/api'
     timeout: 30000,
   },
-  onError(error) {
-    // const { response, status } = error
-    // const message = response?.data?.message || error.message
-    // notification.error({
-    //   description: message,
-    //   message: 'Error',
-    // })
-    // if (status === 401 || response?.data.code === 401) {
-    //   cancelRequest()
-    //   router.replace({
-    //     path: '/login',
-    //     query: { redirect: encodeURIComponent(window.location.href) },
-    //   })
-    // }
-  },
-  // tokenGetter: getToken,
 })
 
 export default request

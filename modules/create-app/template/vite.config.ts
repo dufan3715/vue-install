@@ -3,34 +3,49 @@ import HtmlAutoReload from 'html-auto-reload/vite'
 import path from 'node:path'
 import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import vueDevTools from 'vite-plugin-vue-devtools'
 
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [
-    vue(),
-    AutoImport({
-      imports: ['vue'],
-      resolvers: [],
-      dts: true,
-      eslintrc: {
-        enabled: true,
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd())
+  const { VITE_SERVICE_URL, VITE_SERVICE_BASE_URL } = env
+
+  return {
+    plugins: [
+      vue(),
+      AutoImport({
+        imports: ['vue'],
+        resolvers: [],
+        dts: true,
+        eslintrc: {
+          enabled: true,
+        },
+      }),
+      Components({
+        dirs: [],
+        resolvers: [],
+      }),
+      HtmlAutoReload(),
+      vueDevTools(),
+    ],
+    resolve: {
+      alias: {
+        '@': path.resolve(__dirname, 'src'),
       },
-    }),
-    Components({
-      dirs: [],
-      resolvers: [],
-    }),
-    HtmlAutoReload(),
-    vueDevTools(),
-  ],
-  resolve: {
-    alias: {
-      '@': path.resolve(__dirname, 'src'),
     },
-  },
-  server: {
-    host: '0.0.0.0',
-  },
+    server: {
+      host: '0.0.0.0',
+      port: 9527,
+      proxy: {
+        [VITE_SERVICE_BASE_URL]: {
+          target: VITE_SERVICE_URL,
+          changeOrigin: true,
+          rewrite: (path) => {
+            return path.replace(VITE_SERVICE_BASE_URL, '')
+          },
+        },
+      },
+    },
+  }
 })

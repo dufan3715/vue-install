@@ -72,6 +72,19 @@ export async function featureHandler(selected, targetDir, options = {}) {
   if (useUnpluginRouter) {
     await applyUnpluginVueRouter(targetDir, packageJson, packageJsonPath)
   }
+
+  // 6. 检测并集成 axios（如果已安装）
+  const requestPath = path.join(targetDir, 'src/utils/request.ts')
+  if (fs.existsSync(requestPath)) {
+    try {
+      const axiosModule = await import('../axios/index.js')
+      if (axiosModule.runIntegrations) {
+        await axiosModule.runIntegrations(targetDir)
+      }
+    } catch (error) {
+      // 如果导入失败，忽略错误（axios 可能未安装）
+    }
+  }
 }
 
 /**
