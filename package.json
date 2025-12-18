@@ -3,6 +3,31 @@
   "version": "0.1.0",
   "description": "Create a new Vue 3 project with customizable features",
   "type": "module",
+  "license": "MIT",
+  "author": "dufan3715",
+  "keywords": [
+    "vue",
+    "vue3",
+    "vite",
+    "cli",
+    "scaffold",
+    "template",
+    "monorepo",
+    "typescript"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/qin-ui/vue-install.git"
+  },
+  "homepage": "https://github.com/qin-ui/vue-install#readme",
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "bin",
+    "modules",
+    "utils"
+  ],
   "bin": {
     "vue-install": "./bin/install.js"
   },

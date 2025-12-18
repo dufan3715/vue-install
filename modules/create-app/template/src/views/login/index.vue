@@ -2,11 +2,7 @@
 /**
  * 登录页不需要 Layout
  */
-definePage({
-  meta: {
-    hideLayout: true,
-  },
-})
+definePage({ meta: { hideLayout: true } })
 </script>
 
 <template>

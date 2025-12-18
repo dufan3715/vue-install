@@ -6,8 +6,9 @@ import {
   addArrayElement,
   addImport,
   addStatementBefore,
+  modifyObjectProperty,
   removeArrayElement,
-  removeExportDeclaration,
+  removeDeclaration,
   removeImport,
 } from '../../../utils/tsMorphHelpers.js'
 
@@ -109,9 +110,15 @@ async function applyUnpluginVueRouter(targetDir, packageJson, packageJsonPath) {
     namedImports: ['RouteRecordRaw'],
     moduleSpecifier: 'vue-router',
   })
-  removeExportDeclaration(routerPath, {
-    exportName: 'routes',
-    exportType: 'const',
+  // 删除本地 routes 变量声明
+  removeDeclaration(routerPath, {
+    name: 'routes',
+    type: 'variable',
+  })
+  // 修改 createRouter 中的 routes 参数
+  modifyObjectProperty(routerPath, {
+    propertyPath: 'createRouter.routes',
+    value: "[{ path: '/', redirect: '/home' }, ...routes]",
   })
 
   // 3. 修改 tsconfig.app.json

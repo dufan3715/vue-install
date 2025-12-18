@@ -239,37 +239,6 @@ function updateRequestFile(targetDir) {
 }
 
 /**
- * 在 utils/index.ts 中添加 request 的统一导出
- * @param {string} targetDir - 目标项目目录
- */
-function updateUtilsIndex(targetDir) {
-  const utilsIndexPath = path.join(targetDir, 'src/utils/index.ts')
-  const authTokenPath = path.join(targetDir, 'src/utils/authToken.ts')
-
-  // 如果文件不存在，创建它
-  if (!fs.existsSync(utilsIndexPath)) {
-    const content = fs.existsSync(authTokenPath) ? "export * from './authToken'\n" : ''
-    fs.writeFileSync(utilsIndexPath, content)
-  }
-
-  const project = new Project()
-  const sourceFile = project.addSourceFileAtPath(utilsIndexPath)
-
-  // 检查是否已存在 request 导出
-  const hasRequestExport = sourceFile.getExportDeclarations().some((exp) => {
-    const moduleSpecifier = exp.getModuleSpecifier()
-    return moduleSpecifier?.getText().replace(/['"]/g, '') === './request'
-  })
-
-  if (!hasRequestExport) {
-    sourceFile.addExportDeclaration({
-      moduleSpecifier: './request',
-    })
-    sourceFile.saveSync()
-  }
-}
-
-/**
  * Axios 功能处理器
  * @param {boolean} selected - 是否选择启用此功能
  * @param {string} targetDir - 目标项目目录
@@ -280,6 +249,10 @@ export async function featureHandler(selected, targetDir) {
     const requestDir = path.join(targetDir, 'src/utils/request')
     if (fs.existsSync(requestDir)) {
       fs.removeSync(requestDir)
+    }
+    const apiDir = path.join(targetDir, 'src/api')
+    if (fs.existsSync(apiDir)) {
+      fs.removeSync(apiDir)
     }
 
     // 从 utils/index.ts 中移除 request 导出
@@ -325,9 +298,6 @@ export async function featureHandler(selected, targetDir) {
   const packageJson = fs.readJsonSync(packageJsonPath)
   packageJson.dependencies['axios'] = `^${await getPackageVersion('axios', '1.13.2')}`
   fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
-
-  // 3. 在 utils/index.ts 中添加 request 的统一导出
-  updateUtilsIndex(targetDir)
 
   // 4. 检测并集成依赖
   updateRequestFile(targetDir)

@@ -1,0 +1,15 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./apps/web"
+    },
+    {
+      "path": "./apps/h5"
+    },
+    {
+      "path": "./shared"
+    }
+  ]
+}
+

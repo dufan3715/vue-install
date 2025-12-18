@@ -2,12 +2,7 @@
 /**
  * 关于页面
  */
-definePage({
-  meta: {
-    title: '关于',
-    order: 2,
-  },
-})
+definePage({ meta: { title: '关于' } })
 </script>
 
 <template>

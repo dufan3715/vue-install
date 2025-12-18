@@ -17,18 +17,35 @@ function getTemplateDir() {
  * Pinia 功能处理器
  * @param {boolean} selected - 是否选择启用此功能
  * @param {string} targetDir - 目标项目目录
+ * @param {object} options - 选项
+ * @param {boolean} options.useVueRouter - 是否使用 vue-router
  */
-export async function featureHandler(selected, targetDir) {
+export async function featureHandler(selected, targetDir, options = {}) {
   if (!selected) {
     // 如果未选择，删除 stores 目录（如果存在）
     fs.removeSync(path.join(targetDir, 'src/stores'))
     return
   }
 
+  const { useVueRouter = true } = options
+
   // 1. 复制模板文件到目标项目
   const templateDir = getTemplateDir()
   const storesTargetDir = path.join(targetDir, 'src/stores')
   fs.copySync(templateDir, storesTargetDir)
+
+  // 如果没有 vue-router，移除 router 相关代码
+  if (!useVueRouter) {
+    const userStorePath = path.join(storesTargetDir, 'useUserStore.ts')
+    if (fs.existsSync(userStorePath)) {
+      let content = fs.readFileSync(userStorePath, 'utf-8')
+      // 移除 import router from '@/router'
+      content = content.replace(/import router from ['"]@\/router['"]\n?/g, '')
+      // 移除 router.xxx 调用
+      content = content.replace(/\s*router\.[a-zA-Z]+\([^)]*\)\n?/g, '\n')
+      fs.writeFileSync(userStorePath, content)
+    }
+  }
 
   // 2. 添加 pinia 依赖
   const packageJsonPath = path.join(targetDir, 'package.json')

@@ -1,0 +1,10 @@
+#!/bin/sh
+# 检查是否安装了依赖
+if [ ! -d "node_modules" ]; then
+  echo "\033[31m❌ 错误：请先执行 pnpm install 安装依赖后再提交代码\033[0m"
+  echo "\033[33m💡 提示：依赖安装后会自动配置代码检查工具\033[0m"
+  exit 1
+fi
+
+pnpm exec lint-staged
+

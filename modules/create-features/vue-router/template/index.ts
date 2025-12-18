@@ -1,9 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
 // import useUserStore from '@/store/useUserStore'
-// import { getToken, setToken } from '@/utils'
+import { getToken, setToken } from '@/utils/authToken'
 
-export const routes: Array<RouteRecordRaw> = [
+const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
     redirect: '/home',
@@ -11,25 +11,30 @@ export const routes: Array<RouteRecordRaw> = [
     children: [
       {
         path: '/home',
-        name: '/home',
         component: () => import('@/views/home/index.vue'),
       },
       {
         path: '/about',
-        name: '/about',
         component: () => import('@/views/about/index.vue'),
       },
     ],
   },
   {
     path: '/login',
-    name: '/login',
     component: () => import('@/views/login/index.vue'),
   },
   {
-    path: '/404',
-    name: '/404',
-    component: () => import('@/views/404/index.vue'),
+    path: '/error',
+    children: [
+      {
+        path: '403',
+        component: () => import('@/views/error/403/index.vue'),
+      },
+      {
+        path: '404',
+        component: () => import('@/views/error/404/index.vue'),
+      },
+    ],
   },
 ]
 
@@ -39,41 +44,31 @@ const router = createRouter({
 })
 
 router.beforeEach(async (to, from, next) => {
-  // if (to.meta) {
-  //   const { path, fullPath, name, query } = from
-  //   // eslint-disable-next-line no-param-reassign
-  //   to.meta.from = { path, fullPath, name, query }
-  // }
-  // if (to.query.token) {
-  //   setToken(to.query.token as string)
-  //   delete to.query.token
-  //   next({ ...to, query: to.query, replace: true })
-  //   return
-  // }
-  // if (to.path !== '/login') {
-  //   const userStore = useUserStore()
-  //   const token = getToken()
-  //   if (token) {
-  //     if (!userStore.userInfo) {
-  //       await userStore.getUserInfo()
-  //     }
-  //     if (!userStore.routes) {
-  //       await userStore.getRoutes()
-  //       if (to.path === '/404' && to.redirectedFrom) {
-  //         next(to.redirectedFrom)
-  //         return
-  //       }
-  //     }
-  //   } else {
-  //     next({
-  //       path: '/login',
-  //       query: { redirect: encodeURIComponent(window.location.href) },
-  //     })
-  //     return
-  //   }
-  // }
+  /* 向to.meta添加from属性 */
+  if (to.meta) {
+    const { fullPath, name, params, path, query } = from
+    to.meta.from = { fullPath, name, params, path, query }
+  }
+  /* 清除地址栏token参数 */
+  if (to.query.token) {
+    setToken(to.query.token as string)
+    delete to.query.token
+    return next({ ...to, query: to.query, replace: true })
+  }
+  if (to.meta.authRequired) {
+    const token = getToken()
+    if (!token) {
+      return next({
+        path: '/login',
+        query: { redirect: encodeURIComponent(window.location.href) },
+      })
+    }
+    const userStore = useUserStore()
+    if (!userStore.userInfo) {
+      await userStore.getUserInfo()
+    }
+  }
   next()
 })
 
 export default router
-

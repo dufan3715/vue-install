@@ -202,7 +202,7 @@ program
           prefix: chalk.green('◆'),
           style: {
             highlight: (text) => chalk.greenBright.bold(text),
-            description: (text) => chalk.dim.italic(text),
+            description: (text) => chalk.magenta.italic(text),
           },
         },
         loop: false,

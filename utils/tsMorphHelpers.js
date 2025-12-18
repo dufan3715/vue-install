@@ -445,6 +445,54 @@ export function removeExportDeclaration(filePath, options) {
 }
 
 /**
+ * 删除变量或函数声明
+ * @param {string} filePath - 文件路径
+ * @param {object} options - 选项对象
+ * @param {string} options.name - 变量名或函数名
+ * @param {string} [options.type] - 类型：'variable' | 'function'，不指定则两者都匹配
+ * @param {boolean} [options.exportedOnly=false] - 是否只删除导出的
+ */
+export function removeDeclaration(filePath, options) {
+  const project = new Project()
+  const sourceFile = project.addSourceFileAtPath(filePath)
+
+  const { name, type, exportedOnly = false } = options
+
+  // 删除变量声明
+  if (!type || type === 'variable') {
+    const variableStatements = sourceFile.getVariableStatements()
+    for (const stmt of variableStatements) {
+      if (exportedOnly && !stmt.hasExportKeyword()) continue
+
+      const declarations = stmt.getDeclarationList().getDeclarations()
+      for (const decl of declarations) {
+        if (decl.getName() === name) {
+          if (declarations.length === 1) {
+            stmt.remove()
+          } else {
+            decl.remove()
+          }
+          break
+        }
+      }
+    }
+  }
+
+  // 删除函数声明
+  if (!type || type === 'function') {
+    const functions = sourceFile.getFunctions()
+    for (const func of functions) {
+      if (func.getName() === name) {
+        if (exportedOnly && !func.hasExportKeyword()) continue
+        func.remove()
+      }
+    }
+  }
+
+  sourceFile.saveSync()
+}
+
+/**
  * 在数组中添加元素
  * @param {string} filePath - 文件路径
  * @param {object} options - 选项对象

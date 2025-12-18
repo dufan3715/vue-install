@@ -196,10 +196,48 @@ const createFeatureConfig = () => {
     const useUnpluginRouter = selectedFeatures.includes('unpluginVueRouter')
     await vueRouterFeatureHandler(useVueRouter, targetDir, { useUnpluginRouter })
 
+    // 处理 views 目录和 App.vue
+    const viewsDir = path.join(targetDir, 'src/views')
+    const appVuePath = path.join(targetDir, 'src/App.vue')
+
+    if (!useVueRouter) {
+      // 未使用 vue-router 时，删除 views 目录，替换 App.vue 内容
+      if (fs.existsSync(viewsDir)) {
+        fs.removeSync(viewsDir)
+      }
+      if (fs.existsSync(appVuePath)) {
+        fs.writeFileSync(appVuePath, '<template>\n  <h1>Hello World</h1>\n</template>\n')
+      }
+    } else if (!useUnpluginRouter) {
+      // 使用 vue-router 但未使用 unplugin-vue-router 时，移除 definePage 调用
+      if (fs.existsSync(viewsDir)) {
+        const removeDefinePage = (dir) => {
+          const files = fs.readdirSync(dir)
+          for (const file of files) {
+            const filePath = path.join(dir, file)
+            const stat = fs.statSync(filePath)
+            if (stat.isDirectory()) {
+              removeDefinePage(filePath)
+            } else if (file.endsWith('.vue')) {
+              let content = fs.readFileSync(filePath, 'utf-8')
+              // 移除 definePage(...) 调用（包括换行）
+              content = content.replace(/definePage\([^)]*\)\n?/g, '')
+              fs.writeFileSync(filePath, content)
+            }
+          }
+        }
+        removeDefinePage(viewsDir)
+      }
+    }
+
     // 处理其他功能（不包含 UI 库）
     for (const [feature, handler] of Object.entries(featureHandlers)) {
       if (feature === 'vueRouter' || !handler) continue
-      await handler(selectedFeatures.includes(feature), targetDir)
+      if (feature === 'pinia') {
+        await handler(selectedFeatures.includes(feature), targetDir, { useVueRouter })
+      } else {
+        await handler(selectedFeatures.includes(feature), targetDir)
+      }
     }
 
     // 处理 UI 库（通过 create-ui 模块动态加载处理器）
@@ -217,7 +255,7 @@ const createFeatureConfig = () => {
     const selectedUILibrary = selectedUILibraries.find((lib) =>
       ['ant-design-vue', 'element-plus'].includes(lib),
     )
-    if (selectedUILibrary) {
+    if (useVueRouter && selectedUILibrary) {
       const layoutHandler = await getComponentHandler(selectedUILibrary, 'layout')
       if (layoutHandler) {
         await layoutHandler(targetDir)
@@ -319,7 +357,7 @@ const createPromptSystem = async (featureConfig) => {
             checked:
               state[step.field].includes(choice.value) ||
               (step.defaultChecked && step.defaultChecked.includes(choice.value)),
-            description: choice.description,
+            description: choice.description ? chalk.magenta.italic(choice.description) : undefined,
           }))
           result = await checkbox({
             message: `${chalk.green(step.title + '：')}${chalk.green(step.description)}`,
@@ -369,6 +407,12 @@ const createProject = (answers) => {
       const currentDir = path.dirname(fileURLToPath(import.meta.url))
       const templateDir = path.join(currentDir, 'template')
       fs.copySync(templateDir, targetDir)
+
+      // 重命名 gitignore 为 .gitignore（npm 发布时会忽略 .gitignore 文件）
+      const gitignorePath = path.join(targetDir, 'gitignore')
+      if (fs.existsSync(gitignorePath)) {
+        fs.renameSync(gitignorePath, path.join(targetDir, '.gitignore'))
+      }
 
       await initPackageJson(targetDir)
       const featureConfig = createFeatureConfig()

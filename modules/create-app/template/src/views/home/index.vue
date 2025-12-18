@@ -2,13 +2,7 @@
 /**
  * 首页
  */
-definePage({
-  meta: {
-    title: '首页',
-    icon: 'home',
-    order: 1,
-  },
-})
+definePage({ meta: { title: '首页', icon: 'home' } })
 </script>
 
 <template>

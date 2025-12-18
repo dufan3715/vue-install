@@ -227,9 +227,13 @@ export default async () => {
   console.log(chalk.green('│'))
 
   try {
+    const styledFeatures = features.map((f) => ({
+      ...f,
+      description: f.description ? chalk.magenta.italic(f.description) : undefined,
+    }))
     const choice = await select({
       message: chalk.green('请选择要添加的功能：'),
-      choices: features,
+      choices: styledFeatures,
       theme: {
         prefix: chalk.green('◆'),
       },
