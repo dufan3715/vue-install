@@ -1,6 +1,6 @@
 {
   "name": "@qin-ui/vue-install",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Create a new Vue 3 project with customizable features",
   "type": "module",
   "license": "MIT",
@@ -29,7 +29,8 @@
     "utils"
   ],
   "bin": {
-    "vue-install": "./bin/install.js"
+    "vue-install": "./bin/install.js",
+    "@qin-ui/vue-install": "./bin/install.js"
   },
   "scripts": {
     "prepare": "chmod +x ./bin/install.js",

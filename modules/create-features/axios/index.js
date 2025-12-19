@@ -100,10 +100,8 @@ function get401HandlerSnippet(hasRouter) {
  * @returns {string} onError 函数体代码
  */
 function generateOnErrorBody(uiLibrary, hasRouter) {
-  const notificationSnippet = onErrorNotificationSnippets[uiLibrary]
-  if (!notificationSnippet) {
-    return ''
-  }
+  const notificationSnippet =
+    onErrorNotificationSnippets[uiLibrary] || 'console.log("error: ", error)'
 
   const handler401 = get401HandlerSnippet(hasRouter)
 
@@ -180,31 +178,29 @@ function updateRequestFile(targetDir) {
       const configObj = args[0]
 
       // 更新 onError
-      if (uiLibrary) {
-        let onErrorProperty = configObj.getProperty('onError')
-        const onErrorBody = generateOnErrorBody(uiLibrary, hasRouter)
+      let onErrorProperty = configObj.getProperty('onError')
+      const onErrorBody = generateOnErrorBody(uiLibrary, hasRouter)
 
-        if (!onErrorProperty && onErrorBody) {
-          // 创建 onError 函数
-          configObj.addPropertyAssignment({
-            name: 'onError',
-            initializer: `(error) => ${onErrorBody}`,
-          })
-        } else if (onErrorProperty && onErrorBody) {
-          // 检查 onError 是否为空函数或注释掉的代码
-          // 确保是 PropertyAssignment 类型
-          if (onErrorProperty.getKind() === SyntaxKind.PropertyAssignment) {
-            const onErrorInitializer = onErrorProperty.getInitializer()
-            if (onErrorInitializer) {
-              const onErrorText = onErrorInitializer.getText()
-              // 如果是空函数或只有注释，则替换
-              if (
-                onErrorText.includes('//') ||
-                onErrorText.trim() === '() {}' ||
-                onErrorText.trim() === '() => {}'
-              ) {
-                onErrorInitializer.replaceWithText(`(error) => ${onErrorBody}`)
-              }
+      if (!onErrorProperty && onErrorBody) {
+        // 创建 onError 函数
+        configObj.addPropertyAssignment({
+          name: 'onError',
+          initializer: `(error) => ${onErrorBody}`,
+        })
+      } else if (onErrorProperty && onErrorBody) {
+        // 检查 onError 是否为空函数或注释掉的代码
+        // 确保是 PropertyAssignment 类型
+        if (onErrorProperty.getKind() === SyntaxKind.PropertyAssignment) {
+          const onErrorInitializer = onErrorProperty.getInitializer()
+          if (onErrorInitializer) {
+            const onErrorText = onErrorInitializer.getText()
+            // 如果是空函数或只有注释，则替换
+            if (
+              onErrorText.includes('//') ||
+              onErrorText.trim() === '() {}' ||
+              onErrorText.trim() === '() => {}'
+            ) {
+              onErrorInitializer.replaceWithText(`(error) => ${onErrorBody}`)
             }
           }
         }
