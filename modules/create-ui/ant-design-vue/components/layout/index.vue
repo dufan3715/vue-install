@@ -54,9 +54,9 @@ const colorBgContainer = computed(() => token.value.colorBgContainer)
           <!-- 顶部 header -->
           <a-layout-header v-if="!layoutConfig.hideLayoutHeader" :style="{ background: colorBgContainer }">
             <slot name="header">
-              <div class="layout-header" layout-header>
+              <header class="layout-header" layout-header>
                 <Header :hide-breadcrumb="!!layoutConfig.hideLayoutBreadcrumb" />
-              </div>
+              </header>
             </slot>
           </a-layout-header>
 
@@ -68,7 +68,7 @@ const colorBgContainer = computed(() => token.value.colorBgContainer)
           <!-- 底部 footer -->
           <a-layout-footer v-if="!layoutConfig.hideLayoutFooter">
             <slot name="footer">
-              <div class="layout-footer" layout-footer></div>
+              <footer class="layout-footer" layout-footer></footer>
             </slot>
           </a-layout-footer>
         </a-layout>

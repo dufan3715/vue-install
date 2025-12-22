@@ -25,23 +25,23 @@ const layoutConfig = computed(() => {
   <template v-else>
     <div class="layout">
       <!-- 顶部 header -->
-      <div v-if="!layoutConfig.hideLayoutHeader" layout-header class="layout-header">
+      <header v-if="!layoutConfig.hideLayoutHeader" layout-header>
         <slot name="header">
           <Header />
         </slot>
-      </div>
+      </header>
 
       <!-- 内容区域 -->
-      <div layout-content class="layout-content">
+      <section layout-content>
         <slot />
-      </div>
+      </section>
 
       <!-- 底部 footer -->
-      <div v-if="!layoutConfig.hideLayoutFooter" layout-footer class="layout-footer">
+      <footer v-if="!layoutConfig.hideLayoutFooter" layout-footer>
         <slot name="footer">
           <Footer />
         </slot>
-      </div>
+      </footer>
     </div>
   </template>
 </template>
@@ -52,11 +52,11 @@ const layoutConfig = computed(() => {
   flex-direction: column;
   height: 100dvh;
 
-  .layout-content {
+  section {
     flex: 1;
   }
 
-  .layout-content>:first-child {
+  section>:first-child {
     min-height: 100%;
   }
 }

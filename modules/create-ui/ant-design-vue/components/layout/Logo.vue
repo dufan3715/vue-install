@@ -3,16 +3,18 @@ defineProps<{ collapsed: boolean }>()
 </script>
 
 <template>
-  <a class="logo" href="/">
-    <span v-if="collapsed">L</span>
-    <span v-else>Logo</span>
-  </a>
+  <h1 class="logo">
+    <a href="/">
+      <span v-if="collapsed">L</span>
+      <span v-else>Logo</span>
+    </a>
+  </h1>
 </template>
 
 <style scoped lang="css">
 .logo {
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
 }
 </style>
