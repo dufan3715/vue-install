@@ -253,7 +253,7 @@ const createFeatureConfig = () => {
     // 根据选择的 UI 库，从 create-ui 中获取对应的 Layout 组件处理器
     // Layout handler 会自动检测已安装的功能（theme/i18n）并触发集成
     const selectedUILibrary = selectedUILibraries.find((lib) =>
-      ['ant-design-vue', 'element-plus'].includes(lib),
+      ['ant-design-vue', 'element-plus', 'vant'].includes(lib),
     )
     if (useVueRouter && selectedUILibrary) {
       const layoutHandler = await getComponentHandler(selectedUILibrary, 'layout')

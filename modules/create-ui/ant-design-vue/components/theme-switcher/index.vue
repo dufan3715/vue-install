@@ -27,7 +27,7 @@ import ThemeProvider from '@/theme/ThemeProvider.vue'
   </ThemeProvider>
 </template>
 
-<style scoped>
+<style scoped lang="css">
 .theme-btn {
   display: flex;
   justify-content: center;

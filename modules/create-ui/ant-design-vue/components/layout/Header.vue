@@ -85,7 +85,7 @@ const handleUserMenuClick: MenuProps['onClick'] = ({ key }) => {
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="css">
 .header-content {
   display: flex;
   align-items: center;

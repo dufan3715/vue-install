@@ -201,6 +201,20 @@ function updateRequestFile(targetDir) {
               onErrorText.trim() === '() => {}'
             ) {
               onErrorInitializer.replaceWithText(`(error) => ${onErrorBody}`)
+            } else {
+              // 检查是否有 uiLibrary 且需要添加 notificationSnippet
+              if (uiLibrary && onErrorNotificationSnippets[uiLibrary]) {
+                // 通过检查关键标识符来判断
+                const hasNotification =
+                  onErrorText.includes('notification.error') ||
+                  onErrorText.includes('ElNotification.error') ||
+                  onErrorText.includes('showToast')
+
+                // 如果没有对应的 notification 代码，则替换整个函数体
+                if (!hasNotification) {
+                  onErrorInitializer.replaceWithText(`(error) => ${onErrorBody}`)
+                }
+              }
             }
           }
         }

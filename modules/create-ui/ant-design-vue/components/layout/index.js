@@ -61,7 +61,7 @@ export async function featureHandler(targetDir) {
       }
     })
 
-    // 3.2 AST 修改 template：包裹 router-view 并添加 page-content 属性
+    // 3.2 AST 修改 template：包裹 router-view
     modifyVueTemplateAST(appVuePath, (ast, content) => {
       const routerView = findTemplateNode(ast, 'router-view')
       if (!routerView) return content
@@ -73,9 +73,6 @@ export async function featureHandler(targetDir) {
       const original = content.substring(start.offset, end.offset)
 
       let modified = original
-      if (!original.includes('page-content')) {
-        modified = original.replace('<router-view', '<router-view page-content')
-      }
 
       return (
         content.substring(0, start.offset) +
@@ -110,4 +107,3 @@ export async function featureHandler(targetDir) {
 }
 
 export default featureHandler
-

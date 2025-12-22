@@ -92,17 +92,35 @@ export async function featureHandler(selected, targetDir) {
 
   // 3. 修改 html 模板
   const indexHtmlPath = path.join(targetDir, 'index.html')
-  const indexHtml = fs.readFileSync(indexHtmlPath, 'utf-8')
-  // 在 head 标签中添加 meta 标签，并设置 viewport-fit=cover 值
-  let newIndexHtml = indexHtml.replace(
-    '<head>',
-    `<head><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">`,
-  )
-  // 在 body 标签上添加一个空的 ontouchstart 属性：
-  newIndexHtml = indexHtml.replace('<body>', `<body ontouchstart="">`)
-  fs.writeFileSync(indexHtmlPath, newIndexHtml)
+  let indexHtml = fs.readFileSync(indexHtmlPath, 'utf-8')
+  const viewportMetaRegex = /<meta\s+name=["']viewport["'][^>]*>/i
+  const viewportMetaContent =
+    'width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, viewport-fit=cover'
+  if (viewportMetaRegex.test(indexHtml)) {
+    indexHtml = indexHtml.replace(
+      viewportMetaRegex,
+      `<meta name="viewport" content="${viewportMetaContent}">`,
+    )
+  } else {
+    indexHtml = indexHtml.replace(
+      '<head>',
+      `<head><meta name="viewport" content="${viewportMetaContent}">`,
+    )
+  }
+  // 在 body 标签上添加一个空的 ontouchstart 属性
+  indexHtml = indexHtml.replace('<body>', `<body ontouchstart="">`)
+  fs.writeFileSync(indexHtmlPath, indexHtml)
 
-  // 4. 配置 vite.config.js 使用 postcss-px-to-viewport-8-plugin 插件
+  // 4. 修改 main.css 中 body 的 min-height 或 height 为 dvh
+  const mainCssPath = path.join(targetDir, 'src/assets/styles/main.css')
+  if (fs.existsSync(mainCssPath)) {
+    let mainCss = fs.readFileSync(mainCssPath, 'utf-8')
+    // 直接替换 min-height 和 height 中的 vh 为 dvh
+    mainCss = mainCss.replace(/(min-height|height)\s*:\s*(\d+)vh/gi, '$1: $2dvh')
+    fs.writeFileSync(mainCssPath, mainCss)
+  }
+
+  // 5. 配置 vite.config.js 使用 postcss-px-to-viewport-8-plugin 插件
   addImport(viteConfigPath, {
     defaultImport: 'pxToViewport',
     moduleSpecifier: 'postcss-px-to-viewport-8-plugin',
@@ -182,7 +200,7 @@ export async function featureHandler(selected, targetDir) {
 
   sourceFile.saveSync()
 
-  // 5. 检测并集成 axios（如果已安装）
+  // 6. 检测并集成 axios（如果已安装）
   const requestPath = path.join(targetDir, 'src/utils/request/index.ts')
   if (fs.existsSync(requestPath)) {
     try {

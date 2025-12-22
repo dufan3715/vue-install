@@ -10,15 +10,12 @@ import { GlobalOutlined } from '@ant-design/icons-vue'
         <GlobalOutlined />
         <span class="locale-text">{{
           localeOptions.find((o) => o.value === locale)?.label || locale
-        }}</span>
+          }}</span>
       </a-button>
       <template #overlay>
         <a-menu @click="({ key }) => setLocale(key as string)">
-          <a-menu-item
-            v-for="option in localeOptions"
-            :key="option.value"
-            :class="{ 'menu-item-active': locale === option.value }"
-          >
+          <a-menu-item v-for="option in localeOptions" :key="option.value"
+            :class="{ 'menu-item-active': locale === option.value }">
             {{ option.label }}
           </a-menu-item>
         </a-menu>
@@ -27,7 +24,7 @@ import { GlobalOutlined } from '@ant-design/icons-vue'
   </LocaleProvider>
 </template>
 
-<style scoped>
+<style scoped lang="css">
 .locale-btn {
   display: flex;
   align-items: center;

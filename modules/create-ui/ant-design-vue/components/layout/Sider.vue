@@ -91,7 +91,7 @@ const menuClick: MenuProps['onClick'] = ({ key }) => {
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="css">
 .sider-content {
   display: flex;
   flex-direction: column;

@@ -9,7 +9,7 @@ defineProps<{ collapsed: boolean }>()
   </a>
 </template>
 
-<style scoped>
+<style scoped lang="css">
 .logo {
   display: flex;
   justify-content: center;

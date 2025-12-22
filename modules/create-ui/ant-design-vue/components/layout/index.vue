@@ -14,10 +14,12 @@ const route = useRoute()
 const collapsed = ref(false)
 
 const layoutConfig = computed(() => {
-  const { hideLayout, hideLayoutBreadcrumb, hideLayoutHeader, hideLayoutSider } = route.meta
+  const { hideLayout, hideLayoutBreadcrumb, hideLayoutFooter, hideLayoutHeader, hideLayoutSider } =
+    route.meta
   return {
     hideLayout,
     hideLayoutBreadcrumb,
+    hideLayoutFooter,
     hideLayoutHeader,
     hideLayoutSider,
   }
@@ -39,41 +41,60 @@ const colorBgContainer = computed(() => token.value.colorBgContainer)
     <a-config-provider :theme="{
       algorithm: currentTheme === 'dark' ? darkAlgorithm : defaultAlgorithm,
     }">
-      <a-layout>
-        <!-- 侧边栏 -->
+      <a-layout class="layout">
+        <!-- 侧边栏 sider -->
         <a-layout-sider v-if="!layoutConfig.hideLayoutSider" v-model:collapsed="collapsed" :theme="currentTheme"
-          :style="{ background: colorBgContainer }">
-          <Sider :collapsed="collapsed" />
+          :style="{ background: colorBgContainer }" class="layout-sider">
+          <slot name="sider" v-bind="{ collapsed }">
+            <Sider :collapsed="collapsed" />
+          </slot>
         </a-layout-sider>
 
         <a-layout>
-          <!-- 顶部导航 -->
+          <!-- 顶部 header -->
           <a-layout-header v-if="!layoutConfig.hideLayoutHeader" :style="{ background: colorBgContainer }">
-            <Header :hide-breadcrumb="!!layoutConfig.hideLayoutBreadcrumb" />
+            <slot name="header">
+              <div class="layout-header" layout-header>
+                <Header :hide-breadcrumb="!!layoutConfig.hideLayoutBreadcrumb" />
+              </div>
+            </slot>
           </a-layout-header>
 
           <!-- 内容区域 -->
-          <a-layout-content>
+          <a-layout-content class="layout-content">
             <slot />
           </a-layout-content>
+
+          <!-- 底部 footer -->
+          <a-layout-footer v-if="!layoutConfig.hideLayoutFooter">
+            <slot name="footer">
+              <div class="layout-footer" layout-footer></div>
+            </slot>
+          </a-layout-footer>
         </a-layout>
       </a-layout>
     </a-config-provider>
   </template>
 </template>
 
-<style scoped>
-:deep(.ant-layout-content) {
-  padding: 16px;
+<style scoped lang="css">
+.layout {
+  .layout-header {
+    height: 100%;
+  }
 
-  [page-content] {
+  .layout-content {
+    padding: 16px;
+  }
+
+  .layout-content>:first-child {
     height: 100%;
     padding: 16px;
     background-color: v-bind('colorBgContainer');
   }
-}
 
-.ant-layout-sider {
-  height: 100vh;
+  .layout-sider {
+    height: 100vh;
+  }
 }
 </style>
