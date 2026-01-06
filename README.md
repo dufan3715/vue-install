@@ -173,7 +173,7 @@ my-project/
 │   ├── stores/           # 状态管理（可选）
 │   ├── i18n/             # 国际化（可选）
 │   │   ├── locales/      # 语言文件
-│   │   │   ├── en.ts
+│   │   │   ├── en-US.ts
 │   │   │   ├── zh-CN.ts
 │   │   │   └── zh-TW.ts
 │   │   └── index.ts

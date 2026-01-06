@@ -64,13 +64,13 @@ export const getInitLocale = (): string => {
     return browserLocale
   }
 
-  return 'en'
+  return 'en-US'
 }
 
 const i18n = createI18n({
   legacy: false,
   locale: getInitLocale(),
-  fallbackLocale: 'en',
+  fallbackLocale: 'en-US',
   messages: localeMessages,
 })
 
@@ -95,4 +95,3 @@ export const setGlobalLocale = (locale: string) => {
 export { default as LocaleProvider } from './LocaleProvider.vue'
 
 export default i18n
-

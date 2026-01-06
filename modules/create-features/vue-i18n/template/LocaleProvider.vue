@@ -9,7 +9,7 @@ const { locale, availableLocales } = i18n
  * 语言选项列表
  */
 const localeOptions = [
-  { value: 'en', label: 'English' },
+  { value: 'en-US', label: 'English' },
   { value: 'zh-CN', label: '简体中文' },
   { value: 'zh-TW', label: '繁體中文' },
   { value: 'es', label: 'Español' },

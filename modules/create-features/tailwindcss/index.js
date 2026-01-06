@@ -39,20 +39,17 @@ export async function featureHandler(selected, targetDir) {
     arrayPath: 'plugins',
     element: "'prettier-plugin-tailwindcss'",
     position: 'start',
-      checkDuplicate: (text) => text.includes("'prettier-plugin-tailwindcss'"),
-    })
+    checkDuplicate: (text) => text.includes("'prettier-plugin-tailwindcss'"),
+  })
 
   const stylelintConfigPath = path.join(targetDir, 'stylelint.config.js')
   if (fs.existsSync(stylelintConfigPath)) {
-    const hasSass =
-      packageJson.dependencies?.sass || packageJson.devDependencies?.sass
+    const hasSass = packageJson.dependencies?.sass || packageJson.devDependencies?.sass
 
     const project = new Project()
     const sourceFile = project.addSourceFileAtPath(stylelintConfigPath)
 
-    const objectLiterals = sourceFile.getDescendantsOfKind(
-      SyntaxKind.ObjectLiteralExpression,
-    )
+    const objectLiterals = sourceFile.getDescendantsOfKind(SyntaxKind.ObjectLiteralExpression)
     const configObject = objectLiterals[0]
 
     if (configObject) {
@@ -60,10 +57,7 @@ export async function featureHandler(selected, targetDir) {
 
       if (rulesProperty) {
         const rulesObject = rulesProperty.getInitializer()
-        if (
-          rulesObject &&
-          rulesObject.getKind() === SyntaxKind.ObjectLiteralExpression
-        ) {
+        if (rulesObject && rulesObject.getKind() === SyntaxKind.ObjectLiteralExpression) {
           const atRuleNoUnknownConfig = `[
     true,
     {
@@ -92,9 +86,7 @@ export async function featureHandler(selected, targetDir) {
               })
             }
 
-            const existingScssRule = rulesObject.getProperty(
-              "'scss/at-rule-no-unknown'",
-            )
+            const existingScssRule = rulesObject.getProperty("'scss/at-rule-no-unknown'")
             if (!existingScssRule) {
               rulesObject.addPropertyAssignment({
                 name: "'scss/at-rule-no-unknown'",
@@ -121,6 +113,9 @@ export async function featureHandler(selected, targetDir) {
   let mainCss = fs.readFileSync(mainCssPath, 'utf-8')
 
   if (!mainCss.includes("@import 'tailwindcss'")) {
+    // 移除 CSS 重置，因为 Tailwind CSS 会处理这些
+    mainCss = mainCss.replace(/\*,\s*\*::before,\s*\*::after\s*\{\s*[\s\S]*?\}/g, '')
+
     mainCss = `@import 'tailwindcss';\n\n@custom-variant dark (&:where(.dark, .dark *));\n\n${mainCss}`
   }
 
@@ -128,4 +123,3 @@ export async function featureHandler(selected, targetDir) {
 }
 
 export default featureHandler
-

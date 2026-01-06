@@ -12,6 +12,8 @@ export default {
     'no-descending-specificity': null,
     'no-empty-source': null,
     'import-notation': 'string',
+    'custom-property-empty-line-before': null,
+    'font-family-no-missing-generic-family-keyword': null,
   },
   ignoreFiles: ['node_modules/**/*', 'dist/**/*', '**/*.js', '**/*.jsx', '**/*.ts', '**/*.tsx'],
 }

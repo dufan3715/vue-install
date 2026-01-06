@@ -178,6 +178,10 @@ async function applyUnpluginVueRouter(targetDir, packageJson, packageJsonPath) {
     position: 'start',
     checkDuplicate: (text) => text.includes('definePage'),
   })
+
+  // 6. 修改.prettierignore
+  const prettierIgnorePath = path.join(targetDir, '.prettierignore')
+  fs.appendFileSync(prettierIgnorePath, '\nsrc/router/typed-router.d.ts')
 }
 
 export default featureHandler

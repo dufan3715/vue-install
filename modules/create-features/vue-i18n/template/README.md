@@ -52,7 +52,7 @@ import { useI18n } from 'vue-i18n'
 const { t, locale } = useI18n({
   useScope: 'local',
   messages: {
-    en: { greeting: 'Hello from component!' },
+    'en-US': { greeting: 'Hello from component!' },
     'zh-CN': { greeting: '来自组件的问候！' },
   },
 })
@@ -94,7 +94,7 @@ import LocaleProvider from '@/i18n/LocaleProvider.vue'
 
 ```
 locales/
-├── en/
+├── en-US/
 │   ├── common.json    # 通用文案
 │   ├── auth.json      # 认证相关
 │   └── dashboard.json # 仪表盘
@@ -107,9 +107,9 @@ locales/
 使用时通过命名空间访问：
 
 ```ts
-t('common.save')      // 通用
-t('auth.login')       // 认证
-t('dashboard.title')  // 仪表盘
+t('common.save') // 通用
+t('auth.login') // 认证
+t('dashboard.title') // 仪表盘
 ```
 
 ### 2. 带参数的翻译
@@ -130,9 +130,9 @@ t('common.greeting', { name: '张三' })
 ```
 
 ```ts
-t('common.items', 0)  // 没有项目
-t('common.items', 1)  // 1 个项目
-t('common.items', 5)  // 5 个项目
+t('common.items', 0) // 没有项目
+t('common.items', 1) // 1 个项目
+t('common.items', 5) // 5 个项目
 ```
 
 ### 4. 类型安全
@@ -143,5 +143,5 @@ t('common.items', 5)  // 5 个项目
 
 | 配置项                 | 说明                                   |
 | ---------------------- | -------------------------------------- |
-| `fallbackLocale`       | 回退语言，默认 `en`                    |
+| `fallbackLocale`       | 回退语言，默认 `en-US`                 |
 | `LANGUAGE_STORAGE_KEY` | localStorage 键名，默认 `__language__` |

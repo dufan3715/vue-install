@@ -16,6 +16,7 @@ import { featureHandler as themeFeatureHandler } from '../create-features/theme/
 import { featureHandler as i18nFeatureHandler } from '../create-features/vue-i18n/index.js'
 import { featureHandler as vueRouterFeatureHandler } from '../create-features/vue-router/index.js'
 import { getComponentHandler, getUILibraryHandler, loadUILibraries } from '../create-ui/index.js'
+import { featureHandler as jsxFeatureHandler } from '../create-features/jsx/index.js'
 
 const globalThemes = {
   prefix: chalk.green('◆'),
@@ -98,8 +99,13 @@ const createFeatureConfig = () => {
           value: 'axios',
           description: 'HTTP 请求封装',
         },
+        {
+          name: 'JSX 支持',
+          value: 'jsx',
+          description: '支持 JSX 语法',
+        },
       ],
-      defaultChecked: ['vueRouter', 'pinia', 'axios'],
+      defaultChecked: ['vueRouter', 'pinia', 'axios', 'jsx'],
       condition: null,
       checkboxTheme: globalThemes.checkboxTheme,
     },
@@ -176,6 +182,8 @@ const createFeatureConfig = () => {
     theme: themeFeatureHandler,
 
     axios: axiosFeatureHandler,
+
+    jsx: jsxFeatureHandler,
 
     tailwindcss: tailwindcssFeatureHandler,
 

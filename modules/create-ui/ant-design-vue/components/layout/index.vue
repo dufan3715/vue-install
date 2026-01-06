@@ -66,7 +66,7 @@ const colorBgContainer = computed(() => token.value.colorBgContainer)
           </a-layout-content>
 
           <!-- 底部 footer -->
-          <a-layout-footer v-if="!layoutConfig.hideLayoutFooter">
+          <a-layout-footer v-if="!layoutConfig.hideLayoutFooter" style="padding: 0;">
             <slot name="footer">
               <footer class="layout-footer" layout-footer></footer>
             </slot>

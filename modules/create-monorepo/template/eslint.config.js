@@ -62,8 +62,8 @@ export default defineConfig([
     rules: {
       'vue/multi-word-component-names': 'off',
       'vue/no-v-html': 'off',
+      'vue/order-in-components': 'off',
     },
   },
   configPrettier,
 ])
-

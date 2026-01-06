@@ -58,6 +58,12 @@ export const features = [
     description: '添加 Axios HTTP 请求封装',
     dirPath: null,
   },
+  {
+    name: '⚛️ JSX 支持',
+    value: 'jsx',
+    description: '添加 JSX 语法支持，允许在 Vue 中使用 JSX 编写组件',
+    dirPath: null,
+  },
 ]
 
 /**
