@@ -108,11 +108,25 @@ function generateOnErrorBody(uiLibrary, hasRouter) {
   return `{
     const { response, status } = error
     const message = response?.data?.message || error.message
-    ${notificationSnippet}
     if (status === 401 || response?.data?.code === 401) {
       cancelRequest()
       ${handler401}
     }
+    ${notificationSnippet}
+  }`
+}
+
+/**
+ * 生成 configRewrite 代码片段
+ * @returns {string} configRewrite 函数代码
+ */
+function generateConfigRewriteSnippet() {
+  return `(config) => {
+    const token = getToken()
+    if (token && config.headers && !config.headers.Authorization) {
+      config.headers.setAuthorization(\`Bearer \${token}\`)
+    }
+    return config
   }`
 }
 
@@ -220,23 +234,23 @@ function updateRequestFile(targetDir) {
         }
       }
 
-      // 更新 tokenGetter
+      // 更新 configRewrite
       if (hasToken) {
-        let tokenGetterProperty = configObj.getProperty('tokenGetter')
-        if (!tokenGetterProperty) {
+        let configRewriteProperty = configObj.getProperty('configRewrite')
+        if (!configRewriteProperty) {
           configObj.addPropertyAssignment({
-            name: 'tokenGetter',
-            initializer: 'getToken',
+            name: 'configRewrite',
+            initializer: generateConfigRewriteSnippet(),
           })
         } else {
           // 确保是 PropertyAssignment 类型
-          if (tokenGetterProperty.getKind() === SyntaxKind.PropertyAssignment) {
-            const tokenGetterInitializer = tokenGetterProperty.getInitializer()
-            if (tokenGetterInitializer) {
-              const tokenGetterText = tokenGetterInitializer.getText()
+          if (configRewriteProperty.getKind() === SyntaxKind.PropertyAssignment) {
+            const configRewriteInitializer = configRewriteProperty.getInitializer()
+            if (configRewriteInitializer) {
+              const configRewriteText = configRewriteInitializer.getText()
               // 如果是注释掉的，则启用
-              if (tokenGetterText.includes('//')) {
-                tokenGetterInitializer.replaceWithText('getToken')
+              if (configRewriteText.includes('//')) {
+                configRewriteInitializer.replaceWithText(generateConfigRewriteSnippet())
               }
             }
           }

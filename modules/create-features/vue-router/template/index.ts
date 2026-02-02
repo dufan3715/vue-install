@@ -55,19 +55,24 @@ router.beforeEach(async (to, from, next) => {
     delete to.query.token
     return next({ ...to, query: to.query, replace: true })
   }
-  if (to.meta.authRequired) {
-    const token = getToken()
-    if (!token) {
-      return next({
-        path: '/login',
-        query: { redirect: encodeURIComponent(window.location.href) },
-      })
-    }
-    const userStore = useUserStore()
-    if (!userStore.userInfo) {
-      await userStore.getUserInfo()
-    }
+
+  const token = getToken()
+  if (to.meta.authRequired && !token) {
+    return next({
+      path: '/login',
+      query: { redirect: encodeURIComponent(window.location.href) },
+    })
   }
+
+  // const userStore = useUserStore()
+  // if (token) {
+  //   await userStore.getUserInfo().finally(() => {
+  //     next()
+  //   })
+  //   return
+  // } else {
+  //   userStore.removeUserInfo()
+  // }
   next()
 })
 

@@ -116,7 +116,27 @@ export async function featureHandler(selected, targetDir) {
     // 移除 CSS 重置，因为 Tailwind CSS 会处理这些
     mainCss = mainCss.replace(/\*,\s*\*::before,\s*\*::after\s*\{\s*[\s\S]*?\}/g, '')
 
-    mainCss = `@import 'tailwindcss';\n\n@custom-variant dark (&:where(.dark, .dark *));\n\n${mainCss}`
+    mainCss = `@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  ::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+html {
+  /* 100vw / 375 * 16 = 4.2667vw; 设置rootFontSize适配tailwindcss的rem */
+  font-size: 4.2667vw;
+}
+
+${mainCss}`
   }
 
   fs.writeFileSync(mainCssPath, mainCss)

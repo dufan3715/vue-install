@@ -143,6 +143,7 @@ async function applyUnpluginVueRouter(targetDir, packageJson, packageJsonPath) {
   const vueRouterOptions = `VueRouter({
       routesFolder: [{ src: 'src/views' }],
       dts: './src/router/typed-router.d.ts',
+      exclude: ['**/components/**'],
     })`
   addArrayElement(viteConfigPath, {
     arrayPath: 'plugins',

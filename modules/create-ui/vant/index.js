@@ -195,7 +195,7 @@ export async function featureHandler(selected, targetDir) {
   // 添加 pxToViewport 插件（如果不存在）
   const exists = pluginsArray.getElements().some((el) => el.getText().includes('pxToViewport'))
   if (!exists) {
-    pluginsArray.addElement('pxToViewport({ viewportWidth: 375 })')
+    pluginsArray.addElement('pxToViewport({ mediaQuery: true, viewportWidth: 375 })')
   }
 
   sourceFile.saveSync()

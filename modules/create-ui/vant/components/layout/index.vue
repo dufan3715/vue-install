@@ -25,8 +25,8 @@ const layoutConfig = computed(() => {
   <template v-else>
     <div class="layout">
       <!-- 顶部 header -->
-      <header v-if="!layoutConfig.hideLayoutHeader" layout-header>
-        <slot name="header">
+      <header layout-header>
+        <slot v-if="!layoutConfig.hideLayoutHeader" name="header">
           <Header />
         </slot>
       </header>
@@ -37,8 +37,8 @@ const layoutConfig = computed(() => {
       </section>
 
       <!-- 底部 footer -->
-      <footer v-if="!layoutConfig.hideLayoutFooter" layout-footer>
-        <slot name="footer">
+      <footer layout-footer>
+        <slot v-if="!layoutConfig.hideLayoutFooter" name="footer">
           <Footer />
         </slot>
       </footer>
@@ -54,10 +54,17 @@ const layoutConfig = computed(() => {
 
   section {
     flex: 1;
+    min-height: 0;
+    overflow: hidden scroll;
   }
 
-  section>:first-child {
+  section > :first-child {
     min-height: 100%;
   }
+}
+
+/* 当 layout-content 为空时，隐藏 header */
+.layout:has([layout-content]:empty) [layout-header] {
+  display: none;
 }
 </style>

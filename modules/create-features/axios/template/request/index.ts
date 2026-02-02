@@ -35,6 +35,7 @@ declare module 'axios' {
 
 export interface CreateRequestOptions {
   axiosConfig?: CreateAxiosDefaults
+  configRewrite?: (config: InternalAxiosRequestConfig) => InternalAxiosRequestConfig
   maxConcurrent?: number // 最大并发请求数
   onError?: (error: {
     config?: InternalAxiosRequestConfig
@@ -43,7 +44,6 @@ export interface CreateRequestOptions {
     response?: AxiosResponse
     status?: number
   }) => void
-  tokenGetter?: () => null | string
 }
 
 /**
@@ -52,11 +52,10 @@ export interface CreateRequestOptions {
  * @param options.axiosConfig - axios的配置项
  * @param options.maxConcurrent - 最大并发请求数
  * @param options.onError - 请求失败的回调函数
- * @param options.tokenGetter - 获取token的函数
- * @returns - 创建的axios请求实例、全局请求loading、取消请求的函数
+ * @param options.configRewrite - axiosConfig包装函数 * @returns - 创建的axios请求实例、全局请求loading、取消请求的函数
  */
 export function createRequest(options: CreateRequestOptions = {}) {
-  const { axiosConfig, maxConcurrent = 6, onError, tokenGetter } = options
+  const { axiosConfig, maxConcurrent = 6, onError, configRewrite } = options
 
   // 创建axios实例
   const instance = axios.create(axiosConfig)
@@ -144,24 +143,26 @@ export function createRequest(options: CreateRequestOptions = {}) {
 
   // 请求拦截器
   instance.interceptors.request.use((config) => {
-    const token = tokenGetter?.()
-    if (token && config.headers) {
-      config.headers.Authorization = `Bearer ${token}`
-    }
-
     // 为每个请求创建唯一的requestId（如果没有提供）
     const requestId = config.requestId || Symbol()
-    config.requestId = requestId
 
     // 创建AbortController用于取消请求
     const controller = new AbortController()
-    config.signal = controller.signal
-    config.cancel = () => controller.abort()
+
+    const mergedConfig =
+      typeof configRewrite === 'function'
+        ? configRewrite({
+            ...config,
+            cancel: () => controller.abort(),
+            requestId,
+            signal: controller.signal,
+          })
+        : config
 
     // 返回一个Promise，它将在队列中等待执行
     return new Promise<InternalAxiosRequestConfig>((resolve) => {
-      start(requestId, config, () => {
-        resolve(config)
+      start(requestId, mergedConfig, () => {
+        resolve(mergedConfig)
       })
     })
   })
@@ -174,7 +175,9 @@ export function createRequest(options: CreateRequestOptions = {}) {
       // 处理业务状态码
       if (data.code !== 0) {
         const errorMessage = data.message
-        await onError?.({ response })
+        if (!config?.ignoreError) {
+          onError?.({ response })
+        }
         return Promise.reject(new Error(errorMessage))
       }
       return config.raw ? response : data
@@ -182,10 +185,9 @@ export function createRequest(options: CreateRequestOptions = {}) {
     async (error) => {
       const config: AxiosRequestConfig | undefined = error.config
       complete(config?.requestId)
-      if (config?.signal?.aborted || config?.ignoreError) {
-        return Promise.reject(error)
+      if (!config?.signal?.aborted && !config?.ignoreError) {
+        onError?.(error)
       }
-      onError?.(error)
       return Promise.reject(error)
     },
   )
