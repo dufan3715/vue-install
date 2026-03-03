@@ -184,17 +184,6 @@ export async function executeFeature(featureValue) {
 
   let options = {}
   const selectedFeature = features.find((f) => f.value === featureValue)
-  if (selectedFeature?.hasOptions && featureValue === 'vue-router') {
-    console.log(chalk.green('│'))
-    const useUnpluginRouter = await confirm({
-      message: chalk.green('是否启用文件系统路由 (unplugin-vue-router)？'),
-      default: true,
-      theme: {
-        prefix: chalk.green('◆'),
-      },
-    })
-    options = { useUnpluginRouter }
-  }
 
   console.log(chalk.green('│'))
   console.log(`${chalk.green('└')} ${chalk.blue('正在安装功能模块...')}`)
@@ -275,17 +264,6 @@ export default async () => {
 
     let options = {}
     const selectedFeature = features.find((f) => f.value === choice)
-    if (selectedFeature?.hasOptions && choice === 'vue-router') {
-      console.log(chalk.green('│'))
-      const useUnpluginRouter = await confirm({
-        message: chalk.green('是否启用文件系统路由 (unplugin-vue-router)？'),
-        default: true,
-        theme: {
-          prefix: chalk.green('◆'),
-        },
-      })
-      options = { useUnpluginRouter }
-    }
 
     console.log(chalk.green('│'))
     console.log(`${chalk.green('└')} ${chalk.blue('正在安装功能模块...')}`)

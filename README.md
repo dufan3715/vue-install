@@ -52,7 +52,7 @@ vue-install
 
 创建一个功能完整的 Vue 3 + TypeScript + Vite 项目，支持多种自定义配置：
 
-- Vue Router（支持传统路由和文件系统路由）
+- Vue Router（Vue Router 5 内置的文件系统自动路由）
 - Pinia 状态管理
 - 多语言支持 (i18n)
 - 主题切换 (Theme) - 支持 light/dark 模式
@@ -66,7 +66,7 @@ vue-install
 
 在现有 Vue 项目中添加功能模块，支持按需集成：
 
-- 🧭 Vue Router - 路由管理（支持文件系统路由）
+- 🧭 Vue Router - 路由管理（Vue Router 5 自带文件系统路由）
 - 🍍 Pinia - 状态管理
 - 🌐 vue-i18n - 国际化支持
 - 🎨 Theme - 主题切换功能
@@ -120,8 +120,7 @@ vue-install
 
 创建 Vue 应用时，可选择以下配置：
 
-- **Vue Router**: 是否安装 Vue Router
-  - 可选择 unplugin-vue-router 实现文件系统路由
+- **Vue Router**: 是否安装 Vue Router（启用后自动配置基于文件系统的路由生成）
 - **Pinia**: 是否启用 Pinia 状态管理
 - **i18n**: 是否使用国际化支持
 - **Theme**: 是否启用主题切换功能（light/dark）

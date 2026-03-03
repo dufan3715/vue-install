@@ -26,10 +26,10 @@ function getTemplateDir() {
  * @param {boolean} selected - 是否选择启用此功能
  * @param {string} targetDir - 目标项目目录
  * @param {object} options - 配置选项
- * @param {boolean} options.useUnpluginRouter - 是否启用 unplugin-vue-router
+ * @param {string} options.linter - 选择的 Linter 链 ('oxc' 或 'eslint')
  */
 export async function featureHandler(selected, targetDir, options = {}) {
-  const { useUnpluginRouter = false } = options
+  const { linter = 'oxc' } = options
 
   if (!selected) {
     // 如果未选择，删除 router 目录（如果存在）
@@ -42,10 +42,10 @@ export async function featureHandler(selected, targetDir, options = {}) {
   const routerTargetDir = path.join(targetDir, 'src/router')
   fs.copySync(templateDir, routerTargetDir)
 
-  // 2. 添加 vue-router 依赖
+  // 2. 添加 vue-router 依赖 (Vue Router 5 支持文件系统路由)
   const packageJsonPath = path.join(targetDir, 'package.json')
   const packageJson = fs.readJsonSync(packageJsonPath)
-  packageJson.dependencies['vue-router'] = `^${await getPackageVersion('vue-router', '4.6.3')}`
+  packageJson.dependencies['vue-router'] = `^${await getPackageVersion('vue-router', '5.0.4')}`
   fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
 
   // 3. 修改 main.ts - 导入 router 并注册
@@ -60,47 +60,7 @@ export async function featureHandler(selected, targetDir, options = {}) {
     targetType: 'call',
   })
 
-  // 4. 修改 vite.config.ts - 添加 AutoImport
-  const viteConfigPath = path.join(targetDir, 'vite.config.ts')
-  addArrayElement(viteConfigPath, {
-    arrayPath: 'AutoImport.imports',
-    element: "'vue-router'",
-    position: 'end',
-    checkDuplicate: (text) => text.includes("'vue-router'"),
-  })
-
-  // 5. 如果启用 unplugin-vue-router
-  if (useUnpluginRouter) {
-    await applyUnpluginVueRouter(targetDir, packageJson, packageJsonPath)
-  }
-
-  // 6. 检测并集成 axios（如果已安装）
-  const requestPath = path.join(targetDir, 'src/utils/request.ts')
-  if (fs.existsSync(requestPath)) {
-    try {
-      const axiosModule = await import('../axios/index.js')
-      if (axiosModule.runIntegrations) {
-        await axiosModule.runIntegrations(targetDir)
-      }
-    } catch (error) {
-      // 如果导入失败，忽略错误（axios 可能未安装）
-    }
-  }
-}
-
-/**
- * 应用 unplugin-vue-router 增强
- * @param {string} targetDir - 目标项目目录
- * @param {object} packageJson - package.json 对象
- * @param {string} packageJsonPath - package.json 路径
- */
-async function applyUnpluginVueRouter(targetDir, packageJson, packageJsonPath) {
-  // 1. 添加依赖
-  packageJson.devDependencies['unplugin-vue-router'] =
-    `^${await getPackageVersion('unplugin-vue-router', '0.16.1')}`
-  fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
-
-  // 2. 修改 router/index.ts
+  // 4. 修改 router/index.ts 的 import 和 routes 获取方式
   const routerPath = path.join(targetDir, 'src/router/index.ts')
   addImport(routerPath, {
     namedImports: ['routes'],
@@ -121,30 +81,23 @@ async function applyUnpluginVueRouter(targetDir, packageJson, packageJsonPath) {
     value: "[{ path: '/', redirect: '/home' }, ...routes]",
   })
 
-  // 3. 修改 tsconfig.app.json
-  const tsconfigAppPath = path.join(targetDir, 'tsconfig.app.json')
-  const tsconfigApp = fs.readJsonSync(tsconfigAppPath)
-  if (!tsconfigApp.compilerOptions.types.includes('unplugin-vue-router/client')) {
-    tsconfigApp.compilerOptions.types.push('unplugin-vue-router/client')
-    fs.writeJsonSync(tsconfigAppPath, tsconfigApp, { spaces: 2 })
-  }
-
-  // 4. 修改 vite.config.ts
+  // 5. 修改 vite.config.ts - 注册自动路由插件和 AutoImports
   const viteConfigPath = path.join(targetDir, 'vite.config.ts')
   addImport(viteConfigPath, {
     defaultImport: 'VueRouter',
-    moduleSpecifier: 'unplugin-vue-router/vite',
+    moduleSpecifier: 'vue-router/vite',
   })
   addImport(viteConfigPath, {
     namedImports: ['VueRouterAutoImports'],
-    moduleSpecifier: 'unplugin-vue-router',
+    moduleSpecifier: 'vue-router/unplugin',
   })
 
   const vueRouterOptions = `VueRouter({
       routesFolder: [{ src: 'src/views' }],
-      dts: './src/router/typed-router.d.ts',
+      dts: 'src/router/route-map.d.ts',
       exclude: ['**/components/**'],
     })`
+  // 插入插件 (尽量将其排在 vue() 等基础插件前面)
   addArrayElement(viteConfigPath, {
     arrayPath: 'plugins',
     element: vueRouterOptions,
@@ -152,7 +105,7 @@ async function applyUnpluginVueRouter(targetDir, packageJson, packageJsonPath) {
     checkDuplicate: (text) => text.includes('VueRouter'),
   })
 
-  // 替换 'vue-router' 为 VueRouterAutoImports
+  // 把原有的 'vue-router' 从 AutoImports 删除，加上新的 VueRouterAutoImports
   removeArrayElement(viteConfigPath, {
     arrayPath: 'AutoImport.imports',
     element: "'vue-router'",
@@ -164,25 +117,44 @@ async function applyUnpluginVueRouter(targetDir, packageJson, packageJsonPath) {
     checkDuplicate: (text) => text.includes('VueRouterAutoImports'),
   })
 
-  // 5. 修改 eslint.config.ts - 添加 definePage 全局变量
-  const eslintConfigPath = path.join(targetDir, 'eslint.config.ts')
-  const newConfig = `{
-    languageOptions: {
-      globals: {
-        definePage: 'readonly',
+  if (linter === 'eslint') {
+    // 6. 修改 eslint.config.ts - 添加 definePage 全局变量
+    const eslintConfigPath = path.join(targetDir, 'eslint.config.ts')
+    const newConfig = `{
+      languageOptions: {
+        globals: {
+          definePage: 'readonly',
+        },
       },
-    },
-  }`
-  addArrayElement(eslintConfigPath, {
-    arrayPath: 'defineConfig',
-    element: newConfig,
-    position: 'start',
-    checkDuplicate: (text) => text.includes('definePage'),
-  })
+    }`
+    if (fs.existsSync(eslintConfigPath)) {
+      addArrayElement(eslintConfigPath, {
+        arrayPath: 'defineConfig',
+        element: newConfig,
+        position: 'start',
+        checkDuplicate: (text) => text.includes('definePage'),
+      })
+    }
 
-  // 6. 修改.prettierignore
-  const prettierIgnorePath = path.join(targetDir, '.prettierignore')
-  fs.appendFileSync(prettierIgnorePath, '\nsrc/router/typed-router.d.ts')
+    // 7. 修改 .prettierignore
+    const prettierIgnorePath = path.join(targetDir, '.prettierignore')
+    if (fs.existsSync(prettierIgnorePath)) {
+      fs.appendFileSync(prettierIgnorePath, '\nsrc/router/route-map.d.ts')
+    }
+  }
+
+  // 8. 检测并集成 axios（如果已安装）
+  const requestPath = path.join(targetDir, 'src/utils/request.ts')
+  if (fs.existsSync(requestPath)) {
+    try {
+      const axiosModule = await import('../axios/index.js')
+      if (axiosModule.runIntegrations) {
+        await axiosModule.runIntegrations(targetDir)
+      }
+    } catch (error) {
+      // 如果导入失败，忽略错误（axios 可能未安装）
+    }
+  }
 }
 
 export default featureHandler

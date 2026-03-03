@@ -43,9 +43,5 @@ declare module 'vue-router' {
      * 是否需要登录token鉴权
      */
     authRequired?: boolean
-    /**
-     * from
-     */
-    from?: Pick<RouteLocationNormalizedLoaded, 'fullPath' | 'name' | 'path' | 'query' | 'params'>
   }
 }

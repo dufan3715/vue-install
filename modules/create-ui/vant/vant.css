@@ -1,0 +1,32 @@
+@import 'vant/lib/index.css' layer(components);
+
+:root:root {
+  --van-toast-default-width: max-content;
+  --van-toast-max-width: 66%;
+}
+
+html {
+  /* 100vw / 375 * 16 = 4.2667vw; 设置rootFontSize适配tailwindcss的rem */
+  font-size: 4.2667vw;
+}
+
+.van-toast {
+  min-width: var(--van-toast-text-min-width);
+
+  .van-toast__icon {
+    font-size: var(--van-toast-icon-size);
+  }
+
+  .van-toast__text {
+    word-break: auto-phrase;
+    white-space: normal;
+  }
+}
+
+.van-search {
+  /* 修复样式覆盖问题 vant/issues/13676 */
+  .van-search__field {
+    padding: 0 var(--van-padding-xs) 0 0;
+    background-color: transparent;
+  }
+}

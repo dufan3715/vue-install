@@ -111,12 +111,25 @@ export async function featureHandler(selected, targetDir) {
   indexHtml = indexHtml.replace('<body>', `<body ontouchstart="">`)
   fs.writeFileSync(indexHtmlPath, indexHtml)
 
-  // 4. 修改 main.css 中 body 的 min-height 或 height 为 dvh
+  // 4. 配置 vant.css 并修改 main.css 中 body 的 min-height 或 height 为 dvh
   const mainCssPath = path.join(targetDir, 'src/assets/styles/main.css')
+  const vantCssSrcPath = path.join(__dirname, 'vant.css')
+  const vantCssDestPath = path.join(targetDir, 'src/assets/styles/vant.css')
+
+  if (fs.existsSync(vantCssSrcPath)) {
+    fs.copySync(vantCssSrcPath, vantCssDestPath)
+  }
+
   if (fs.existsSync(mainCssPath)) {
     let mainCss = fs.readFileSync(mainCssPath, 'utf-8')
     // 直接替换 min-height 和 height 中的 vh 为 dvh
     mainCss = mainCss.replace(/(min-height|height)\s*:\s*(\d+)vh/gi, '$1: $2dvh')
+
+    // 引入 vant.css
+    if (!mainCss.includes("@import './vant.css';")) {
+      mainCss = `@import './vant.css';\n${mainCss}`
+    }
+
     fs.writeFileSync(mainCssPath, mainCss)
   }
 

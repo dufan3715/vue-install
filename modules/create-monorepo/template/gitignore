@@ -26,5 +26,5 @@ dist-ssr
 auto-imports.d.ts
 .eslintrc-auto-import.json
 components.d.ts
-# typed-router.d.ts
+# route-map.d.ts
 

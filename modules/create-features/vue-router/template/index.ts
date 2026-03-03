@@ -44,11 +44,6 @@ const router = createRouter({
 })
 
 router.beforeEach(async (to, from, next) => {
-  /* 向to.meta添加from属性 */
-  if (to.meta) {
-    const { fullPath, name, params, path, query } = from
-    to.meta.from = { fullPath, name, params, path, query }
-  }
   /* 清除地址栏token参数 */
   if (to.query.token) {
     setToken(to.query.token as string)

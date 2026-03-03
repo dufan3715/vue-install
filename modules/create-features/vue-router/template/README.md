@@ -8,7 +8,7 @@
 - 嵌套路由支持
 - 导航守卫
 - 路由懒加载
-- 可选：unplugin-vue-router 文件系统路由
+- 可选：基于文件系统的自动路由生成
 
 ## 使用指南
 
@@ -94,9 +94,9 @@ const routes = [
 ]
 ```
 
-## 文件系统路由（unplugin-vue-router）
+## 文件系统路由
 
-如果启用了 unplugin-vue-router，路由将基于 `views/` 目录结构自动生成。
+在使用现代的 Vue Router 5 时，本项目的路由将默认基于 `views/` 目录结构自动生成。
 
 ### 目录结构
 
@@ -176,10 +176,9 @@ const router = createRouter({
 
 ## 配置说明
 
-| 配置项             | 说明                           |
-| ------------------ | ------------------------------ |
-| `createWebHistory` | HTML5 History 模式             |
-| `createWebHashHistory` | Hash 模式                  |
-| `scrollBehavior`   | 滚动行为控制                   |
-| `routesFolder`     | unplugin-vue-router 路由目录   |
-
+| 配置项                 | 说明                                                 |
+| ---------------------- | ---------------------------------------------------- |
+| `createWebHistory`     | HTML5 History 模式                                   |
+| `createWebHashHistory` | Hash 模式                                            |
+| `scrollBehavior`       | 滚动行为控制                                         |
+| `routesFolder`         | 用于定义基于文件系统路由提取规则所在的视图文件夹路径 |

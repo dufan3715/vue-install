@@ -9,8 +9,10 @@ import { addArrayElement, addImport } from '../../../utils/tsMorphHelpers.js'
  * @param {boolean} selected - 是否选择启用此功能
  * @param {string} targetDir - 目标项目目录
  */
-export async function featureHandler(selected, targetDir) {
+export async function featureHandler(selected, targetDir, options = {}) {
   if (!selected) return
+
+  const { linter = 'oxc' } = options
 
   const packageJsonPath = path.join(targetDir, 'package.json')
   const packageJson = fs.readJsonSync(packageJsonPath)
@@ -18,8 +20,11 @@ export async function featureHandler(selected, targetDir) {
     `^${await getPackageVersion('tailwindcss', '4.1.17')}`
   packageJson.devDependencies['@tailwindcss/vite'] =
     `^${await getPackageVersion('@tailwindcss/vite', '4.1.17')}`
-  packageJson.devDependencies['prettier-plugin-tailwindcss'] =
-    `^${await getPackageVersion('prettier-plugin-tailwindcss', '0.7.2')}`
+
+  if (linter === 'eslint') {
+    packageJson.devDependencies['prettier-plugin-tailwindcss'] =
+      `^${await getPackageVersion('prettier-plugin-tailwindcss', '0.7.2')}`
+  }
   fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
 
   const viteConfigPath = path.join(targetDir, 'vite.config.ts')
@@ -34,13 +39,17 @@ export async function featureHandler(selected, targetDir) {
     checkDuplicate: (text) => text.includes('tailwindcss()'),
   })
 
-  const prettierPath = path.join(targetDir, 'prettier.config.js')
-  addArrayElement(prettierPath, {
-    arrayPath: 'plugins',
-    element: "'prettier-plugin-tailwindcss'",
-    position: 'start',
-    checkDuplicate: (text) => text.includes("'prettier-plugin-tailwindcss'"),
-  })
+  if (linter === 'eslint') {
+    const prettierPath = path.join(targetDir, 'prettier.config.js')
+    if (fs.existsSync(prettierPath)) {
+      addArrayElement(prettierPath, {
+        arrayPath: 'plugins',
+        element: "'prettier-plugin-tailwindcss'",
+        position: 'start',
+        checkDuplicate: (text) => text.includes("'prettier-plugin-tailwindcss'"),
+      })
+    }
+  }
 
   const stylelintConfigPath = path.join(targetDir, 'stylelint.config.js')
   if (fs.existsSync(stylelintConfigPath)) {
@@ -129,11 +138,6 @@ export async function featureHandler(selected, targetDir) {
   ::-webkit-scrollbar {
     display: none;
   }
-}
-
-html {
-  /* 100vw / 375 * 16 = 4.2667vw; 设置rootFontSize适配tailwindcss的rem */
-  font-size: 4.2667vw;
 }
 
 ${mainCss}`

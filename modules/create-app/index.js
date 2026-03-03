@@ -1,4 +1,4 @@
-import { checkbox, input } from '@inquirer/prompts'
+import { checkbox, input, select } from '@inquirer/prompts'
 import chalk from 'chalk'
 import { execSync } from 'child_process'
 import fs from 'fs-extra'
@@ -17,6 +17,7 @@ import { featureHandler as i18nFeatureHandler } from '../create-features/vue-i18
 import { featureHandler as vueRouterFeatureHandler } from '../create-features/vue-router/index.js'
 import { getComponentHandler, getUILibraryHandler, loadUILibraries } from '../create-ui/index.js'
 import { featureHandler as jsxFeatureHandler } from '../create-features/jsx/index.js'
+import { featureHandler as linterFeatureHandler } from '../create-features/linter/index.js'
 
 const globalThemes = {
   prefix: chalk.green('◆'),
@@ -25,6 +26,9 @@ const globalThemes = {
     icon: { unchecked: '  ◻', checked: `  ${chalk.greenBright('◼')}`, cursor: '▶' },
   },
   inputTheme: {
+    prefix: chalk.green('◆'),
+  },
+  selectTheme: {
     prefix: chalk.green('◆'),
   },
 }
@@ -69,6 +73,27 @@ const createFeatureConfig = () => {
       inputTheme: globalThemes.inputTheme,
     },
     {
+      title: '代码规范和格式化',
+      description: '选择代码检查和格式化工具链 (上下键切换，回车确认)',
+      type: 'select',
+      field: 'linter',
+      choices: [
+        {
+          name: 'Oxlint + Oxfmt (极速体验)',
+          value: 'oxc',
+          description: '基于 Rust 的高性能 linter 和 formatter',
+        },
+        {
+          name: 'ESLint + Prettier (稳定版)',
+          value: 'eslint',
+          description: '基于 ESLint 和 Prettier 的方案',
+        },
+      ],
+      defaultValue: 'oxc',
+      condition: null,
+      selectTheme: globalThemes.selectTheme,
+    },
+    {
       title: '基础功能',
       description: '选择项目的基础功能 (↑/↓切换，空格选择，a全选，回车确认)',
       type: 'checkbox',
@@ -109,22 +134,7 @@ const createFeatureConfig = () => {
       condition: null,
       checkboxTheme: globalThemes.checkboxTheme,
     },
-    {
-      title: '路由增强功能',
-      description: '选择路由系统的增强功能 (↑/↓切换，空格选择，a全选，回车确认)',
-      type: 'checkbox',
-      field: 'routerEnhancement',
-      choices: [
-        {
-          name: 'Unplugin Vue Router',
-          value: 'unpluginVueRouter',
-          description: '基于文件系统的自动路由生成',
-        },
-      ],
-      defaultChecked: ['unpluginVueRouter'],
-      condition: (state) => state.baseFeatures && state.baseFeatures.includes('vueRouter'),
-      checkboxTheme: globalThemes.checkboxTheme,
-    },
+
     {
       title: '样式工具',
       description: '选择CSS预处理器和样式框架 (↑/↓切换，空格选择，a全选，回车确认)',
@@ -175,6 +185,8 @@ const createFeatureConfig = () => {
     // vueRouter 和 unpluginVueRouter 合并处理
     vueRouter: null, // 占位，在 applyFeatures 中特殊处理
 
+    linter: linterFeatureHandler,
+
     pinia: piniaFeatureHandler,
 
     i18n: i18nFeatureHandler,
@@ -193,16 +205,12 @@ const createFeatureConfig = () => {
   }
 
   const applyFeatures = async (answers, targetDir) => {
-    const selectedFeatures = [
-      ...(answers.baseFeatures || []),
-      ...(answers.routerEnhancement || []),
-      ...(answers.styleTools || []),
-    ]
+    const selectedFeatures = [...(answers.baseFeatures || []), ...(answers.styleTools || [])]
 
-    // 特殊处理 vueRouter（合并 unpluginVueRouter）
     const useVueRouter = selectedFeatures.includes('vueRouter')
-    const useUnpluginRouter = selectedFeatures.includes('unpluginVueRouter')
-    await vueRouterFeatureHandler(useVueRouter, targetDir, { useUnpluginRouter })
+    const linter = answers.linter || 'oxc'
+
+    await vueRouterFeatureHandler(useVueRouter, targetDir, { linter })
 
     // 处理 views 目录和 App.vue
     const viewsDir = path.join(targetDir, 'src/views')
@@ -216,35 +224,21 @@ const createFeatureConfig = () => {
       if (fs.existsSync(appVuePath)) {
         fs.writeFileSync(appVuePath, '<template>\n  <h1>Hello World</h1>\n</template>\n')
       }
-    } else if (!useUnpluginRouter) {
-      // 使用 vue-router 但未使用 unplugin-vue-router 时，移除 definePage 调用
-      if (fs.existsSync(viewsDir)) {
-        const removeDefinePage = (dir) => {
-          const files = fs.readdirSync(dir)
-          for (const file of files) {
-            const filePath = path.join(dir, file)
-            const stat = fs.statSync(filePath)
-            if (stat.isDirectory()) {
-              removeDefinePage(filePath)
-            } else if (file.endsWith('.vue')) {
-              let content = fs.readFileSync(filePath, 'utf-8')
-              // 移除 definePage(...) 调用（包括换行）
-              content = content.replace(/definePage\([^)]*\)\n?/g, '')
-              fs.writeFileSync(filePath, content)
-            }
-          }
-        }
-        removeDefinePage(viewsDir)
-      }
     }
 
     // 处理其他功能（不包含 UI 库）
     for (const [feature, handler] of Object.entries(featureHandlers)) {
       if (feature === 'vueRouter' || !handler) continue
+
+      if (feature === 'linter') {
+        await handler(true, targetDir, { linter })
+        continue
+      }
+
       if (feature === 'pinia') {
-        await handler(selectedFeatures.includes(feature), targetDir, { useVueRouter })
+        await handler(selectedFeatures.includes(feature), targetDir, { useVueRouter, linter })
       } else {
-        await handler(selectedFeatures.includes(feature), targetDir)
+        await handler(selectedFeatures.includes(feature), targetDir, { linter })
       }
     }
 
@@ -295,10 +289,11 @@ const createPromptSystem = async (featureConfig) => {
         answer: selectedNames,
       })
     } else if (typeof result === 'string') {
+      const selectedChoice = step.choices?.find((c) => c.value === result)
       history.push({
         symbol: chalk.green('◇'),
         question: chalk.green(step.title + '：'),
-        answer: result,
+        answer: selectedChoice ? selectedChoice.name : result,
       })
     }
   }
@@ -313,7 +308,9 @@ const createPromptSystem = async (featureConfig) => {
       `${chalk.green('│')}  开发效率- ${chalk.blueBright('unplugin-auto-import、unplugin-components、vue-devtools')}`,
     )
     console.log(`${chalk.green('│')}  类型支持- ${chalk.blueBright('typeScript')}`)
-    console.log(`${chalk.green('│')}  代码质量- ${chalk.blueBright('eslint、stylelint、prettier')}`)
+    console.log(
+      `${chalk.green('│')}  代码质量- ${chalk.blueBright('eslint + prettier（或oxlint + oxfmt）、stylelint')}`,
+    )
     console.log(
       `${chalk.green('│')}  协作规范- ${chalk.blueBright('husky、commitlint、lint-staged')}`,
     )
@@ -332,7 +329,6 @@ const createPromptSystem = async (featureConfig) => {
     history = []
     const state = {
       baseFeatures: [],
-      routerEnhancement: [],
       styleTools: [],
       uiLibraries: [],
     }
@@ -357,6 +353,13 @@ const createPromptSystem = async (featureConfig) => {
             validate: step.inputValidation,
             default: step.defaultValue,
             theme: step.inputTheme,
+          })
+        } else if (step.type === 'select') {
+          result = await select({
+            message: `${chalk.green(step.title + '：')}${chalk.green(step.description)}\n${chalk.green('│')}`,
+            choices: step.choices,
+            default: step.defaultValue,
+            theme: step.selectTheme,
           })
         } else {
           const choices = step.choices.map((choice) => ({
