@@ -62,6 +62,10 @@ export async function featureHandler(selected, targetDir) {
   // 1. 添加依赖
   const packageJsonPath = path.join(targetDir, 'package.json')
   const packageJson = fs.readJsonSync(packageJsonPath)
+  const hasTailwind = !!(
+    (packageJson.dependencies && packageJson.dependencies['tailwindcss']) ||
+    (packageJson.devDependencies && packageJson.devDependencies['tailwindcss'])
+  )
   packageJson.dependencies['vant'] = `^${await getPackageVersion('vant', '4.9.21')}`
   packageJson.devDependencies['@vant/auto-import-resolver'] =
     `^${await getPackageVersion('@vant/auto-import-resolver', '1.3.0')}`
@@ -79,13 +83,13 @@ export async function featureHandler(selected, targetDir) {
   // Vant 需要同时配置 AutoImport 和 Components 的 resolvers
   addArrayElement(viteConfigPath, {
     arrayPath: 'AutoImport.resolvers',
-    element: 'VantResolver()',
+    element: hasTailwind ? 'VantResolver({ importStyle: false })' : 'VantResolver()',
     position: 'end',
     checkDuplicate: (text) => text.includes('VantResolver'),
   })
   addArrayElement(viteConfigPath, {
     arrayPath: 'Components.resolvers',
-    element: 'VantResolver()',
+    element: hasTailwind ? 'VantResolver({ importStyle: false })' : 'VantResolver()',
     position: 'end',
     checkDuplicate: (text) => text.includes('VantResolver'),
   })
@@ -117,7 +121,15 @@ export async function featureHandler(selected, targetDir) {
   const vantCssDestPath = path.join(targetDir, 'src/assets/styles/vant.css')
 
   if (fs.existsSync(vantCssSrcPath)) {
-    fs.copySync(vantCssSrcPath, vantCssDestPath)
+    let vantCssContent = fs.readFileSync(vantCssSrcPath, 'utf-8')
+    if (!hasTailwind) {
+      // 移除原有的 layer 注解 import，退回普通的 Vant css 按需引入
+      vantCssContent = vantCssContent.replace(
+        /@import\s+['"]vant\/lib\/index\.css['"]\s+layer\(components\);\s*/,
+        '',
+      )
+    }
+    fs.outputFileSync(vantCssDestPath, vantCssContent)
   }
 
   if (fs.existsSync(mainCssPath)) {

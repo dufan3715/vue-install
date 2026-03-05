@@ -61,6 +61,10 @@ export async function featureHandler(selected, targetDir) {
   // 1. 添加依赖
   const packageJsonPath = path.join(targetDir, 'package.json')
   const packageJson = fs.readJsonSync(packageJsonPath)
+  const hasTailwind = !!(
+    (packageJson.dependencies && packageJson.dependencies['tailwindcss']) ||
+    (packageJson.devDependencies && packageJson.devDependencies['tailwindcss'])
+  )
   packageJson.dependencies['element-plus'] = `^${await getPackageVersion('element-plus', '2.11.7')}`
   packageJson.dependencies['@element-plus/icons-vue'] =
     `^${await getPackageVersion('@element-plus/icons-vue', '2.3.2')}`
@@ -76,18 +80,48 @@ export async function featureHandler(selected, targetDir) {
   // Element Plus 需要同时配置 AutoImport 和 Components 的 resolvers
   addArrayElement(viteConfigPath, {
     arrayPath: 'AutoImport.resolvers',
-    element: 'ElementPlusResolver()',
+    element: hasTailwind ? 'ElementPlusResolver({ importStyle: false })' : 'ElementPlusResolver()',
     position: 'end',
     checkDuplicate: (text) => text.includes('ElementPlusResolver'),
   })
   addArrayElement(viteConfigPath, {
     arrayPath: 'Components.resolvers',
-    element: "ElementPlusResolver({ importStyle: 'sass' })",
+    element: hasTailwind
+      ? 'ElementPlusResolver({ importStyle: false })'
+      : "ElementPlusResolver({ importStyle: 'sass' })",
     position: 'end',
     checkDuplicate: (text) => text.includes('ElementPlusResolver'),
   })
 
-  // 3. 检测并集成 axios（如果已安装）
+  // 3. 配置全局样式引用
+  const mainCssPath = path.join(targetDir, 'src/assets/styles/main.css')
+  const elCssSrcPath = path.join(__dirname, 'element-plus.css')
+  const elCssDestPath = path.join(targetDir, 'src/assets/styles/element-plus.css')
+
+  if (fs.existsSync(elCssSrcPath)) {
+    let elCssContent = fs.readFileSync(elCssSrcPath, 'utf-8')
+    if (!hasTailwind) {
+      // 移除原有的 layer 注解 import，退回普通的按需引入
+      elCssContent = elCssContent.replace(
+        /@import\s+['"]element-plus\/dist\/index\.css['"]\s+layer\(components\);\s*/,
+        '',
+      )
+    }
+    fs.outputFileSync(elCssDestPath, elCssContent)
+  }
+
+  if (fs.existsSync(mainCssPath)) {
+    let mainCss = fs.readFileSync(mainCssPath, 'utf-8')
+
+    // 引入 element-plus.css
+    if (!mainCss.includes("@import './element-plus.css';")) {
+      mainCss = `@import './element-plus.css';\n${mainCss}`
+    }
+
+    fs.writeFileSync(mainCssPath, mainCss)
+  }
+
+  // 4. 检测并集成 axios（如果已安装）
   const requestPath = path.join(targetDir, 'src/utils/request/index.ts')
   if (fs.existsSync(requestPath)) {
     try {
