@@ -3,7 +3,7 @@ export const httpLogin = (): API.Res => {
 }
 
 export const httpLogout = (): API.Res => {
-  return request.get('/user/login')
+  return request.get('/user/logout')
 }
 
 export const fetchUserInfo = (): API.Res => {

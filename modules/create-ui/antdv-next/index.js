@@ -84,8 +84,9 @@ export async function featureHandler(selected, targetDir) {
   })
 
   // 3. 检测并集成 axios（如果已安装）
+  const requestIndexPath = path.join(targetDir, 'src/utils/request/index.ts')
   const requestPath = path.join(targetDir, 'src/utils/request.ts')
-  if (fs.existsSync(requestPath)) {
+  if (fs.existsSync(requestIndexPath) || fs.existsSync(requestPath)) {
     try {
       const axiosModule = await import('../../create-features/axios/index.js')
       if (axiosModule.runIntegrations) {
