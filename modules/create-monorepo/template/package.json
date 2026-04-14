@@ -4,67 +4,16 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "lint": "eslint .",
-    "lint:style": "stylelint \"**/*.{css,scss,less,vue}\"",
-    "format": "prettier --write .",
     "prepare": "husky",
     "clean": "rm -rf node_modules **/*/node_modules"
   },
   "devDependencies": {
     "@commitlint/cli": "^20.1.0",
     "@commitlint/config-conventional": "^20.0.0",
-    "@eslint/js": "^9.39.1",
     "@types/node": "^24.10.0",
-    "@typescript-eslint/eslint-plugin": "^8.46.3",
-    "@typescript-eslint/parser": "^8.46.3",
-    "eslint": "^9.39.1",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-perfectionist": "^4.15.1",
-    "eslint-plugin-prettier": "^5.5.4",
-    "eslint-plugin-vue": "^10.5.1",
-    "globals": "^16.5.0",
-    "husky": "^9.1.7",
-    "lint-staged": "^16.2.6",
-    "prettier": "^3.6.2",
-    "stylelint": "^16.25.0",
-    "stylelint-config-recess-order": "^7.4.0",
-    "stylelint-config-recommended-vue": "^1.6.1",
-    "stylelint-config-standard": "^39.0.1",
-    "stylelint-order": "^7.0.0",
-    "typescript": "~5.9.3",
-    "typescript-eslint": "^8.46.3",
-    "vue-eslint-parser": "^10.2.0"
-  },
-  "lint-staged": {
-    "apps/**/*.{js,ts,tsx,vue}": [
-      "eslint --fix",
-      "prettier --write"
-    ],
-    "shared/**/*.{js,ts,tsx,vue}": [
-      "eslint --fix",
-      "prettier --write"
-    ],
-    "apps/**/*.{css,less,scss,vue}": [
-      "stylelint --fix",
-      "prettier --write"
-    ],
-    "shared/**/*.{css,less,scss,vue}": [
-      "stylelint --fix",
-      "prettier --write"
-    ],
-    "apps/**/*.{json,md,html}": [
-      "prettier --write"
-    ],
-    "shared/**/*.{json,md,html}": [
-      "prettier --write"
-    ],
-    "*.{js,ts,json,md}": [
-      "eslint --fix",
-      "prettier --write"
-    ]
+    "husky": "^9.1.7"
   },
   "volta": {
     "node": "22.21.1"
   }
 }
-

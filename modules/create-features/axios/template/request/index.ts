@@ -70,7 +70,7 @@ export function createRequest(options: CreateRequestOptions = {}) {
   const requestQueue: Array<() => void> = []
 
   // 防抖定时器
-  let loadingDebounceTimer: null | number = null
+  let loadingDebounceTimer: null | ReturnType<typeof setTimeout> = null
 
   /**
    * 更新loading状态

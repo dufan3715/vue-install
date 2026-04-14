@@ -69,6 +69,7 @@ export async function featureHandler(selected, targetDir, options = {}) {
       'eslint-plugin-perfectionist': '^4.15.1',
       'eslint-plugin-prettier': '^5.5.4',
       'eslint-plugin-vue': '^10.5.1',
+      globals: '^16.5.0',
       prettier: '^3.6.2',
       'typescript-eslint': '^8.46.3',
       'vue-eslint-parser': '^10.2.0',
