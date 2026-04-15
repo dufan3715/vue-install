@@ -55,10 +55,9 @@ export async function executeFeature(featureValue) {
   if (fs.existsSync(indexPath)) {
     const mod = await import(`./${featureValue}/index.js`)
     if (mod.featureHandler) {
-      console.log()
-      console.log(chalk.yellow('⚠️ 此功能需要通过 create-app 流程使用'))
-      console.log(chalk.dim(`   功能: ${featureValue}`))
-      console.log()
+      await mod.featureHandler(process.cwd())
+    } else if (mod.default) {
+      await mod.default(process.cwd())
     } else {
       console.log()
       console.log(chalk.yellow('⚠️ 此功能正在开发中...'))
@@ -76,9 +75,14 @@ export default async () => {
   console.clear()
   console.log(chalk.green('┌ ') + chalk.blue('🧱 创建组件'))
   console.log(chalk.green('│'))
-  console.log(chalk.green('◇') + ' 通用组件模块')
+  console.log(chalk.green('◇') + ' 在当前Vue项目中创建通用组件')
   console.log(chalk.green('│'))
-  console.log(chalk.dim('  注意：UI 相关组件已迁移到各 UI 库模块下'))
-  console.log(chalk.dim('  请通过 create-app 流程选择 UI 库后安装对应组件'))
-  console.log(`${chalk.green('└')} ${chalk.dim('此模块用于不依赖特定 UI 库的通用组件')}`)
+  const features = await loadFeatures()
+  if (features.length === 0) {
+    console.log(chalk.yellow('⚠️ 暂无可用组件'))
+    console.log(`${chalk.green('└')} ${chalk.dim('请先在模块目录下添加组件功能')}`)
+  } else {
+    console.log(chalk.green('◇') + ` 可用的组件: ${features.map((f) => f.name).join(', ')}`)
+    console.log(`${chalk.green('└')} ${chalk.dim('请通过菜单选择具体功能')}`)
+  }
 }
