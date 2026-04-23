@@ -9,10 +9,10 @@ import vueDevTools from 'vite-plugin-vue-devtools'
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd())
-  const { BASE_URL, VITE_SERVICE_URL, VITE_SERVICE_BASE_URL } = env
+  const { VITE_SERVICE_URL, VITE_SERVICE_BASE_URL } = env
 
   return {
-    base: BASE_URL,
+    base: './',
     plugins: [
       vue(),
       AutoImport({

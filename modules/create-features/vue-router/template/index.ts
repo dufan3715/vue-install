@@ -39,36 +39,36 @@ const routes: Array<RouteRecordRaw> = [
 ]
 
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
+  history: createWebHistory(),
   routes,
 })
 
-router.beforeEach(async (to, from, next) => {
+router.beforeEach(async (to) => {
   /* 清除地址栏token参数 */
   if (to.query.token) {
     setToken(to.query.token as string)
     delete to.query.token
-    return next({ ...to, query: to.query, replace: true })
+    return { ...to, query: to.query, replace: true }
   }
 
   const token = getToken()
   if (to.meta.authRequired && !token) {
-    return next({
+    return {
       path: '/login',
       query: { redirect: encodeURIComponent(window.location.href) },
-    })
+    }
   }
 
   // const userStore = useUserStore()
-  // if (token) {
+  // if (token && !userStore.userInfo) {
   //   await userStore.getUserInfo().finally(() => {
-  //     next()
+  //     return true
   //   })
-  //   return
+  //   return false
   // } else {
   //   userStore.removeUserInfo()
   // }
-  next()
+  return true
 })
 
 export default router

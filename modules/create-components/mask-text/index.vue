@@ -5,20 +5,20 @@
  * 将原始文本拆成前、中、后三部分，根据规则配置进行脱敏替换。
  * 支持两种使用方式：
  * - 默认直接渲染脱敏后的文本
- * - 通过默认插槽自定义渲染内容（接收 { text } 参数）
+ * - 通过默认插槽自定义渲染内容（接收 { maskedText } 参数）
  *
  * @example 基础用法（默认渲染）
  * <MaskText text="13455667890" :rules="[3, '*', 4]" />
  * // 输出: 134****7890
  *
  * @example 自定义插槽渲染
- * <MaskText text="13455667890" :rules="[3, '*', 4]" v-slot="{ text }">
- *   <span class="masked">{{ text }}</span>
+ * <MaskText text="13455667890" :rules="[3, '*', 4]" v-slot="{ maskedText }">
+ *   <span class="masked">{{ maskedText }}</span>
  * </MaskText>
  *
  * @example 短文本 + priority
- * <MaskText text="马云" :rules="[1, '*', 1]" priority="start" v-slot="{ text }">
- *   {{ text }}
+ * <MaskText text="马云" :rules="[1, '*', 1]" priority="start" v-slot="{ maskedText }">
+ *   {{ maskedText }}
  * </MaskText>
  * // 输出: 马*
  */
@@ -128,7 +128,7 @@ const maskedText = computed(() => {
 </script>
 
 <template>
-  <slot :text="maskedText">
+  <slot :maskedText="maskedText">
     {{ maskedText }}
   </slot>
 </template>

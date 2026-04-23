@@ -17,11 +17,11 @@ export type DictOption = { label: string; value: string; [x: string]: any }
  */
 export type DictArray = DictOption[] & {
   /** 根据 value 获取字典项，参数为数组时返回数组 */
-  getOption(value: string): DictOption | undefined
-  getOption(value: string[]): DictOption[]
+  getOption(value?: string): DictOption | undefined
+  getOption(value?: string[]): DictOption[]
   /** 根据 value 获取 label，参数为数组时返回数组 */
-  getLabel(value: string): string | undefined
-  getLabel(value: string[]): (string | undefined)[]
+  getLabel(value?: string): string | undefined
+  getLabel(value?: string[]): (string | undefined)[]
 }
 
 /**
