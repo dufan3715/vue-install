@@ -45,8 +45,8 @@ const router = createRouter({
 
 router.beforeEach(async (to) => {
   /* 清除地址栏token参数 */
-  if (to.query.token) {
-    setToken(to.query.token as string)
+  if (typeof to.query.token === 'string') {
+    setToken(to.query.token)
     delete to.query.token
     return { ...to, query: to.query, replace: true }
   }
