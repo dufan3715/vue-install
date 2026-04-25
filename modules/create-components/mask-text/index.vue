@@ -1,28 +1,4 @@
-<script lang="ts" setup>
-/**
- * MaskText 文本脱敏组件
- *
- * 将原始文本拆成前、中、后三部分，根据规则配置进行脱敏替换。
- * 支持两种使用方式：
- * - 默认直接渲染脱敏后的文本
- * - 通过默认插槽自定义渲染内容（接收 { maskedText } 参数）
- *
- * @example 基础用法（默认渲染）
- * <MaskText text="13455667890" :rules="[3, '*', 4]" />
- * // 输出: 134****7890
- *
- * @example 自定义插槽渲染
- * <MaskText text="13455667890" :rules="[3, '*', 4]" v-slot="{ maskedText }">
- *   <span class="masked">{{ maskedText }}</span>
- * </MaskText>
- *
- * @example 短文本 + priority
- * <MaskText text="马云" :rules="[1, '*', 1]" priority="start" v-slot="{ maskedText }">
- *   {{ maskedText }}
- * </MaskText>
- * // 输出: 马*
- */
-
+<script lang="ts">
 /**
  * 脱敏规则项：
  * - 数字(整数)：该部分明文展示的字符位数
@@ -35,26 +11,10 @@ export type MaskRuleItem = number | string
  */
 export type MaskRules = [MaskRuleItem, MaskRuleItem, MaskRuleItem]
 
-interface Props {
-  /** 原始文本 */
-  text: string
-  /** 是否启用脱敏，默认 true */
-  enabled?: boolean
-  /** 脱敏规则 [前, 中, 后] */
-  rules: MaskRules
-  /**
-   * 当文本长度不足以同时满足前后明文位数时的脱敏优先方向：
-   * - 'start'：优先保留前面的明文（从后面缩减）→ '马*'
-   * - 'end'：优先保留后面的明文（从前面缩减）→ '*云'
-   * 默认 'start'
-   */
-  priority?: 'start' | 'end'
-}
-
-const props = withDefaults(defineProps<Props>(), {
-  enabled: true,
-  priority: 'start',
-})
+/**
+ * 当文本长度不足以同时满足前后明文位数时的脱敏优先方向
+ */
+export type MaskPriority = 'start' | 'end'
 
 /**
  * 对一段文本应用脱敏替换
@@ -69,11 +29,24 @@ function applyMask(section: string, replacement: string): string {
   return replacement
 }
 
-const maskedText = computed(() => {
-  const { text, enabled, rules, priority } = props
-
-  // 未启用脱敏、无文本或无规则，直接返回原文
-  if (!enabled || !text || !rules) return text
+/**
+ * 根据脱敏规则对文本进行脱敏处理
+ *
+ * @param text 原始文本
+ * @param rules 脱敏规则 [前, 中, 后]
+ * @param priority 当文本长度不足时的脱敏优先方向，默认 'start'
+ * @returns 脱敏后的文本
+ *
+ * @example
+ * maskText('13455667890', [3, '*', 4])
+ * // '134****7890'
+ *
+ * @example
+ * maskText('马云', [1, '*', 1], 'start')
+ * // '马*'
+ */
+export function maskText(text: string, rules: MaskRules, priority: MaskPriority = 'start'): string {
+  if (!text || !rules) return text
 
   const len = text.length
 
@@ -124,6 +97,65 @@ const maskedText = computed(() => {
   const back = typeof rules[2] === 'string' ? applyMask(backPart, rules[2]) : backPart
 
   return front + middle + back
+}
+</script>
+
+<script lang="ts" setup>
+/**
+ * MaskText 文本脱敏组件
+ *
+ * 将原始文本拆成前、中、后三部分，根据规则配置进行脱敏替换。
+ * 支持两种使用方式：
+ * - 默认直接渲染脱敏后的文本
+ * - 通过默认插槽自定义渲染内容（接收 { maskText } 参数）
+ *
+ * @example 基础用法（默认渲染）
+ * <MaskText text="13455667890" :rules="[3, '*', 4]" />
+ * // 输出: 134****7890
+ *
+ * @example 自定义插槽渲染
+ * <MaskText text="13455667890" :rules="[3, '*', 4]" v-slot="{ maskText }">
+ *   <span class="masked">{{ maskText }}</span>
+ * </MaskText>
+ *
+ * @example 短文本 + priority
+ * <MaskText text="马云" :rules="[1, '*', 1]" priority="start" v-slot="{ maskText }">
+ *   {{ maskText }}
+ * </MaskText>
+ * // 输出: 马*
+ *
+ * <MaskText text="马云" :rules="[1, '*', 1]" priority="end" v-slot="{ maskText }">
+ *   {{ maskText }}
+ * </MaskText>
+ * // 输出: *云
+ */
+
+interface Props {
+  /** 原始文本 */
+  text?: string
+  /** 是否启用脱敏，默认 true */
+  enabled?: boolean
+  /** 脱敏规则 [前, 中, 后] */
+  rules: MaskRules
+  /**
+   * 当文本长度不足以同时满足前后明文位数时的脱敏优先方向：
+   * - 'start'：优先保留前面的明文（从后面缩减）→ '马*'
+   * - 'end'：优先保留后面的明文（从前面缩减）→ '*云'
+   * 默认 'start'
+   */
+  priority?: MaskPriority
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  text: '',
+  enabled: true,
+  priority: 'start',
+})
+
+const maskedText = computed(() => {
+  const { text, enabled, rules, priority } = props
+  if (!enabled) return text
+  return maskText(text, rules, priority)
 })
 </script>
 
