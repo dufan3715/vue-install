@@ -52,12 +52,14 @@ function createDictArray(items: DictOption[] = []): DictArray {
 /**
  * 获取字典数据
  */
-export const useDict = (...args: string[]) => {
+export function useDict(): {}
+export function useDict<T extends string>(...args: T[]): { [K in T]: ShallowRef<DictArray> }
+export function useDict<T extends string>(...args: T[]) {
   if (args.length === 0) return {}
 
   const dictionary = Object.fromEntries(
     args.map((dictType) => [dictType, shallowRef<DictArray>(createDictArray())]),
-  )
+  ) as { [K in T]: ShallowRef<DictArray> }
 
   nextTick(() => {
     const keys = args.reduce((pre, key) => {
@@ -71,12 +73,8 @@ export const useDict = (...args: string[]) => {
     if (keys.length > 0) {
       getDictList({ keys: keys.join(',') }).then((res: any) => {
         res.data?.forEach((item: any) => {
-          const options = item.data.map((p: any) => ({
-            ...p,
-            label: p.dictLabel,
-            value: p.dictValue,
-          }))
-          dictionary[item.name]!.value = createDictArray(options)
+          const options = item.data || []
+          ;(dictionary as any)[item.name].value = createDictArray(options)
           dictMap.set(item.name, options)
         })
       })
