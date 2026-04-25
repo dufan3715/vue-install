@@ -30,14 +30,16 @@ export type DictArray = DictOption[] & {
 function createDictArray(items: DictOption[] = []): DictArray {
   const arr = [...items] as DictArray
 
-  arr.getOption = function (this: DictOption[], value: string | string[]) {
+  arr.getOption = function (this: DictOption[], value?: string | string[]) {
+    if (!value) return undefined
     if (Array.isArray(value)) {
       return value.map((v) => this.find((item) => item.value === v)).filter(Boolean)
     }
     return this.find((item) => item.value === value)
   } as DictArray['getOption']
 
-  arr.getLabel = function (this: DictOption[], value: string | string[]) {
+  arr.getLabel = function (this: DictOption[], value?: string | string[]) {
+    if (!value) return undefined
     if (Array.isArray(value)) {
       return value.map((v) => this.find((item) => item.value === v)?.label)
     }
