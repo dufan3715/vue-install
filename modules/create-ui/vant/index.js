@@ -122,7 +122,22 @@ export async function featureHandler(selected, targetDir) {
 
   if (fs.existsSync(vantCssSrcPath)) {
     let vantCssContent = fs.readFileSync(vantCssSrcPath, 'utf-8')
-    if (!hasTailwind) {
+    if (hasTailwind) {
+      // 使用 tailwindcss 时需要设置根字体大小以适配 rem 单位
+      const rootFontSizeCss = [
+        '',
+        'html {',
+        '  /* 100vw / 375 * 16 = 4.2667vw; 设置rootFontSize适配tailwindcss的rem */',
+        '  font-size: 4.2667vw;',
+        '}',
+        '',
+      ].join('\n')
+      // 插入到 :root:root 块之后
+      vantCssContent = vantCssContent.replace(
+        /(:root:root\s*\{[^}]*\}\s*)/,
+        `$1${rootFontSizeCss}`,
+      )
+    } else {
       // 移除原有的 layer 注解 import，退回普通的 Vant css 按需引入
       vantCssContent = vantCssContent.replace(
         /@import\s+['"]vant\/lib\/index\.css['"]\s+layer\(components\);\s*/,

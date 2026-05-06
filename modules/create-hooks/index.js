@@ -10,7 +10,7 @@ const hooksDir = path.join(__dirname, 'hooks')
  * 模块信息（二级节点）
  */
 export const moduleInfo = {
-  name: '🪝  Hooks',
+  name: '🪝 通用Hooks',
   value: 'create-hooks',
 }
 

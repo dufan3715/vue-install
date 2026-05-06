@@ -1,4 +1,3 @@
-// @ts-ignore
 import { getDictList } from '@/api/config'
 
 const dictMap = new Map()

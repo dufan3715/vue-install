@@ -11,7 +11,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
  * 此模块用于通用组件（不依赖特定 UI 库）
  */
 export const moduleInfo = {
-  name: '🧱 Components',
+  name: '🧱 通用Components',
   value: 'create-components',
 }
 
