@@ -30,6 +30,11 @@ declare module 'axios' {
      * 请求ID，用于取消请求
      */
     requestId?: symbol
+    /**
+     * 是否在新请求发起时自动取消上一个同URL+Method的pending请求，
+     * 用于解决同一接口快速频繁调用，因参数不同导致接口耗时差异，响应返回无序的问题
+     */
+    abortPrevious?: boolean
   }
 }
 
@@ -141,6 +146,24 @@ export function createRequest(options: CreateRequestOptions = {}) {
     }
   }
 
+  /**
+   * 取消上一个同URL+Method的pending请求（解决列表页快速切换条件导致响应竞速）
+   */
+  function abortPreviousRequest(config: AxiosRequestConfig) {
+    const { url, method, abortPrevious } = config
+    if (!abortPrevious || !url) return
+
+    const targetMethod = (method || 'get').toLowerCase()
+    for (const [id, pendingConfig] of requests) {
+      const pendingMethod = (pendingConfig.method || 'get').toLowerCase()
+      if (pendingConfig.url === url && pendingMethod === targetMethod) {
+        pendingConfig.cancel?.()
+        requests.delete(id)
+      }
+    }
+    updateLoading()
+  }
+
   // 请求拦截器
   instance.interceptors.request.use((config) => {
     // 为每个请求创建唯一的requestId（如果没有提供）
@@ -158,6 +181,8 @@ export function createRequest(options: CreateRequestOptions = {}) {
             signal: controller.signal,
           })
         : config
+
+    abortPreviousRequest(mergedConfig)
 
     // 返回一个Promise，它将在队列中等待执行
     return new Promise<InternalAxiosRequestConfig>((resolve) => {
