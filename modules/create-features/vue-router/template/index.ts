@@ -59,14 +59,8 @@ router.beforeEach(async (to) => {
     }
   }
 
-  // const userStore = useUserStore()
-  // if (token && !userStore.userInfo) {
-  //   await userStore.getUserInfo().finally(() => {
-  //     return true
-  //   })
-  //   return false
-  // } else {
-  //   userStore.removeUserInfo()
+  // if (!token) {
+  //   useUserStore().removeUserInfo()
   // }
   return true
 })
