@@ -1,0 +1,99 @@
+{
+  "nodes": [
+    {
+      "id": "file:modules/create-monorepo/template/apps/h5/index.html",
+      "type": "file",
+      "name": "index.html",
+      "filePath": "modules/create-monorepo/template/apps/h5/index.html",
+      "summary": "项目辅助功能文件 index.html，作为模块依赖之一参与构建或业务逻辑的流转。",
+      "tags": [
+        "html",
+        "markup",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:modules/create-monorepo/template/apps/h5/package.json",
+      "type": "config",
+      "name": "package.json",
+      "filePath": "modules/create-monorepo/template/apps/h5/package.json",
+      "summary": "项目配置文件 package.json，主要用于配置构建链、代码检查或相关的第三方环境参数。",
+      "tags": [
+        "json",
+        "config",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:modules/create-monorepo/template/apps/h5/tsconfig.app.json",
+      "type": "config",
+      "name": "tsconfig.app.json",
+      "filePath": "modules/create-monorepo/template/apps/h5/tsconfig.app.json",
+      "summary": "项目配置文件 tsconfig.app.json，主要用于配置构建链、代码检查或相关的第三方环境参数。",
+      "tags": [
+        "json",
+        "config",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:modules/create-monorepo/template/apps/h5/tsconfig.json",
+      "type": "config",
+      "name": "tsconfig.json",
+      "filePath": "modules/create-monorepo/template/apps/h5/tsconfig.json",
+      "summary": "项目配置文件 tsconfig.json，主要用于配置构建链、代码检查或相关的第三方环境参数。",
+      "tags": [
+        "json",
+        "config",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:modules/create-monorepo/template/apps/h5/tsconfig.node.json",
+      "type": "config",
+      "name": "tsconfig.node.json",
+      "filePath": "modules/create-monorepo/template/apps/h5/tsconfig.node.json",
+      "summary": "项目配置文件 tsconfig.node.json，主要用于配置构建链、代码检查或相关的第三方环境参数。",
+      "tags": [
+        "json",
+        "config",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "config:modules/create-monorepo/template/apps/h5/package.json",
+      "target": "file:bin/install.js",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:modules/create-monorepo/template/apps/h5/tsconfig.app.json",
+      "target": "file:bin/install.js",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:modules/create-monorepo/template/apps/h5/tsconfig.json",
+      "target": "file:bin/install.js",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:modules/create-monorepo/template/apps/h5/tsconfig.node.json",
+      "target": "file:bin/install.js",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    }
+  ]
+}

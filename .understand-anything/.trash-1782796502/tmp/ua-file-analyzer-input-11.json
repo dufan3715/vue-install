@@ -1,0 +1,184 @@
+{
+  "projectRoot": "/Users/dufan/Desktop/Code/My_project/vue-install",
+  "batchFiles": [
+    {
+      "path": "modules/create-app/template/vite.config.ts",
+      "language": "typescript",
+      "sizeLines": 53,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-components/mask-text/index.js",
+      "language": "javascript",
+      "sizeLines": 41,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-components/mask-text/index.vue",
+      "language": "vue",
+      "sizeLines": 166,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-features/axios/template/request/index.ts",
+      "language": "typescript",
+      "sizeLines": 234,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-features/axios/template/request/README.md",
+      "language": "markdown",
+      "sizeLines": 132,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "modules/create-features/linter/template/eslint/eslint.config.ts",
+      "language": "typescript",
+      "sizeLines": 65,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-features/linter/template/oxfmt/.oxfmtrc.json",
+      "language": "json",
+      "sizeLines": 29,
+      "fileCategory": "config"
+    },
+    {
+      "path": "modules/create-features/linter/template/oxlint/oxlint.config.ts",
+      "language": "typescript",
+      "sizeLines": 56,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-features/linter/template/prettier/.prettierignore",
+      "language": "unknown",
+      "sizeLines": 8,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-features/linter/template/prettier/prettier.config.js",
+      "language": "javascript",
+      "sizeLines": 18,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-features/linter/template/stylelint/stylelint.config.js",
+      "language": "javascript",
+      "sizeLines": 19,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-features/pinia/README.md",
+      "language": "markdown",
+      "sizeLines": 165,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "modules/create-features/pinia/template/README.md",
+      "language": "markdown",
+      "sizeLines": 146,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "modules/create-features/pinia/template/useUserStore.ts",
+      "language": "typescript",
+      "sizeLines": 57,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-features/theme/README.md",
+      "language": "markdown",
+      "sizeLines": 212,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "modules/create-features/theme/template/README.md",
+      "language": "markdown",
+      "sizeLines": 54,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "modules/create-features/theme/template/ThemeProvider.vue",
+      "language": "vue",
+      "sizeLines": 9,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-features/vue-i18n/README.md",
+      "language": "markdown",
+      "sizeLines": 147,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "modules/create-features/vue-i18n/template/i18n.d.ts",
+      "language": "typescript",
+      "sizeLines": 8,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-features/vue-i18n/template/index.ts",
+      "language": "typescript",
+      "sizeLines": 97,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-features/vue-i18n/template/LocaleProvider.vue",
+      "language": "vue",
+      "sizeLines": 32,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-features/vue-i18n/template/locales/en-US/common.json",
+      "language": "json",
+      "sizeLines": 352,
+      "fileCategory": "config"
+    },
+    {
+      "path": "modules/create-features/vue-i18n/template/locales/zh-CN/common.json",
+      "language": "json",
+      "sizeLines": 352,
+      "fileCategory": "config"
+    },
+    {
+      "path": "modules/create-features/vue-i18n/template/locales/zh-TW/common.json",
+      "language": "json",
+      "sizeLines": 352,
+      "fileCategory": "config"
+    },
+    {
+      "path": "modules/create-features/vue-i18n/template/README.md",
+      "language": "markdown",
+      "sizeLines": 147,
+      "fileCategory": "docs"
+    }
+  ],
+  "batchImportData": {
+    "modules/create-app/template/vite.config.ts": [],
+    "modules/create-components/mask-text/index.js": [],
+    "modules/create-components/mask-text/index.vue": [],
+    "modules/create-features/axios/template/request/index.ts": [],
+    "modules/create-features/axios/template/request/README.md": [],
+    "modules/create-features/linter/template/eslint/eslint.config.ts": [],
+    "modules/create-features/linter/template/oxfmt/.oxfmtrc.json": [],
+    "modules/create-features/linter/template/oxlint/oxlint.config.ts": [],
+    "modules/create-features/linter/template/prettier/.prettierignore": [],
+    "modules/create-features/linter/template/prettier/prettier.config.js": [],
+    "modules/create-features/linter/template/stylelint/stylelint.config.js": [],
+    "modules/create-features/pinia/README.md": [],
+    "modules/create-features/pinia/template/README.md": [],
+    "modules/create-features/pinia/template/useUserStore.ts": [],
+    "modules/create-features/theme/README.md": [],
+    "modules/create-features/theme/template/README.md": [],
+    "modules/create-features/theme/template/ThemeProvider.vue": [],
+    "modules/create-features/vue-i18n/README.md": [],
+    "modules/create-features/vue-i18n/template/i18n.d.ts": [
+      "modules/create-features/vue-i18n/template/index.ts"
+    ],
+    "modules/create-features/vue-i18n/template/index.ts": [],
+    "modules/create-features/vue-i18n/template/LocaleProvider.vue": [],
+    "modules/create-features/vue-i18n/template/locales/en-US/common.json": [],
+    "modules/create-features/vue-i18n/template/locales/zh-CN/common.json": [],
+    "modules/create-features/vue-i18n/template/locales/zh-TW/common.json": [],
+    "modules/create-features/vue-i18n/template/README.md": []
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "projectRoot": "/Users/dufan/Desktop/Code/My_project/vue-install",
+  "batchFiles": [
+    {
+      "path": "modules/create-features/theme/template/index.ts",
+      "language": "typescript",
+      "sizeLines": 19,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-features/theme/template/theme.d.ts",
+      "language": "typescript",
+      "sizeLines": 50,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-features/theme/template/useTheme.ts",
+      "language": "typescript",
+      "sizeLines": 108,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "modules/create-features/theme/template/index.ts": [
+      "modules/create-features/theme/template/theme.d.ts",
+      "modules/create-features/theme/template/useTheme.ts"
+    ],
+    "modules/create-features/theme/template/theme.d.ts": [],
+    "modules/create-features/theme/template/useTheme.ts": []
+  }
+}

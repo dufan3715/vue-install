@@ -1,0 +1,179 @@
+{
+  "nodes": [
+    {
+      "id": "config:modules/create-app/template/.commitlintrc.json",
+      "type": "config",
+      "name": ".commitlintrc.json",
+      "filePath": "modules/create-app/template/.commitlintrc.json",
+      "summary": "项目配置文件 .commitlintrc.json，主要用于配置构建链、代码检查或相关的第三方环境参数。",
+      "tags": [
+        "json",
+        "config",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:modules/create-app/template/.env",
+      "type": "config",
+      "name": ".env",
+      "filePath": "modules/create-app/template/.env",
+      "summary": "项目配置文件 .env，主要用于配置构建链、代码检查或相关的第三方环境参数。",
+      "tags": [
+        "config",
+        "vue-scaffold",
+        "javascript-ecosystem"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:modules/create-app/template/.env.development",
+      "type": "config",
+      "name": ".env.development",
+      "filePath": "modules/create-app/template/.env.development",
+      "summary": "项目配置文件 .env.development，主要用于配置构建链、代码检查或相关的第三方环境参数。",
+      "tags": [
+        "config",
+        "vue-scaffold",
+        "javascript-ecosystem"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:modules/create-app/template/README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "modules/create-app/template/README.md",
+      "summary": "项目的示例文档或说明文件 README.md，详述了相关组件或开发模块的使用规范与上手指引。",
+      "tags": [
+        "markdown",
+        "docs",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-app/template/index.html",
+      "type": "file",
+      "name": "index.html",
+      "filePath": "modules/create-app/template/index.html",
+      "summary": "项目辅助功能文件 index.html，作为模块依赖之一参与构建或业务逻辑的流转。",
+      "tags": [
+        "html",
+        "markup",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:modules/create-app/template/package.json",
+      "type": "config",
+      "name": "package.json",
+      "filePath": "modules/create-app/template/package.json",
+      "summary": "项目配置文件 package.json，主要用于配置构建链、代码检查或相关的第三方环境参数。",
+      "tags": [
+        "json",
+        "config",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:modules/create-app/template/tsconfig.app.json",
+      "type": "config",
+      "name": "tsconfig.app.json",
+      "filePath": "modules/create-app/template/tsconfig.app.json",
+      "summary": "项目配置文件 tsconfig.app.json，主要用于配置构建链、代码检查或相关的第三方环境参数。",
+      "tags": [
+        "json",
+        "config",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:modules/create-app/template/tsconfig.json",
+      "type": "config",
+      "name": "tsconfig.json",
+      "filePath": "modules/create-app/template/tsconfig.json",
+      "summary": "项目配置文件 tsconfig.json，主要用于配置构建链、代码检查或相关的第三方环境参数。",
+      "tags": [
+        "json",
+        "config",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:modules/create-app/template/tsconfig.node.json",
+      "type": "config",
+      "name": "tsconfig.node.json",
+      "filePath": "modules/create-app/template/tsconfig.node.json",
+      "summary": "项目配置文件 tsconfig.node.json，主要用于配置构建链、代码检查或相关的第三方环境参数。",
+      "tags": [
+        "json",
+        "config",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "config:modules/create-app/template/.commitlintrc.json",
+      "target": "file:bin/install.js",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:modules/create-app/template/.env",
+      "target": "file:bin/install.js",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:modules/create-app/template/.env.development",
+      "target": "file:bin/install.js",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:modules/create-app/template/README.md",
+      "target": "file:bin/install.js",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:modules/create-app/template/package.json",
+      "target": "file:bin/install.js",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:modules/create-app/template/tsconfig.app.json",
+      "target": "file:bin/install.js",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:modules/create-app/template/tsconfig.json",
+      "target": "file:bin/install.js",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:modules/create-app/template/tsconfig.node.json",
+      "target": "file:bin/install.js",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    }
+  ]
+}

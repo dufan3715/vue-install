@@ -1,0 +1,789 @@
+{
+  "nodes": [
+    {
+      "id": "file:bin/install.js",
+      "type": "file",
+      "name": "install.js",
+      "filePath": "bin/install.js",
+      "summary": "Vue 开发工具集的全局 CLI 命令行入口，负责引导用户进行交互式菜单选择并分发执行对应的命令。",
+      "tags": [
+        "javascript",
+        "code",
+        "entry-point"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:modules/create-components/index.js",
+      "type": "file",
+      "name": "index.js",
+      "filePath": "modules/create-components/index.js",
+      "summary": "提供代码支持的模块文件，导出了包含 [moduleInfo, loadFeatures, executeFeature] 在内的公共接口，为脚手架生成或页面模板提供支撑。",
+      "tags": [
+        "javascript",
+        "code",
+        "export-provider",
+        "entry-point"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:modules/create-components/index.js:loadFeatures",
+      "type": "function",
+      "name": "loadFeatures",
+      "filePath": "modules/create-components/index.js",
+      "lineRange": [
+        22,
+        47
+      ],
+      "summary": "该函数主要负责 loadFeatures 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:modules/create-components/index.js:executeFeature",
+      "type": "function",
+      "name": "executeFeature",
+      "filePath": "modules/create-components/index.js",
+      "lineRange": [
+        53,
+        72
+      ],
+      "summary": "该函数主要负责 executeFeature 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-examples/index.js",
+      "type": "file",
+      "name": "index.js",
+      "filePath": "modules/create-examples/index.js",
+      "summary": "提供代码支持的模块文件，导出了包含 [moduleInfo, loadFeatures, executeFeature] 在内的公共接口，为脚手架生成或页面模板提供支撑。",
+      "tags": [
+        "javascript",
+        "code",
+        "export-provider",
+        "entry-point"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:modules/create-examples/index.js:loadFeatures",
+      "type": "function",
+      "name": "loadFeatures",
+      "filePath": "modules/create-examples/index.js",
+      "lineRange": [
+        21,
+        50
+      ],
+      "summary": "该函数主要负责 loadFeatures 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:modules/create-examples/index.js:executeFeature",
+      "type": "function",
+      "name": "executeFeature",
+      "filePath": "modules/create-examples/index.js",
+      "lineRange": [
+        56,
+        75
+      ],
+      "summary": "该函数主要负责 executeFeature 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-features/index.js",
+      "type": "file",
+      "name": "index.js",
+      "filePath": "modules/create-features/index.js",
+      "summary": "管理和控制各大功能特性集成模块（如 router, pinia, linter）的执行入口。",
+      "tags": [
+        "javascript",
+        "code",
+        "feature-addon",
+        "scaffold-module",
+        "export-provider"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:modules/create-features/index.js:detectVueProject",
+      "type": "function",
+      "name": "detectVueProject",
+      "filePath": "modules/create-features/index.js",
+      "lineRange": [
+        74,
+        110
+      ],
+      "summary": "该函数主要负责 detectVueProject 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:modules/create-features/index.js:checkFeatureDir",
+      "type": "function",
+      "name": "checkFeatureDir",
+      "filePath": "modules/create-features/index.js",
+      "lineRange": [
+        118,
+        142
+      ],
+      "summary": "该函数主要负责 checkFeatureDir 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:modules/create-features/index.js:executeFeature",
+      "type": "function",
+      "name": "executeFeature",
+      "filePath": "modules/create-features/index.js",
+      "lineRange": [
+        148,
+        201
+      ],
+      "summary": "该函数主要负责 executeFeature 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:modules/create-hooks/index.js",
+      "type": "file",
+      "name": "index.js",
+      "filePath": "modules/create-hooks/index.js",
+      "summary": "提供代码支持的模块文件，导出了包含 [moduleInfo, loadFeatures, executeFeature] 在内的公共接口，为脚手架生成或页面模板提供支撑。",
+      "tags": [
+        "javascript",
+        "code",
+        "export-provider",
+        "entry-point"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:modules/create-hooks/index.js:loadFeatures",
+      "type": "function",
+      "name": "loadFeatures",
+      "filePath": "modules/create-hooks/index.js",
+      "lineRange": [
+        21,
+        50
+      ],
+      "summary": "该函数主要负责 loadFeatures 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:modules/create-hooks/index.js:executeFeature",
+      "type": "function",
+      "name": "executeFeature",
+      "filePath": "modules/create-hooks/index.js",
+      "lineRange": [
+        56,
+        75
+      ],
+      "summary": "该函数主要负责 executeFeature 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-ui/index.js",
+      "type": "file",
+      "name": "index.js",
+      "filePath": "modules/create-ui/index.js",
+      "summary": "提供代码支持的模块文件，导出了包含 [moduleInfo, loadUILibraries, getUILibraryHandler] 在内的公共接口，为脚手架生成或页面模板提供支撑。",
+      "tags": [
+        "javascript",
+        "code",
+        "ui-library",
+        "component-template",
+        "export-provider"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:modules/create-ui/index.js:loadUILibraries",
+      "type": "function",
+      "name": "loadUILibraries",
+      "filePath": "modules/create-ui/index.js",
+      "lineRange": [
+        20,
+        47
+      ],
+      "summary": "该函数主要负责 loadUILibraries 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:modules/create-ui/index.js:getUILibraryHandler",
+      "type": "function",
+      "name": "getUILibraryHandler",
+      "filePath": "modules/create-ui/index.js",
+      "lineRange": [
+        54,
+        65
+      ],
+      "summary": "该函数主要负责 getUILibraryHandler 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-ui/index.js:getComponentPath",
+      "type": "function",
+      "name": "getComponentPath",
+      "filePath": "modules/create-ui/index.js",
+      "lineRange": [
+        73,
+        75
+      ],
+      "summary": "该函数主要负责 getComponentPath 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-ui/index.js:hasComponent",
+      "type": "function",
+      "name": "hasComponent",
+      "filePath": "modules/create-ui/index.js",
+      "lineRange": [
+        83,
+        86
+      ],
+      "summary": "该函数主要负责 hasComponent 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-ui/index.js:loadUIComponents",
+      "type": "function",
+      "name": "loadUIComponents",
+      "filePath": "modules/create-ui/index.js",
+      "lineRange": [
+        93,
+        137
+      ],
+      "summary": "该函数主要负责 loadUIComponents 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:modules/create-ui/index.js:getComponentHandler",
+      "type": "function",
+      "name": "getComponentHandler",
+      "filePath": "modules/create-ui/index.js",
+      "lineRange": [
+        145,
+        156
+      ],
+      "summary": "该函数主要负责 getComponentHandler 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-ui/index.js:executeUILibrary",
+      "type": "function",
+      "name": "executeUILibrary",
+      "filePath": "modules/create-ui/index.js",
+      "lineRange": [
+        162,
+        170
+      ],
+      "summary": "该函数主要负责 executeUILibrary 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-ui/index.js:executeComponent",
+      "type": "function",
+      "name": "executeComponent",
+      "filePath": "modules/create-ui/index.js",
+      "lineRange": [
+        177,
+        194
+      ],
+      "summary": "该函数主要负责 executeComponent 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-utils/index.js",
+      "type": "file",
+      "name": "index.js",
+      "filePath": "modules/create-utils/index.js",
+      "summary": "提供代码支持的模块文件，导出了包含 [moduleInfo, loadFeatures, executeFeature] 在内的公共接口，为脚手架生成或页面模板提供支撑。",
+      "tags": [
+        "javascript",
+        "code",
+        "export-provider",
+        "entry-point"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:modules/create-utils/index.js:loadFeatures",
+      "type": "function",
+      "name": "loadFeatures",
+      "filePath": "modules/create-utils/index.js",
+      "lineRange": [
+        21,
+        50
+      ],
+      "summary": "该函数主要负责 loadFeatures 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:modules/create-utils/index.js:executeFeature",
+      "type": "function",
+      "name": "executeFeature",
+      "filePath": "modules/create-utils/index.js",
+      "lineRange": [
+        56,
+        75
+      ],
+      "summary": "该函数主要负责 executeFeature 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:utils/gridSelect.js",
+      "type": "file",
+      "name": "gridSelect.js",
+      "filePath": "utils/gridSelect.js",
+      "summary": "提供命令行中流畅的多列网格选择交互体验，方便用户直观选择功能模块。",
+      "tags": [
+        "javascript",
+        "code",
+        "utility",
+        "helper",
+        "export-provider"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:utils/gridSelect.js:gridSelect",
+      "type": "function",
+      "name": "gridSelect",
+      "filePath": "utils/gridSelect.js",
+      "lineRange": [
+        19,
+        333
+      ],
+      "summary": "该函数主要负责 gridSelect 的逻辑实现，是 gridSelect.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "complex"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:bin/install.js",
+      "target": "file:modules/create-components/index.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:bin/install.js",
+      "target": "file:modules/create-examples/index.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:bin/install.js",
+      "target": "file:modules/create-features/index.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:bin/install.js",
+      "target": "file:modules/create-hooks/index.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:bin/install.js",
+      "target": "file:modules/create-ui/index.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:bin/install.js",
+      "target": "file:modules/create-utils/index.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:bin/install.js",
+      "target": "file:utils/gridSelect.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-components/index.js",
+      "target": "function:modules/create-components/index.js:loadFeatures",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-components/index.js",
+      "target": "function:modules/create-components/index.js:loadFeatures",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-components/index.js",
+      "target": "function:modules/create-components/index.js:executeFeature",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-components/index.js",
+      "target": "function:modules/create-components/index.js:executeFeature",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-examples/index.js",
+      "target": "function:modules/create-examples/index.js:loadFeatures",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-examples/index.js",
+      "target": "function:modules/create-examples/index.js:loadFeatures",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-examples/index.js",
+      "target": "function:modules/create-examples/index.js:executeFeature",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-examples/index.js",
+      "target": "function:modules/create-examples/index.js:executeFeature",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-features/index.js",
+      "target": "function:modules/create-features/index.js:detectVueProject",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-features/index.js",
+      "target": "function:modules/create-features/index.js:detectVueProject",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-features/index.js",
+      "target": "function:modules/create-features/index.js:checkFeatureDir",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-features/index.js",
+      "target": "function:modules/create-features/index.js:checkFeatureDir",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-features/index.js",
+      "target": "function:modules/create-features/index.js:executeFeature",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-features/index.js",
+      "target": "function:modules/create-features/index.js:executeFeature",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-hooks/index.js",
+      "target": "function:modules/create-hooks/index.js:loadFeatures",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-hooks/index.js",
+      "target": "function:modules/create-hooks/index.js:loadFeatures",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-hooks/index.js",
+      "target": "function:modules/create-hooks/index.js:executeFeature",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-hooks/index.js",
+      "target": "function:modules/create-hooks/index.js:executeFeature",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-ui/index.js",
+      "target": "function:modules/create-ui/index.js:loadUILibraries",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-ui/index.js",
+      "target": "function:modules/create-ui/index.js:loadUILibraries",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-ui/index.js",
+      "target": "function:modules/create-ui/index.js:getUILibraryHandler",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-ui/index.js",
+      "target": "function:modules/create-ui/index.js:getUILibraryHandler",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-ui/index.js",
+      "target": "function:modules/create-ui/index.js:getComponentPath",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-ui/index.js",
+      "target": "function:modules/create-ui/index.js:getComponentPath",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-ui/index.js",
+      "target": "function:modules/create-ui/index.js:hasComponent",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-ui/index.js",
+      "target": "function:modules/create-ui/index.js:hasComponent",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-ui/index.js",
+      "target": "function:modules/create-ui/index.js:loadUIComponents",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-ui/index.js",
+      "target": "function:modules/create-ui/index.js:loadUIComponents",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-ui/index.js",
+      "target": "function:modules/create-ui/index.js:getComponentHandler",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-ui/index.js",
+      "target": "function:modules/create-ui/index.js:getComponentHandler",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-ui/index.js",
+      "target": "function:modules/create-ui/index.js:executeUILibrary",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-ui/index.js",
+      "target": "function:modules/create-ui/index.js:executeUILibrary",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-ui/index.js",
+      "target": "function:modules/create-ui/index.js:executeComponent",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-ui/index.js",
+      "target": "function:modules/create-ui/index.js:executeComponent",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-utils/index.js",
+      "target": "function:modules/create-utils/index.js:loadFeatures",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-utils/index.js",
+      "target": "function:modules/create-utils/index.js:loadFeatures",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-utils/index.js",
+      "target": "function:modules/create-utils/index.js:executeFeature",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-utils/index.js",
+      "target": "function:modules/create-utils/index.js:executeFeature",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:utils/gridSelect.js",
+      "target": "function:utils/gridSelect.js:gridSelect",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:utils/gridSelect.js",
+      "target": "function:utils/gridSelect.js:gridSelect",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

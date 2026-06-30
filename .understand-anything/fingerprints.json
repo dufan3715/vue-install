@@ -1,0 +1,4760 @@
+{
+  "version": "1.0.0",
+  "gitCommitHash": "4930c6c18cae5daa61115e492a35b98c9005a96e",
+  "generatedAt": "2026-06-30T05:14:28.459Z",
+  "files": {
+    ".commitlintrc.json": {
+      "filePath": ".commitlintrc.json",
+      "contentHash": "274caad59d0f625a71b71d104572d3dbc42a1e7e99d2af22f138fa1519c9a3aa",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 4,
+      "hasStructuralAnalysis": true
+    },
+    ".husky/commit-msg": {
+      "filePath": ".husky/commit-msg",
+      "contentHash": "3002699c670526d560f80d6a486e1534cb927c6419bdff8758093b63c31a5317",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2,
+      "hasStructuralAnalysis": false
+    },
+    ".husky/pre-commit": {
+      "filePath": ".husky/pre-commit",
+      "contentHash": "aad3507759b5b03c40f17cb27ca0e2203edebcd8820c48addadc16104b1e011c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2,
+      "hasStructuralAnalysis": false
+    },
+    ".npmignore": {
+      "filePath": ".npmignore",
+      "contentHash": "281c53fe2aea324fee98dc146418fb2502d26e5cf2ad5095d6012f86d87fc263",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 16,
+      "hasStructuralAnalysis": false
+    },
+    ".prettierignore": {
+      "filePath": ".prettierignore",
+      "contentHash": "4460bedd4275fa49027ed199d1b89e869fb9b7efe1ba0d24b08a41d3a1c0bbd4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 9,
+      "hasStructuralAnalysis": false
+    },
+    ".understand-anything/.understandignore": {
+      "filePath": ".understand-anything/.understandignore",
+      "contentHash": "6a45315ba9c9dc607699febc437b3c5e334c42ab6ddcf8fb35a65bf0e4bf8374",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 44,
+      "hasStructuralAnalysis": false
+    },
+    ".understand-anything/config.json": {
+      "filePath": ".understand-anything/config.json",
+      "contentHash": "d87f8ac6bebb8d94d13e707923473e8050deab956e19c52df1042d22d66ebe12",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 5,
+      "hasStructuralAnalysis": true
+    },
+    "bin/install.js": {
+      "filePath": "bin/install.js",
+      "contentHash": "72ce302effe28b476e2cec31c11f501a33298deed89e4d9d2746dd4252a2463e",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "chalk",
+          "specifiers": [
+            "chalk"
+          ]
+        },
+        {
+          "source": "commander",
+          "specifiers": [
+            "Command"
+          ]
+        },
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "gradient-string",
+          "specifiers": [
+            "gradient"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "url",
+          "specifiers": [
+            "fileURLToPath"
+          ]
+        },
+        {
+          "source": "../modules/create-components/index.js",
+          "specifiers": [
+            "* as componentsModule"
+          ]
+        },
+        {
+          "source": "../modules/create-examples/index.js",
+          "specifiers": [
+            "* as examplesModule"
+          ]
+        },
+        {
+          "source": "../modules/create-features/index.js",
+          "specifiers": [
+            "executeFeature",
+            "featuresModuleFeatures"
+          ]
+        },
+        {
+          "source": "../modules/create-hooks/index.js",
+          "specifiers": [
+            "* as hooksModule"
+          ]
+        },
+        {
+          "source": "../modules/create-ui/index.js",
+          "specifiers": [
+            "executeComponent",
+            "executeUILibrary",
+            "loadUIComponents",
+            "loadUILibraries"
+          ]
+        },
+        {
+          "source": "../modules/create-utils/index.js",
+          "specifiers": [
+            "* as utilsModule"
+          ]
+        },
+        {
+          "source": "../utils/gridSelect.js",
+          "specifiers": [
+            "gridSelect"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 204,
+      "hasStructuralAnalysis": true
+    },
+    "eslint.config.js": {
+      "filePath": "eslint.config.js",
+      "contentHash": "e60445d3d7e57285ec4788c002de75ff3309d6ab607205d3614174ae6df7b438",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "@eslint/js",
+          "specifiers": [
+            "eslint"
+          ]
+        },
+        {
+          "source": "eslint-config-prettier",
+          "specifiers": [
+            "eslintConfigPrettier"
+          ]
+        },
+        {
+          "source": "eslint-plugin-prettier/recommended",
+          "specifiers": [
+            "eslintPluginPrettier"
+          ]
+        },
+        {
+          "source": "globals",
+          "specifiers": [
+            "globals"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 18,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-app/index.js": {
+      "filePath": "modules/create-app/index.js",
+      "contentHash": "cec07302d50d8aba94461fbc344f068f404e60e78866c9ca36eb92f086260cb6",
+      "functions": [
+        {
+          "name": "initPackageJson",
+          "params": [
+            "targetDir"
+          ],
+          "exported": false,
+          "lineCount": 21
+        },
+        {
+          "name": "createFeatureConfig",
+          "params": [],
+          "exported": false,
+          "lineCount": 215
+        },
+        {
+          "name": "createPromptSystem",
+          "params": [
+            "featureConfig"
+          ],
+          "exported": false,
+          "lineCount": 126
+        },
+        {
+          "name": "createProject",
+          "params": [
+            "answers"
+          ],
+          "exported": false,
+          "lineCount": 72
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "@inquirer/prompts",
+          "specifiers": [
+            "checkbox",
+            "input",
+            "select"
+          ]
+        },
+        {
+          "source": "chalk",
+          "specifiers": [
+            "chalk"
+          ]
+        },
+        {
+          "source": "child_process",
+          "specifiers": [
+            "execSync"
+          ]
+        },
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "gradient-string",
+          "specifiers": [
+            "pastel"
+          ]
+        },
+        {
+          "source": "ora",
+          "specifiers": [
+            "ora"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "url",
+          "specifiers": [
+            "fileURLToPath"
+          ]
+        },
+        {
+          "source": "../../utils/packageHelpers.js",
+          "specifiers": [
+            "getPackageVersion"
+          ]
+        },
+        {
+          "source": "../create-features/axios/index.js",
+          "specifiers": [
+            "axiosFeatureHandler"
+          ]
+        },
+        {
+          "source": "../create-features/less/index.js",
+          "specifiers": [
+            "lessFeatureHandler"
+          ]
+        },
+        {
+          "source": "../create-features/pinia/index.js",
+          "specifiers": [
+            "piniaFeatureHandler"
+          ]
+        },
+        {
+          "source": "../create-features/sass/index.js",
+          "specifiers": [
+            "sassFeatureHandler"
+          ]
+        },
+        {
+          "source": "../create-features/tailwindcss/index.js",
+          "specifiers": [
+            "tailwindcssFeatureHandler"
+          ]
+        },
+        {
+          "source": "../create-features/theme/index.js",
+          "specifiers": [
+            "themeFeatureHandler"
+          ]
+        },
+        {
+          "source": "../create-features/vue-i18n/index.js",
+          "specifiers": [
+            "i18nFeatureHandler"
+          ]
+        },
+        {
+          "source": "../create-features/vue-router/index.js",
+          "specifiers": [
+            "vueRouterFeatureHandler"
+          ]
+        },
+        {
+          "source": "../create-ui/index.js",
+          "specifiers": [
+            "getComponentHandler",
+            "getUILibraryHandler",
+            "loadUILibraries"
+          ]
+        },
+        {
+          "source": "../create-features/jsx/index.js",
+          "specifiers": [
+            "jsxFeatureHandler"
+          ]
+        },
+        {
+          "source": "../create-features/linter/index.js",
+          "specifiers": [
+            "linterFeatureHandler"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 483,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-app/template/.commitlintrc.json": {
+      "filePath": "modules/create-app/template/.commitlintrc.json",
+      "contentHash": "274caad59d0f625a71b71d104572d3dbc42a1e7e99d2af22f138fa1519c9a3aa",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 4,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-app/template/.env": {
+      "filePath": "modules/create-app/template/.env",
+      "contentHash": "7e5f430a0b876ba4f6917afdb8339f314c174718ac0770aa8d423fd7a4bd193e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-app/template/.env.development": {
+      "filePath": "modules/create-app/template/.env.development",
+      "contentHash": "9692d6b7a8e49f7fcf3a3f18ee9664ca4ccd072d023f470b1745b043335fe73d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 3,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-app/template/.husky/commit-msg": {
+      "filePath": "modules/create-app/template/.husky/commit-msg",
+      "contentHash": "a2cb53b5d489f35d1fe477c446b9bd228d3e9a317a41f2854cf1490a449dde33",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 9,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-app/template/.husky/pre-commit": {
+      "filePath": "modules/create-app/template/.husky/pre-commit",
+      "contentHash": "fa77774cd0bc26d06bc0cf8eda98c6ff8f75cea19f7392297a4a9bcb7c5f5272",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 10,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-app/template/auto-imports.d.ts": {
+      "filePath": "modules/create-app/template/auto-imports.d.ts",
+      "contentHash": "7a38b3ec2921bb6a9e509a193ea93d492d89cd0ea9e2ac328e64c6e93bb5cc99",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 90,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-app/template/gitignore": {
+      "filePath": "modules/create-app/template/gitignore",
+      "contentHash": "93ee3f194b6551548059e8d783a3363f8a071967fcf3e6f512cb07d2b0483e14",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 32,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-app/template/index.html": {
+      "filePath": "modules/create-app/template/index.html",
+      "contentHash": "0aae801dfee5987a252dbb706a07b3f3579ff3cc98a726939691076be2889c5c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 14,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-app/template/package.json": {
+      "filePath": "modules/create-app/template/package.json",
+      "contentHash": "a08dba235e7975ac6d507dda815a9dd39ca3649fd01512d433e0b365c4a5022e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 35,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-app/template/README.md": {
+      "filePath": "modules/create-app/template/README.md",
+      "contentHash": "7cdf486b009cc44709f0b33e45f2a2007f37e5f46ac98fe2aab46c8129318929",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 6,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-app/template/src/api/API.d.ts": {
+      "filePath": "modules/create-app/template/src/api/API.d.ts",
+      "contentHash": "2f7e0cd29c5233703030095fdcba00cda4bdad4069331c23b33e10582d72fc8c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 9,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-app/template/src/api/user.ts": {
+      "filePath": "modules/create-app/template/src/api/user.ts",
+      "contentHash": "44857f97347f19ef62704af004f37b9a188c26c49d5fbe2ea6385820f7684551",
+      "functions": [
+        {
+          "name": "httpLogin",
+          "params": [],
+          "returnType": "API.Res",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "httpLogout",
+          "params": [],
+          "returnType": "API.Res",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "fetchUserInfo",
+          "params": [],
+          "returnType": "API.Res",
+          "exported": true,
+          "lineCount": 3
+        }
+      ],
+      "classes": [],
+      "imports": [],
+      "exports": [
+        "httpLogin",
+        "httpLogout",
+        "fetchUserInfo"
+      ],
+      "totalLines": 12,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-app/template/src/App.vue": {
+      "filePath": "modules/create-app/template/src/App.vue",
+      "contentHash": "9563d595b6c7afb1faeb3c46fc70d4e81b07972a81533b063f321193feac4369",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 14,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-app/template/src/assets/styles/main.css": {
+      "filePath": "modules/create-app/template/src/assets/styles/main.css",
+      "contentHash": "b3d765c94bf3882bb5661493c4b8149816d128b76aa9573a2501ebd340103fdb",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 28,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-app/template/src/hooks/useKeepAlive.ts": {
+      "filePath": "modules/create-app/template/src/hooks/useKeepAlive.ts",
+      "contentHash": "43524bde62cbd6e2cb7d9115b15e81f2751cb154834ebed505aebbc8392eaa1a",
+      "functions": [
+        {
+          "name": "useKeepAlive",
+          "params": [],
+          "exported": true,
+          "lineCount": 27
+        }
+      ],
+      "classes": [],
+      "imports": [],
+      "exports": [
+        "useKeepAlive"
+      ],
+      "totalLines": 32,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-app/template/src/main.ts": {
+      "filePath": "modules/create-app/template/src/main.ts",
+      "contentHash": "7c33d1334e14743c611cb56c221445e2549719c8dec214c5a61516dc4e0fc936",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "vue",
+          "specifiers": [
+            "createApp"
+          ]
+        },
+        {
+          "source": "./App.vue",
+          "specifiers": [
+            "App"
+          ]
+        },
+        {
+          "source": "./assets/styles/main.css",
+          "specifiers": []
+        }
+      ],
+      "exports": [],
+      "totalLines": 9,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-app/template/src/utils/authToken.ts": {
+      "filePath": "modules/create-app/template/src/utils/authToken.ts",
+      "contentHash": "b03670b7f147d7b9a75cf77e288b21ac7806a3093c4fd480525d86513e0257d6",
+      "functions": [
+        {
+          "name": "getToken",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "removeToken",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "setToken",
+          "params": [
+            "token"
+          ],
+          "exported": true,
+          "lineCount": 3
+        }
+      ],
+      "classes": [],
+      "imports": [],
+      "exports": [
+        "getToken",
+        "removeToken",
+        "setToken"
+      ],
+      "totalLines": 14,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-app/template/src/utils/index.ts": {
+      "filePath": "modules/create-app/template/src/utils/index.ts",
+      "contentHash": "fc00d19bc94e10c24f07bd9be1c2bb24d4978856963c5a68745338ecbf131dfc",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-app/template/src/views/about/index.vue": {
+      "filePath": "modules/create-app/template/src/views/about/index.vue",
+      "contentHash": "bfa77554c71cb8966ec44e0915600896e8bfa397f82a0d7e4824d7c7bcabf3be",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 20,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-app/template/src/views/error/403/index.vue": {
+      "filePath": "modules/create-app/template/src/views/error/403/index.vue",
+      "contentHash": "34c18ee6ad34d50b7ae7ed41946b7fb3c5949a0c4cb3f7f07b601f7db176b880",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 8,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-app/template/src/views/error/404/index.vue": {
+      "filePath": "modules/create-app/template/src/views/error/404/index.vue",
+      "contentHash": "34c18ee6ad34d50b7ae7ed41946b7fb3c5949a0c4cb3f7f07b601f7db176b880",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 8,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-app/template/src/views/home/index.vue": {
+      "filePath": "modules/create-app/template/src/views/home/index.vue",
+      "contentHash": "6002139697184ce4cd2aa7210184a14bc18654b850de813f43a1c31673db7dbd",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 20,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-app/template/src/views/login/index.vue": {
+      "filePath": "modules/create-app/template/src/views/login/index.vue",
+      "contentHash": "07dbe10001ff1e661d191bdf4932899044f9839056d0150f5800fa725e6c12ed",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 24,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-app/template/src/vite-env.d.ts": {
+      "filePath": "modules/create-app/template/src/vite-env.d.ts",
+      "contentHash": "f1120d0d22e946728cc5db4e565063f5795e262a8e46d4b7c26131ad3683b067",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 21,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-app/template/tsconfig.app.json": {
+      "filePath": "modules/create-app/template/tsconfig.app.json",
+      "contentHash": "23697669eac7373887b376b257d39b31594af299ea099f5acd6d7cce764139bc",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 19,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-app/template/tsconfig.json": {
+      "filePath": "modules/create-app/template/tsconfig.json",
+      "contentHash": "3dd280df663fb5fbe9e85e5981289d27a7120b97a852827dd16e0ac296836d1b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-app/template/tsconfig.node.json": {
+      "filePath": "modules/create-app/template/tsconfig.node.json",
+      "contentHash": "efc7369f0300bca97bbd3505ce078b1def967b3fc71fa359574ba05ec4819b28",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 20,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-app/template/vite.config.ts": {
+      "filePath": "modules/create-app/template/vite.config.ts",
+      "contentHash": "e3e161585b160cdddda2e8e492859b8697f5819f869fa7e77da4c0b6daf642b8",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "@vitejs/plugin-vue",
+          "specifiers": [
+            "vue"
+          ]
+        },
+        {
+          "source": "html-auto-reload/vite",
+          "specifiers": [
+            "HtmlAutoReload"
+          ]
+        },
+        {
+          "source": "node:path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "unplugin-auto-import/vite",
+          "specifiers": [
+            "AutoImport"
+          ]
+        },
+        {
+          "source": "unplugin-vue-components/vite",
+          "specifiers": [
+            "Components"
+          ]
+        },
+        {
+          "source": "vite",
+          "specifiers": [
+            "defineConfig",
+            "loadEnv"
+          ]
+        },
+        {
+          "source": "vite-plugin-vue-devtools",
+          "specifiers": [
+            "vueDevTools"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 54,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-components/index.js": {
+      "filePath": "modules/create-components/index.js",
+      "contentHash": "5c6aa89f6963d6511add7582cbcf4569db974d35a98fb5fa33fd4211a60fe966",
+      "functions": [
+        {
+          "name": "loadFeatures",
+          "params": [],
+          "exported": true,
+          "lineCount": 26
+        },
+        {
+          "name": "executeFeature",
+          "params": [
+            "featureValue"
+          ],
+          "exported": true,
+          "lineCount": 20
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "chalk",
+          "specifiers": [
+            "chalk"
+          ]
+        },
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "url",
+          "specifiers": [
+            "fileURLToPath"
+          ]
+        }
+      ],
+      "exports": [
+        "moduleInfo",
+        "loadFeatures",
+        "executeFeature"
+      ],
+      "totalLines": 89,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-components/mask-text/index.js": {
+      "filePath": "modules/create-components/mask-text/index.js",
+      "contentHash": "22f2acb90100166a75f8a529d5785cc3f50ec82ffe672918675b07ef3eaf7952",
+      "functions": [
+        {
+          "name": "featureHandler",
+          "params": [
+            "targetDir"
+          ],
+          "exported": true,
+          "lineCount": 19
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "@inquirer/prompts",
+          "specifiers": [
+            "confirm"
+          ]
+        },
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "url",
+          "specifiers": [
+            "fileURLToPath"
+          ]
+        }
+      ],
+      "exports": [
+        "featureInfo",
+        "featureHandler"
+      ],
+      "totalLines": 42,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-components/mask-text/index.vue": {
+      "filePath": "modules/create-components/mask-text/index.vue",
+      "contentHash": "b67c5950596d260f5604c7afefbc047a82d3f2f8b0d330c842c6eabf4db818e8",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 167,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-examples/index.js": {
+      "filePath": "modules/create-examples/index.js",
+      "contentHash": "761a21c995432edd25635b7029b2df5fe88a3d1423dab9747ec03d54dd3d2d4e",
+      "functions": [
+        {
+          "name": "loadFeatures",
+          "params": [],
+          "exported": true,
+          "lineCount": 30
+        },
+        {
+          "name": "executeFeature",
+          "params": [
+            "featureValue"
+          ],
+          "exported": true,
+          "lineCount": 20
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "chalk",
+          "specifiers": [
+            "chalk"
+          ]
+        },
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "url",
+          "specifiers": [
+            "fileURLToPath"
+          ]
+        }
+      ],
+      "exports": [
+        "moduleInfo",
+        "loadFeatures",
+        "executeFeature"
+      ],
+      "totalLines": 92,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/axios/index.js": {
+      "filePath": "modules/create-features/axios/index.js",
+      "contentHash": "8953aaab47eabeeffee9a0969c05506b4ccda6aa63f453834a5c2ed536e53865",
+      "functions": [
+        {
+          "name": "getTemplateDir",
+          "params": [],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "detectUILibrary",
+          "params": [
+            "targetDir"
+          ],
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "hasVueRouter",
+          "params": [
+            "targetDir"
+          ],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "hasGetToken",
+          "params": [
+            "targetDir"
+          ],
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "get401HandlerSnippet",
+          "params": [
+            "hasRouter"
+          ],
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "generateOnErrorBody",
+          "params": [
+            "uiLibrary",
+            "hasRouter"
+          ],
+          "exported": false,
+          "lineCount": 16
+        },
+        {
+          "name": "generateConfigRewriteSnippet",
+          "params": [],
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "updateRequestFile",
+          "params": [
+            "targetDir"
+          ],
+          "exported": false,
+          "lineCount": 127
+        },
+        {
+          "name": "featureHandler",
+          "params": [
+            "selected",
+            "targetDir"
+          ],
+          "exported": true,
+          "lineCount": 59
+        },
+        {
+          "name": "runIntegrations",
+          "params": [
+            "targetDir"
+          ],
+          "exported": true,
+          "lineCount": 6
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "url",
+          "specifiers": [
+            "fileURLToPath"
+          ]
+        },
+        {
+          "source": "ts-morph",
+          "specifiers": [
+            "Project",
+            "SyntaxKind"
+          ]
+        },
+        {
+          "source": "../../../utils/packageHelpers.js",
+          "specifiers": [
+            "getPackageVersion"
+          ]
+        },
+        {
+          "source": "../../../utils/tsMorphHelpers.js",
+          "specifiers": [
+            "addImport"
+          ]
+        }
+      ],
+      "exports": [
+        "featureHandler",
+        "runIntegrations"
+      ],
+      "totalLines": 343,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/axios/template/request/index.ts": {
+      "filePath": "modules/create-features/axios/template/request/index.ts",
+      "contentHash": "2d88f0f3b8b7df9d94373565dfe4ea5a0ab157d0304d5906d7764281fb27ef6a",
+      "functions": [
+        {
+          "name": "createRequest",
+          "params": [
+            "options"
+          ],
+          "exported": true,
+          "lineCount": 164
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "axios",
+          "specifiers": [
+            "AxiosRequestConfig",
+            "AxiosResponse",
+            "CreateAxiosDefaults",
+            "InternalAxiosRequestConfig"
+          ]
+        },
+        {
+          "source": "axios",
+          "specifiers": [
+            "axios"
+          ]
+        },
+        {
+          "source": "vue",
+          "specifiers": [
+            "ref"
+          ]
+        }
+      ],
+      "exports": [
+        "createRequest",
+        "{ cancelRequest, request, requestLoading }"
+      ],
+      "totalLines": 235,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/axios/template/request/README.md": {
+      "filePath": "modules/create-features/axios/template/request/README.md",
+      "contentHash": "4e7d7d9e2606ebad315adcdbc1314e90902240d13fbbbe36169ca43f66d7d916",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 133,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/index.js": {
+      "filePath": "modules/create-features/index.js",
+      "contentHash": "c8acaf2656d31e7760ab377615e08af3df0721059b3d198b5c7be7bac43d1750",
+      "functions": [
+        {
+          "name": "detectVueProject",
+          "params": [
+            "targetDir"
+          ],
+          "exported": true,
+          "lineCount": 37
+        },
+        {
+          "name": "checkFeatureDir",
+          "params": [
+            "featureValue",
+            "targetDir"
+          ],
+          "exported": true,
+          "lineCount": 25
+        },
+        {
+          "name": "executeFeature",
+          "params": [
+            "featureValue"
+          ],
+          "exported": true,
+          "lineCount": 54
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "@inquirer/prompts",
+          "specifiers": [
+            "confirm",
+            "select"
+          ]
+        },
+        {
+          "source": "chalk",
+          "specifiers": [
+            "chalk"
+          ]
+        },
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "gradient-string",
+          "specifiers": [
+            "pastel"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        }
+      ],
+      "exports": [
+        "features",
+        "detectVueProject",
+        "checkFeatureDir",
+        "executeFeature"
+      ],
+      "totalLines": 291,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/jsx/index.js": {
+      "filePath": "modules/create-features/jsx/index.js",
+      "contentHash": "5eb0365994dd580c0d9a0936d7203b5956b1126a894b65773eb1363ddeb236ff",
+      "functions": [
+        {
+          "name": "featureHandler",
+          "params": [
+            "selected",
+            "targetDir"
+          ],
+          "exported": true,
+          "lineCount": 64
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "../../../utils/packageHelpers.js",
+          "specifiers": [
+            "getPackageVersion"
+          ]
+        },
+        {
+          "source": "../../../utils/tsMorphHelpers.js",
+          "specifiers": [
+            "addArrayElement",
+            "addImport"
+          ]
+        }
+      ],
+      "exports": [
+        "featureHandler"
+      ],
+      "totalLines": 77,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/less/index.js": {
+      "filePath": "modules/create-features/less/index.js",
+      "contentHash": "35e6fb09739234caa5015c4b7548c69973af7e9f13fd7da607523c90683404c4",
+      "functions": [
+        {
+          "name": "featureHandler",
+          "params": [
+            "selected",
+            "targetDir"
+          ],
+          "exported": true,
+          "lineCount": 21
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "../../../utils/packageHelpers.js",
+          "specifiers": [
+            "getPackageVersion"
+          ]
+        },
+        {
+          "source": "../../../utils/tsMorphHelpers.js",
+          "specifiers": [
+            "addArrayElement"
+          ]
+        }
+      ],
+      "exports": [
+        "featureHandler"
+      ],
+      "totalLines": 35,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/linter/index.js": {
+      "filePath": "modules/create-features/linter/index.js",
+      "contentHash": "2bb13c117f500d087e2b55727cdcb90212e854f4ef062c8e96920684b5b487a5",
+      "functions": [
+        {
+          "name": "getTemplateDir",
+          "params": [],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "featureHandler",
+          "params": [
+            "selected",
+            "targetDir"
+          ],
+          "exported": true,
+          "lineCount": 149
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "url",
+          "specifiers": [
+            "fileURLToPath"
+          ]
+        },
+        {
+          "source": "../../../utils/packageHelpers.js",
+          "specifiers": [
+            "getPackageVersion"
+          ]
+        }
+      ],
+      "exports": [
+        "featureHandler"
+      ],
+      "totalLines": 173,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/linter/monorepo-handler.js": {
+      "filePath": "modules/create-features/linter/monorepo-handler.js",
+      "contentHash": "1fde36f8ee5e76dd2cc24c2f909cb92644b7b39c999b64a04c76891dc328378e",
+      "functions": [
+        {
+          "name": "getTemplateDir",
+          "params": [],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "generateAppEslintConfig",
+          "params": [
+            "appName"
+          ],
+          "exported": false,
+          "lineCount": 17
+        },
+        {
+          "name": "generateAppOxlintConfig",
+          "params": [
+            "appName"
+          ],
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "monorepoLinterHandler",
+          "params": [
+            "_selected",
+            "rootDir"
+          ],
+          "exported": true,
+          "lineCount": 206
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "url",
+          "specifiers": [
+            "fileURLToPath"
+          ]
+        },
+        {
+          "source": "../../../utils/packageHelpers.js",
+          "specifiers": [
+            "getPackageVersion"
+          ]
+        }
+      ],
+      "exports": [
+        "monorepoLinterHandler"
+      ],
+      "totalLines": 278,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/linter/template/eslint/eslint.config.ts": {
+      "filePath": "modules/create-features/linter/template/eslint/eslint.config.ts",
+      "contentHash": "42ef09b77a6fbcd03e8280f6a3d584aca4e648227ca2dff0f1b70f72a16fe61e",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "@eslint/js",
+          "specifiers": [
+            "js"
+          ]
+        },
+        {
+          "source": "eslint-config-prettier",
+          "specifiers": [
+            "configPrettier"
+          ]
+        },
+        {
+          "source": "eslint-plugin-perfectionist",
+          "specifiers": [
+            "perfectionist"
+          ]
+        },
+        {
+          "source": "eslint-plugin-prettier/recommended",
+          "specifiers": [
+            "pluginPrettier"
+          ]
+        },
+        {
+          "source": "eslint-plugin-vue",
+          "specifiers": [
+            "pluginVue"
+          ]
+        },
+        {
+          "source": "eslint/config",
+          "specifiers": [
+            "defineConfig"
+          ]
+        },
+        {
+          "source": "globals",
+          "specifiers": [
+            "globals"
+          ]
+        },
+        {
+          "source": "typescript-eslint",
+          "specifiers": [
+            "tseslint"
+          ]
+        },
+        {
+          "source": "vue-eslint-parser",
+          "specifiers": [
+            "vueEslintParser"
+          ]
+        },
+        {
+          "source": "./.eslintrc-auto-import.json",
+          "specifiers": [
+            "autoImports"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 66,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/linter/template/oxfmt/.oxfmtrc.json": {
+      "filePath": "modules/create-features/linter/template/oxfmt/.oxfmtrc.json",
+      "contentHash": "0fc683172a00044172a8ea2aa6ed1dd88355d87f5319fdc2880fd86e13c14170",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 30,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/linter/template/oxlint/oxlint.config.ts": {
+      "filePath": "modules/create-features/linter/template/oxlint/oxlint.config.ts",
+      "contentHash": "d1d98ee9c77cc7c73e0fc5f544440ee1218d8cd56362bd9eb205227d83e7929b",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "oxlint",
+          "specifiers": [
+            "defineConfig"
+          ]
+        },
+        {
+          "source": "./.eslintrc-auto-import.json",
+          "specifiers": [
+            "autoImports"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 57,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/linter/template/prettier/.prettierignore": {
+      "filePath": "modules/create-features/linter/template/prettier/.prettierignore",
+      "contentHash": "4460bedd4275fa49027ed199d1b89e869fb9b7efe1ba0d24b08a41d3a1c0bbd4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 9,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-features/linter/template/prettier/prettier.config.js": {
+      "filePath": "modules/create-features/linter/template/prettier/prettier.config.js",
+      "contentHash": "c561683b9a30d6eb730c9475ad3de1c613665486a8b7ff4ca52145cb182b2988",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 19,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/linter/template/stylelint/stylelint.config.js": {
+      "filePath": "modules/create-features/linter/template/stylelint/stylelint.config.js",
+      "contentHash": "f5191556994efed1acddb68db55292f65c1f0e25640f43fab0838b0c354cc619",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 20,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/pinia/index.js": {
+      "filePath": "modules/create-features/pinia/index.js",
+      "contentHash": "0b975aaec35cd53719f69bfa89719b0a5ca5c550dab730573b84f433abed52f2",
+      "functions": [
+        {
+          "name": "getTemplateDir",
+          "params": [],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "featureHandler",
+          "params": [
+            "selected",
+            "targetDir"
+          ],
+          "exported": true,
+          "lineCount": 54
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "url",
+          "specifiers": [
+            "fileURLToPath"
+          ]
+        },
+        {
+          "source": "../../../utils/packageHelpers.js",
+          "specifiers": [
+            "getPackageVersion"
+          ]
+        },
+        {
+          "source": "../../../utils/tsMorphHelpers.js",
+          "specifiers": [
+            "addArrayElement",
+            "addImport",
+            "addStatementBefore"
+          ]
+        }
+      ],
+      "exports": [
+        "featureHandler"
+      ],
+      "totalLines": 79,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/pinia/README.md": {
+      "filePath": "modules/create-features/pinia/README.md",
+      "contentHash": "c1cb2891a698a54c09239ceafefd64de5c9b98b70366415ac1682c6409139a6f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 166,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/pinia/template/README.md": {
+      "filePath": "modules/create-features/pinia/template/README.md",
+      "contentHash": "6ce0266612d050518db0f51cc54ef3b18027b86015034059b68f2ee42f6b3d77",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 147,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/pinia/template/useUserStore.ts": {
+      "filePath": "modules/create-features/pinia/template/useUserStore.ts",
+      "contentHash": "0f0e15c436f67b039294d9d4ea593741b188514a9e92ae1f44f3c7ff5d3af390",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "pinia",
+          "specifiers": [
+            "defineStore"
+          ]
+        },
+        {
+          "source": "vue",
+          "specifiers": [
+            "computed",
+            "ref"
+          ]
+        },
+        {
+          "source": "@/api/user",
+          "specifiers": [
+            "fetchUserInfo",
+            "httpLogout"
+          ]
+        },
+        {
+          "source": "@/router",
+          "specifiers": [
+            "router"
+          ]
+        },
+        {
+          "source": "@/utils/authToken",
+          "specifiers": [
+            "removeToken"
+          ]
+        }
+      ],
+      "exports": [
+        "useUserStore"
+      ],
+      "totalLines": 58,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/sass/index.js": {
+      "filePath": "modules/create-features/sass/index.js",
+      "contentHash": "564a1ee30642d2e7c72a7af1a84dab895c4b15909b6671224a5bb1a85774054a",
+      "functions": [
+        {
+          "name": "featureHandler",
+          "params": [
+            "selected",
+            "targetDir"
+          ],
+          "exported": true,
+          "lineCount": 86
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "ts-morph",
+          "specifiers": [
+            "Project",
+            "SyntaxKind"
+          ]
+        },
+        {
+          "source": "../../../utils/packageHelpers.js",
+          "specifiers": [
+            "getPackageVersion"
+          ]
+        },
+        {
+          "source": "../../../utils/tsMorphHelpers.js",
+          "specifiers": [
+            "addArrayElement"
+          ]
+        }
+      ],
+      "exports": [
+        "featureHandler"
+      ],
+      "totalLines": 101,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/tailwindcss/index.js": {
+      "filePath": "modules/create-features/tailwindcss/index.js",
+      "contentHash": "3d977dfc61b59b2ab742db59bbb9f10487b71473781d53306cecac64c5d3bf2c",
+      "functions": [
+        {
+          "name": "featureHandler",
+          "params": [
+            "selected",
+            "targetDir"
+          ],
+          "exported": true,
+          "lineCount": 136
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "ts-morph",
+          "specifiers": [
+            "Project",
+            "SyntaxKind"
+          ]
+        },
+        {
+          "source": "../../../utils/packageHelpers.js",
+          "specifiers": [
+            "getPackageVersion"
+          ]
+        },
+        {
+          "source": "../../../utils/tsMorphHelpers.js",
+          "specifiers": [
+            "addArrayElement",
+            "addImport"
+          ]
+        }
+      ],
+      "exports": [
+        "featureHandler"
+      ],
+      "totalLines": 150,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/theme/index.js": {
+      "filePath": "modules/create-features/theme/index.js",
+      "contentHash": "6ad5a3c23ad7aac62c9a50ba3479da4889ea23e9822ca02013f258b51cd76957",
+      "functions": [
+        {
+          "name": "getTemplateDir",
+          "params": [],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "getThemeSwitcherTemplateDir",
+          "params": [
+            "uiLibrary"
+          ],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "detectUILibrary",
+          "params": [
+            "targetDir"
+          ],
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "featureHandler",
+          "params": [
+            "selected",
+            "targetDir"
+          ],
+          "exported": true,
+          "lineCount": 27
+        },
+        {
+          "name": "runIntegrations",
+          "params": [
+            "targetDir"
+          ],
+          "exported": true,
+          "lineCount": 7
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "url",
+          "specifiers": [
+            "fileURLToPath"
+          ]
+        },
+        {
+          "source": "../../../utils/tsMorphHelpers.js",
+          "specifiers": [
+            "addImport",
+            "addStatementBefore",
+            "hasSlot",
+            "modifyVueScriptAST",
+            "modifyVueTemplateAST",
+            "replaceSlot"
+          ]
+        }
+      ],
+      "exports": [
+        "featureHandler",
+        "runIntegrations"
+      ],
+      "totalLines": 190,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/theme/README.md": {
+      "filePath": "modules/create-features/theme/README.md",
+      "contentHash": "71fd0503783ef2d245d44eec68b5902fe7b472342e6957baa07a5304b0f0f376",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 213,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/theme/template/index.ts": {
+      "filePath": "modules/create-features/theme/template/index.ts",
+      "contentHash": "e72ba3fe2cda620115691ab84fa566837621d3ef08640fcd4a6b7790dc6440ba",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "vue",
+          "specifiers": [
+            "App"
+          ]
+        },
+        {
+          "source": "./theme.d",
+          "specifiers": [
+            "ThemeConfig"
+          ]
+        },
+        {
+          "source": "./useTheme",
+          "specifiers": [
+            "createThemeStore",
+            "ThemeStoreKey"
+          ]
+        }
+      ],
+      "exports": [
+        "ThemeProvider"
+      ],
+      "totalLines": 20,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/theme/template/README.md": {
+      "filePath": "modules/create-features/theme/template/README.md",
+      "contentHash": "61dc35cceab7190d7ddc240e40823795a279407b3f6d7f6253d0655491d2b39c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 55,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/theme/template/theme.d.ts": {
+      "filePath": "modules/create-features/theme/template/theme.d.ts",
+      "contentHash": "4aeb0b593fdb9de9213c96c0952cd48e0de3734cdd6c2abdfca763a198fb643b",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "vue",
+          "specifiers": [
+            "Ref"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 51,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/theme/template/ThemeProvider.vue": {
+      "filePath": "modules/create-features/theme/template/ThemeProvider.vue",
+      "contentHash": "f8a54aa7846084afef8775a1383148c084f3b9d95c76007235718848e7f5be2f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 10,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-features/theme/template/useTheme.ts": {
+      "filePath": "modules/create-features/theme/template/useTheme.ts",
+      "contentHash": "e77f39603fd3b8f75d3b721360efe8e69d8a1fbabf2918ad60917a70a6415ab3",
+      "functions": [
+        {
+          "name": "getStoredTheme",
+          "params": [
+            "storageKey"
+          ],
+          "returnType": "Theme | null",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "applyTheme",
+          "params": [
+            "theme"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 16
+        },
+        {
+          "name": "createThemeStore",
+          "params": [
+            "userConfig"
+          ],
+          "returnType": "ThemeStore",
+          "exported": true,
+          "lineCount": 28
+        },
+        {
+          "name": "useTheme",
+          "params": [
+            "config"
+          ],
+          "returnType": "ThemeStore",
+          "exported": true,
+          "lineCount": 15
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "vue",
+          "specifiers": [
+            "inject",
+            "provide",
+            "ref"
+          ]
+        },
+        {
+          "source": "./theme",
+          "specifiers": [
+            "Theme",
+            "ThemeConfig",
+            "ThemeStore"
+          ]
+        }
+      ],
+      "exports": [
+        "ThemeStoreKey",
+        "themeOptions",
+        "createThemeStore",
+        "useTheme"
+      ],
+      "totalLines": 109,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/vue-i18n/index.js": {
+      "filePath": "modules/create-features/vue-i18n/index.js",
+      "contentHash": "28b91a82ec2c7dbe35ff19e5f336f483ecc4cf1a61a35ab7a7df71ca00a7a473",
+      "functions": [
+        {
+          "name": "getTemplateDir",
+          "params": [],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "getLocaleSwitcherTemplateDir",
+          "params": [
+            "uiLibrary"
+          ],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "detectUILibrary",
+          "params": [
+            "targetDir"
+          ],
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "featureHandler",
+          "params": [
+            "selected",
+            "targetDir"
+          ],
+          "exported": true,
+          "lineCount": 52
+        },
+        {
+          "name": "runIntegrations",
+          "params": [
+            "targetDir"
+          ],
+          "exported": true,
+          "lineCount": 7
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "url",
+          "specifiers": [
+            "fileURLToPath"
+          ]
+        },
+        {
+          "source": "../../../utils/packageHelpers.js",
+          "specifiers": [
+            "getPackageVersion"
+          ]
+        },
+        {
+          "source": "../../../utils/tsMorphHelpers.js",
+          "specifiers": [
+            "addArrayElement",
+            "addImport",
+            "addStatementBefore",
+            "hasSlot",
+            "modifyVueScriptAST",
+            "replaceSlot"
+          ]
+        }
+      ],
+      "exports": [
+        "featureHandler",
+        "runIntegrations"
+      ],
+      "totalLines": 175,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/vue-i18n/README.md": {
+      "filePath": "modules/create-features/vue-i18n/README.md",
+      "contentHash": "c04c3f72b942aadad6b9985f9926e4878e698023230c81f830741d1fc4cf921e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 148,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/vue-i18n/template/i18n.d.ts": {
+      "filePath": "modules/create-features/vue-i18n/template/i18n.d.ts",
+      "contentHash": "4e1a215d11fe4a4ae78cea150a21217500480ac05e1e88cff035e22af570b70f",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "vue-i18n",
+          "specifiers": []
+        },
+        {
+          "source": "./index",
+          "specifiers": [
+            "LocaleMessageType"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 9,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/vue-i18n/template/index.ts": {
+      "filePath": "modules/create-features/vue-i18n/template/index.ts",
+      "contentHash": "38a83fa33fa5c7873081885c2cfab5c569a3eabb3520147588f85e63d59b35aa",
+      "functions": [
+        {
+          "name": "loadLocaleMessages",
+          "params": [],
+          "exported": false,
+          "lineCount": 20
+        },
+        {
+          "name": "getInitLocale",
+          "params": [],
+          "returnType": "string",
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "getGlobalLocale",
+          "params": [],
+          "returnType": "string",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "setGlobalLocale",
+          "params": [
+            "locale"
+          ],
+          "exported": true,
+          "lineCount": 5
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "vue-i18n",
+          "specifiers": [
+            "createI18n"
+          ]
+        }
+      ],
+      "exports": [
+        "getInitLocale",
+        "getGlobalLocale",
+        "setGlobalLocale",
+        "LocaleProvider"
+      ],
+      "totalLines": 98,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/vue-i18n/template/LocaleProvider.vue": {
+      "filePath": "modules/create-features/vue-i18n/template/LocaleProvider.vue",
+      "contentHash": "9a8fb416faae60f232d514e1e679236c99faecf4b11601260f8dbab0b9ccc506",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 33,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-features/vue-i18n/template/locales/en-US/common.json": {
+      "filePath": "modules/create-features/vue-i18n/template/locales/en-US/common.json",
+      "contentHash": "dcb3d2e72af0c9f76d0750bbc0b3d57042616fbc96ac5d5e7da3885fe6ae2595",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 353,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/vue-i18n/template/locales/zh-CN/common.json": {
+      "filePath": "modules/create-features/vue-i18n/template/locales/zh-CN/common.json",
+      "contentHash": "5a28c9325b7372889666262bc9b13d9ef6200612cd1428e15d4dce6795b8d82e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 353,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/vue-i18n/template/locales/zh-TW/common.json": {
+      "filePath": "modules/create-features/vue-i18n/template/locales/zh-TW/common.json",
+      "contentHash": "c2e322eb2eb9028fadeccae8d3561da0a3c23aa35708d38d163a478bf15a5562",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 353,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/vue-i18n/template/README.md": {
+      "filePath": "modules/create-features/vue-i18n/template/README.md",
+      "contentHash": "c04c3f72b942aadad6b9985f9926e4878e698023230c81f830741d1fc4cf921e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 148,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/vue-router/index.js": {
+      "filePath": "modules/create-features/vue-router/index.js",
+      "contentHash": "c7ed7e0cc6ce4a527f23913c1a68f666fcb8b4b70c72038e9cee0eae3a4d64ef",
+      "functions": [
+        {
+          "name": "getTemplateDir",
+          "params": [],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "featureHandler",
+          "params": [
+            "selected",
+            "targetDir"
+          ],
+          "exported": true,
+          "lineCount": 128
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "url",
+          "specifiers": [
+            "fileURLToPath"
+          ]
+        },
+        {
+          "source": "../../../utils/packageHelpers.js",
+          "specifiers": [
+            "getPackageVersion"
+          ]
+        },
+        {
+          "source": "../../../utils/tsMorphHelpers.js",
+          "specifiers": [
+            "addArrayElement",
+            "addImport",
+            "addStatementBefore",
+            "modifyObjectProperty",
+            "removeArrayElement",
+            "removeDeclaration",
+            "removeImport"
+          ]
+        }
+      ],
+      "exports": [
+        "featureHandler"
+      ],
+      "totalLines": 161,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/vue-router/template/index.ts": {
+      "filePath": "modules/create-features/vue-router/template/index.ts",
+      "contentHash": "26955c0e81ae758317383e32967316356ef45ed013036126759318cd2f097255",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "vue-router",
+          "specifiers": [
+            "createRouter",
+            "createWebHistory"
+          ]
+        },
+        {
+          "source": "vue-router",
+          "specifiers": [
+            "RouteRecordRaw"
+          ]
+        },
+        {
+          "source": "@/utils/authToken",
+          "specifiers": [
+            "getToken",
+            "setToken"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 69,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/vue-router/template/README.md": {
+      "filePath": "modules/create-features/vue-router/template/README.md",
+      "contentHash": "553fafad541baa462ad9b4b0d7a8c6ad6ce49fababe847e20e869b2586f29f1e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 185,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-features/vue-router/template/router.d.ts": {
+      "filePath": "modules/create-features/vue-router/template/router.d.ts",
+      "contentHash": "168ea9cedc01c777a4896ab69e6a70d69bf7a785c271773161fbf32a5d5b8838",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "vue-router",
+          "specifiers": []
+        },
+        {
+          "source": "vue-router",
+          "specifiers": [
+            "RouteLocationNormalizedLoaded"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 48,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-hooks/hooks/use-dict/index.js": {
+      "filePath": "modules/create-hooks/hooks/use-dict/index.js",
+      "contentHash": "5315495ec9ffa2acb1db71b6cbfa7d36363fcc89ba835874f2f10e9fa7a83bbf",
+      "functions": [
+        {
+          "name": "featureHandler",
+          "params": [
+            "targetDir"
+          ],
+          "exported": true,
+          "lineCount": 19
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "@inquirer/prompts",
+          "specifiers": [
+            "confirm"
+          ]
+        },
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "url",
+          "specifiers": [
+            "fileURLToPath"
+          ]
+        }
+      ],
+      "exports": [
+        "featureInfo",
+        "featureHandler"
+      ],
+      "totalLines": 42,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-hooks/hooks/use-dict/useDict.ts": {
+      "filePath": "modules/create-hooks/hooks/use-dict/useDict.ts",
+      "contentHash": "32c32a58d65100739cfdb99184ab8f510cbff58d2234848e88346e114c19c835",
+      "functions": [
+        {
+          "name": "createDictArray",
+          "params": [
+            "items"
+          ],
+          "returnType": "DictArray",
+          "exported": false,
+          "lineCount": 21
+        },
+        {
+          "name": "useDict",
+          "params": [
+            "...args"
+          ],
+          "exported": true,
+          "lineCount": 29
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "@/api/config",
+          "specifiers": [
+            "getDictList"
+          ]
+        }
+      ],
+      "exports": [
+        "useDict"
+      ],
+      "totalLines": 87,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-hooks/index.js": {
+      "filePath": "modules/create-hooks/index.js",
+      "contentHash": "c404fda352ba957724c6ad783cc1d293c122339fefd967d37c2042764a9f25db",
+      "functions": [
+        {
+          "name": "loadFeatures",
+          "params": [],
+          "exported": true,
+          "lineCount": 30
+        },
+        {
+          "name": "executeFeature",
+          "params": [
+            "featureValue"
+          ],
+          "exported": true,
+          "lineCount": 20
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "chalk",
+          "specifiers": [
+            "chalk"
+          ]
+        },
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "url",
+          "specifiers": [
+            "fileURLToPath"
+          ]
+        }
+      ],
+      "exports": [
+        "moduleInfo",
+        "loadFeatures",
+        "executeFeature"
+      ],
+      "totalLines": 92,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/index.js": {
+      "filePath": "modules/create-monorepo/index.js",
+      "contentHash": "4192ce7e4c029a7dd7c0614acbe71252a5156cf6e9add393f23eb7fd92ab6ef7",
+      "functions": [
+        {
+          "name": "renderHistory",
+          "params": [
+            "history"
+          ],
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "initAppPackageJson",
+          "params": [
+            "appDir",
+            "appName",
+            "projectName",
+            "linter"
+          ],
+          "exported": false,
+          "lineCount": 39
+        },
+        {
+          "name": "initRootPackageJson",
+          "params": [
+            "rootDir",
+            "projectName"
+          ],
+          "exported": false,
+          "lineCount": 20
+        },
+        {
+          "name": "applyAppFeatures",
+          "params": [
+            "appDir",
+            "appName"
+          ],
+          "exported": false,
+          "lineCount": 26
+        },
+        {
+          "name": "promptMonorepoConfig",
+          "params": [],
+          "exported": false,
+          "lineCount": 121
+        },
+        {
+          "name": "exitOnCancel",
+          "params": [
+            "error"
+          ],
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "createProjectStructure",
+          "params": [
+            "answers"
+          ],
+          "exported": false,
+          "lineCount": 95
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "@inquirer/prompts",
+          "specifiers": [
+            "checkbox",
+            "input",
+            "select"
+          ]
+        },
+        {
+          "source": "chalk",
+          "specifiers": [
+            "chalk"
+          ]
+        },
+        {
+          "source": "child_process",
+          "specifiers": [
+            "execSync"
+          ]
+        },
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "gradient-string",
+          "specifiers": [
+            "pastel"
+          ]
+        },
+        {
+          "source": "ora",
+          "specifiers": [
+            "ora"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "url",
+          "specifiers": [
+            "fileURLToPath"
+          ]
+        },
+        {
+          "source": "../../utils/packageHelpers.js",
+          "specifiers": [
+            "getPackageVersion"
+          ]
+        },
+        {
+          "source": "../create-features/linter/monorepo-handler.js",
+          "specifiers": [
+            "monorepoLinterHandler"
+          ]
+        },
+        {
+          "source": "../create-features/axios/index.js",
+          "specifiers": [
+            "axiosFeatureHandler"
+          ]
+        },
+        {
+          "source": "../create-features/jsx/index.js",
+          "specifiers": [
+            "jsxFeatureHandler"
+          ]
+        },
+        {
+          "source": "../create-features/less/index.js",
+          "specifiers": [
+            "lessFeatureHandler"
+          ]
+        },
+        {
+          "source": "../create-features/pinia/index.js",
+          "specifiers": [
+            "piniaFeatureHandler"
+          ]
+        },
+        {
+          "source": "../create-features/sass/index.js",
+          "specifiers": [
+            "sassFeatureHandler"
+          ]
+        },
+        {
+          "source": "../create-features/tailwindcss/index.js",
+          "specifiers": [
+            "tailwindcssFeatureHandler"
+          ]
+        },
+        {
+          "source": "../create-features/theme/index.js",
+          "specifiers": [
+            "themeFeatureHandler"
+          ]
+        },
+        {
+          "source": "../create-features/vue-i18n/index.js",
+          "specifiers": [
+            "i18nFeatureHandler"
+          ]
+        },
+        {
+          "source": "../create-features/vue-router/index.js",
+          "specifiers": [
+            "vueRouterFeatureHandler"
+          ]
+        },
+        {
+          "source": "../create-ui/index.js",
+          "specifiers": [
+            "getUILibraryHandler",
+            "loadUILibraries"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 420,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/.commitlintrc.json": {
+      "filePath": "modules/create-monorepo/template/.commitlintrc.json",
+      "contentHash": "274caad59d0f625a71b71d104572d3dbc42a1e7e99d2af22f138fa1519c9a3aa",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 4,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/.husky/commit-msg": {
+      "filePath": "modules/create-monorepo/template/.husky/commit-msg",
+      "contentHash": "93be485d98da52dc8edf8d02d0115676e11be1b25eb8f5e4c1a05c0334af7a98",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 10,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-monorepo/template/.husky/pre-commit": {
+      "filePath": "modules/create-monorepo/template/.husky/pre-commit",
+      "contentHash": "e0f0e7293c6b58c42ea44d37a024da8f2743d0d6fa0060945e66057702cec21f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 11,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-monorepo/template/.prettierignore": {
+      "filePath": "modules/create-monorepo/template/.prettierignore",
+      "contentHash": "3bfd6e802275f493327489b3bfe11315f913551a5c0e65e9e585df78ea0f40fb",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 11,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-monorepo/template/apps/h5/eslint.config.ts": {
+      "filePath": "modules/create-monorepo/template/apps/h5/eslint.config.ts",
+      "contentHash": "049b289499e1c1aebae7c8498a742c171d83afb47e157a39a33bdaa8c1a53e7b",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "eslint/config",
+          "specifiers": [
+            "defineConfig"
+          ]
+        },
+        {
+          "source": "../../eslint.config.js",
+          "specifiers": [
+            "rootConfig"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 15,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/apps/h5/index.html": {
+      "filePath": "modules/create-monorepo/template/apps/h5/index.html",
+      "contentHash": "6c083815d03d65a21600858eb8aa631f3ae6a44cccf26336db0937448076ad22",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 15,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-monorepo/template/apps/h5/package.json": {
+      "filePath": "modules/create-monorepo/template/apps/h5/package.json",
+      "contentHash": "6183349feb615deab71aecb24a3b2bb8ab6ea2fbdb30bdfd7be5654f631ce526",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 36,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/apps/h5/src/api/API.d.ts": {
+      "filePath": "modules/create-monorepo/template/apps/h5/src/api/API.d.ts",
+      "contentHash": "2f7e0cd29c5233703030095fdcba00cda4bdad4069331c23b33e10582d72fc8c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 9,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/apps/h5/src/api/user.ts": {
+      "filePath": "modules/create-monorepo/template/apps/h5/src/api/user.ts",
+      "contentHash": "44857f97347f19ef62704af004f37b9a188c26c49d5fbe2ea6385820f7684551",
+      "functions": [
+        {
+          "name": "httpLogin",
+          "params": [],
+          "returnType": "API.Res",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "httpLogout",
+          "params": [],
+          "returnType": "API.Res",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "fetchUserInfo",
+          "params": [],
+          "returnType": "API.Res",
+          "exported": true,
+          "lineCount": 3
+        }
+      ],
+      "classes": [],
+      "imports": [],
+      "exports": [
+        "httpLogin",
+        "httpLogout",
+        "fetchUserInfo"
+      ],
+      "totalLines": 12,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/apps/h5/src/App.vue": {
+      "filePath": "modules/create-monorepo/template/apps/h5/src/App.vue",
+      "contentHash": "af8b42d5f57b17bf60f1582bb3805ccc6a6ab473fd34735bb64c71a4a5f8659e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 5,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-monorepo/template/apps/h5/src/assets/styles/main.css": {
+      "filePath": "modules/create-monorepo/template/apps/h5/src/assets/styles/main.css",
+      "contentHash": "7f9f6b898e30642bca232fc386ba7bb056dcc482af29655db93cca4e4a9bd8c3",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 29,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-monorepo/template/apps/h5/src/main.ts": {
+      "filePath": "modules/create-monorepo/template/apps/h5/src/main.ts",
+      "contentHash": "c944bebcf142339c1207a15ded460bc3e1d472cf3a263cf6ecdf1620524ca789",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "vue",
+          "specifiers": [
+            "createApp"
+          ]
+        },
+        {
+          "source": "./App.vue",
+          "specifiers": [
+            "App"
+          ]
+        },
+        {
+          "source": "./assets/styles/main.css",
+          "specifiers": []
+        }
+      ],
+      "exports": [],
+      "totalLines": 10,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/apps/h5/src/utils/authToken.ts": {
+      "filePath": "modules/create-monorepo/template/apps/h5/src/utils/authToken.ts",
+      "contentHash": "af7e6de9456f418aca96b070dac294ceb3f9bc7e2810c0fa4a3372797ce5b704",
+      "functions": [
+        {
+          "name": "getToken",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "removeToken",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "setToken",
+          "params": [
+            "token"
+          ],
+          "exported": true,
+          "lineCount": 3
+        }
+      ],
+      "classes": [],
+      "imports": [],
+      "exports": [
+        "getToken",
+        "removeToken",
+        "setToken"
+      ],
+      "totalLines": 15,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/apps/h5/src/utils/index.ts": {
+      "filePath": "modules/create-monorepo/template/apps/h5/src/utils/index.ts",
+      "contentHash": "37362621eefe0b628e0bfbda060d578687680b03d68161d7345ae1bf79975d1c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 4,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/apps/h5/src/views/about/index.vue": {
+      "filePath": "modules/create-monorepo/template/apps/h5/src/views/about/index.vue",
+      "contentHash": "1b4ef9c5b7a58a86b371cff6ba72c08fc02f8087f7b6e240b1d9cf448f3fa01d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 21,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-monorepo/template/apps/h5/src/views/error/403/index.vue": {
+      "filePath": "modules/create-monorepo/template/apps/h5/src/views/error/403/index.vue",
+      "contentHash": "fe5cc495cb92ccc416b1bf5cbb3af008d2ff15915f01fb0f79ee27b88bfc921b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 26,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-monorepo/template/apps/h5/src/views/error/404/index.vue": {
+      "filePath": "modules/create-monorepo/template/apps/h5/src/views/error/404/index.vue",
+      "contentHash": "0c0c3d664c861a5b5eb270e4b8b09a11f93872a0c5baf145d893326d7711ca23",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 25,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-monorepo/template/apps/h5/src/views/home/index.vue": {
+      "filePath": "modules/create-monorepo/template/apps/h5/src/views/home/index.vue",
+      "contentHash": "f8b351c2a2e54d0dbdbf1b2b0669176cd6ff954ee0c21fe564bc56ca4367dd64",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 21,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-monorepo/template/apps/h5/src/views/login/index.vue": {
+      "filePath": "modules/create-monorepo/template/apps/h5/src/views/login/index.vue",
+      "contentHash": "a69b292f2b93bac96c89298b862dcabcfc62ac80369b701813f9cc291f124c60",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 25,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-monorepo/template/apps/h5/src/vite-env.d.ts": {
+      "filePath": "modules/create-monorepo/template/apps/h5/src/vite-env.d.ts",
+      "contentHash": "f1120d0d22e946728cc5db4e565063f5795e262a8e46d4b7c26131ad3683b067",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 21,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/apps/h5/tsconfig.app.json": {
+      "filePath": "modules/create-monorepo/template/apps/h5/tsconfig.app.json",
+      "contentHash": "622c848147317f2f7df67fc872f58c2a7abfdb1dc82e73b450f133cacf62c4f6",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 18,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/apps/h5/tsconfig.json": {
+      "filePath": "modules/create-monorepo/template/apps/h5/tsconfig.json",
+      "contentHash": "1c2c847ef111c74838be6059541170fb14de631ebb5583f9e7b32954369edcbf",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 15,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/apps/h5/tsconfig.node.json": {
+      "filePath": "modules/create-monorepo/template/apps/h5/tsconfig.node.json",
+      "contentHash": "fdbca9828e2828b424548a63561b359f00aeb84d1d8007bd56ca8d669bc94be9",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 22,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/apps/h5/vite.config.ts": {
+      "filePath": "modules/create-monorepo/template/apps/h5/vite.config.ts",
+      "contentHash": "97d005eda75142717c05c82a3365bb2f2850a5e1a0920080a07b1599657775e3",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "@vitejs/plugin-vue",
+          "specifiers": [
+            "vue"
+          ]
+        },
+        {
+          "source": "html-auto-reload/vite",
+          "specifiers": [
+            "HtmlAutoReload"
+          ]
+        },
+        {
+          "source": "node:path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "unplugin-auto-import/vite",
+          "specifiers": [
+            "AutoImport"
+          ]
+        },
+        {
+          "source": "unplugin-vue-components/vite",
+          "specifiers": [
+            "Components"
+          ]
+        },
+        {
+          "source": "vite",
+          "specifiers": [
+            "defineConfig",
+            "loadEnv"
+          ]
+        },
+        {
+          "source": "vite-plugin-vue-devtools",
+          "specifiers": [
+            "vueDevTools"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 54,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/apps/pc/eslint.config.ts": {
+      "filePath": "modules/create-monorepo/template/apps/pc/eslint.config.ts",
+      "contentHash": "049b289499e1c1aebae7c8498a742c171d83afb47e157a39a33bdaa8c1a53e7b",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "eslint/config",
+          "specifiers": [
+            "defineConfig"
+          ]
+        },
+        {
+          "source": "../../eslint.config.js",
+          "specifiers": [
+            "rootConfig"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 15,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/apps/pc/index.html": {
+      "filePath": "modules/create-monorepo/template/apps/pc/index.html",
+      "contentHash": "d0b94a6a2aec4200d24cce185d6db0f53839ea55e54a253382b4adf7c8b1d393",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 14,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-monorepo/template/apps/pc/package.json": {
+      "filePath": "modules/create-monorepo/template/apps/pc/package.json",
+      "contentHash": "c47be8c6a643dce0a42f83e87b5211841d6efd0a393330875cb17a0fc118223b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 36,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/apps/pc/src/api/API.d.ts": {
+      "filePath": "modules/create-monorepo/template/apps/pc/src/api/API.d.ts",
+      "contentHash": "2f7e0cd29c5233703030095fdcba00cda4bdad4069331c23b33e10582d72fc8c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 9,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/apps/pc/src/api/user.ts": {
+      "filePath": "modules/create-monorepo/template/apps/pc/src/api/user.ts",
+      "contentHash": "44857f97347f19ef62704af004f37b9a188c26c49d5fbe2ea6385820f7684551",
+      "functions": [
+        {
+          "name": "httpLogin",
+          "params": [],
+          "returnType": "API.Res",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "httpLogout",
+          "params": [],
+          "returnType": "API.Res",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "fetchUserInfo",
+          "params": [],
+          "returnType": "API.Res",
+          "exported": true,
+          "lineCount": 3
+        }
+      ],
+      "classes": [],
+      "imports": [],
+      "exports": [
+        "httpLogin",
+        "httpLogout",
+        "fetchUserInfo"
+      ],
+      "totalLines": 12,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/apps/pc/src/App.vue": {
+      "filePath": "modules/create-monorepo/template/apps/pc/src/App.vue",
+      "contentHash": "af8b42d5f57b17bf60f1582bb3805ccc6a6ab473fd34735bb64c71a4a5f8659e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 5,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-monorepo/template/apps/pc/src/assets/styles/main.css": {
+      "filePath": "modules/create-monorepo/template/apps/pc/src/assets/styles/main.css",
+      "contentHash": "7f9f6b898e30642bca232fc386ba7bb056dcc482af29655db93cca4e4a9bd8c3",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 29,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-monorepo/template/apps/pc/src/main.ts": {
+      "filePath": "modules/create-monorepo/template/apps/pc/src/main.ts",
+      "contentHash": "c944bebcf142339c1207a15ded460bc3e1d472cf3a263cf6ecdf1620524ca789",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "vue",
+          "specifiers": [
+            "createApp"
+          ]
+        },
+        {
+          "source": "./App.vue",
+          "specifiers": [
+            "App"
+          ]
+        },
+        {
+          "source": "./assets/styles/main.css",
+          "specifiers": []
+        }
+      ],
+      "exports": [],
+      "totalLines": 10,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/apps/pc/src/utils/authToken.ts": {
+      "filePath": "modules/create-monorepo/template/apps/pc/src/utils/authToken.ts",
+      "contentHash": "af7e6de9456f418aca96b070dac294ceb3f9bc7e2810c0fa4a3372797ce5b704",
+      "functions": [
+        {
+          "name": "getToken",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "removeToken",
+          "params": [],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "setToken",
+          "params": [
+            "token"
+          ],
+          "exported": true,
+          "lineCount": 3
+        }
+      ],
+      "classes": [],
+      "imports": [],
+      "exports": [
+        "getToken",
+        "removeToken",
+        "setToken"
+      ],
+      "totalLines": 15,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/apps/pc/src/utils/index.ts": {
+      "filePath": "modules/create-monorepo/template/apps/pc/src/utils/index.ts",
+      "contentHash": "37362621eefe0b628e0bfbda060d578687680b03d68161d7345ae1bf79975d1c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 4,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/apps/pc/src/views/about/index.vue": {
+      "filePath": "modules/create-monorepo/template/apps/pc/src/views/about/index.vue",
+      "contentHash": "1b4ef9c5b7a58a86b371cff6ba72c08fc02f8087f7b6e240b1d9cf448f3fa01d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 21,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-monorepo/template/apps/pc/src/views/error/403/index.vue": {
+      "filePath": "modules/create-monorepo/template/apps/pc/src/views/error/403/index.vue",
+      "contentHash": "fe5cc495cb92ccc416b1bf5cbb3af008d2ff15915f01fb0f79ee27b88bfc921b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 26,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-monorepo/template/apps/pc/src/views/error/404/index.vue": {
+      "filePath": "modules/create-monorepo/template/apps/pc/src/views/error/404/index.vue",
+      "contentHash": "72148cc4629f6dc8ea96c381ae0b6dfda6b50c47f134a0329b1457ef6fb0a5d3",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 26,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-monorepo/template/apps/pc/src/views/home/index.vue": {
+      "filePath": "modules/create-monorepo/template/apps/pc/src/views/home/index.vue",
+      "contentHash": "f8b351c2a2e54d0dbdbf1b2b0669176cd6ff954ee0c21fe564bc56ca4367dd64",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 21,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-monorepo/template/apps/pc/src/views/login/index.vue": {
+      "filePath": "modules/create-monorepo/template/apps/pc/src/views/login/index.vue",
+      "contentHash": "07dbe10001ff1e661d191bdf4932899044f9839056d0150f5800fa725e6c12ed",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 24,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-monorepo/template/apps/pc/src/vite-env.d.ts": {
+      "filePath": "modules/create-monorepo/template/apps/pc/src/vite-env.d.ts",
+      "contentHash": "f1120d0d22e946728cc5db4e565063f5795e262a8e46d4b7c26131ad3683b067",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 21,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/apps/pc/tsconfig.app.json": {
+      "filePath": "modules/create-monorepo/template/apps/pc/tsconfig.app.json",
+      "contentHash": "622c848147317f2f7df67fc872f58c2a7abfdb1dc82e73b450f133cacf62c4f6",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 18,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/apps/pc/tsconfig.json": {
+      "filePath": "modules/create-monorepo/template/apps/pc/tsconfig.json",
+      "contentHash": "1c2c847ef111c74838be6059541170fb14de631ebb5583f9e7b32954369edcbf",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 15,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/apps/pc/tsconfig.node.json": {
+      "filePath": "modules/create-monorepo/template/apps/pc/tsconfig.node.json",
+      "contentHash": "4fcd74762dcde97785326de859b1609a62e8f38581793ffa36003620fb1c5808",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 23,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/apps/pc/vite.config.ts": {
+      "filePath": "modules/create-monorepo/template/apps/pc/vite.config.ts",
+      "contentHash": "acbf2e312caaca91ea73a760d55a9f619746d51bba5788e34c99cb8ebafc2cf3",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "@vitejs/plugin-vue",
+          "specifiers": [
+            "vue"
+          ]
+        },
+        {
+          "source": "html-auto-reload/vite",
+          "specifiers": [
+            "HtmlAutoReload"
+          ]
+        },
+        {
+          "source": "node:path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "unplugin-auto-import/vite",
+          "specifiers": [
+            "AutoImport"
+          ]
+        },
+        {
+          "source": "unplugin-vue-components/vite",
+          "specifiers": [
+            "Components"
+          ]
+        },
+        {
+          "source": "vite",
+          "specifiers": [
+            "defineConfig",
+            "loadEnv"
+          ]
+        },
+        {
+          "source": "vite-plugin-vue-devtools",
+          "specifiers": [
+            "vueDevTools"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 54,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/eslint.config.js": {
+      "filePath": "modules/create-monorepo/template/eslint.config.js",
+      "contentHash": "5521b1782828d0a6d12daa19e673ce8391f3d43ab7b37cfdaa37bacbc28c23fe",
+      "functions": [],
+      "classes": [],
+      "imports": [
+        {
+          "source": "@eslint/js",
+          "specifiers": [
+            "js"
+          ]
+        },
+        {
+          "source": "eslint-config-prettier",
+          "specifiers": [
+            "configPrettier"
+          ]
+        },
+        {
+          "source": "eslint-plugin-perfectionist",
+          "specifiers": [
+            "perfectionist"
+          ]
+        },
+        {
+          "source": "eslint-plugin-prettier/recommended",
+          "specifiers": [
+            "pluginPrettier"
+          ]
+        },
+        {
+          "source": "eslint-plugin-vue",
+          "specifiers": [
+            "pluginVue"
+          ]
+        },
+        {
+          "source": "eslint/config",
+          "specifiers": [
+            "defineConfig"
+          ]
+        },
+        {
+          "source": "globals",
+          "specifiers": [
+            "globals"
+          ]
+        },
+        {
+          "source": "typescript-eslint",
+          "specifiers": [
+            "tseslint"
+          ]
+        },
+        {
+          "source": "vue-eslint-parser",
+          "specifiers": [
+            "vueEslintParser"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 70,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/gitignore": {
+      "filePath": "modules/create-monorepo/template/gitignore",
+      "contentHash": "e910a9adb0403d11248713ccf31a49e797fb54c93ab11b6e00a70be0b557d36b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 31,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-monorepo/template/package.json": {
+      "filePath": "modules/create-monorepo/template/package.json",
+      "contentHash": "16f1ed758b64042fe11969287f788bd56bbb9480c5e294eca632cff7f9a15c77",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 20,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/pnpm-workspace.yaml": {
+      "filePath": "modules/create-monorepo/template/pnpm-workspace.yaml",
+      "contentHash": "9b558ed4ed6800cb1b2bfbc87b3f083facab534f410c3fb4a0f98d7a85df9832",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 5,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/prettier.config.js": {
+      "filePath": "modules/create-monorepo/template/prettier.config.js",
+      "contentHash": "384a412282eb8b917227c676f44acf546430a6b5f9a07d5338dd989063e68185",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 20,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/README.md": {
+      "filePath": "modules/create-monorepo/template/README.md",
+      "contentHash": "47db63321b5868f0a70ecb472ff8116d90d58970c75346ab5c1ec7211dea1444",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 104,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/shared/components/index.ts": {
+      "filePath": "modules/create-monorepo/template/shared/components/index.ts",
+      "contentHash": "91b825aa3a88677f376d98708e29cfb49aa7e85458a3751d316f5e37cacd1037",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 5,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/shared/hooks/index.ts": {
+      "filePath": "modules/create-monorepo/template/shared/hooks/index.ts",
+      "contentHash": "4636dd843c92ca6e85f64475477e0d888ab7a947a4d44ccd7e0170c0ac9650ea",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 5,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/shared/index.ts": {
+      "filePath": "modules/create-monorepo/template/shared/index.ts",
+      "contentHash": "9bba5b2f38215a40d8774c2c8232419236b4b6fa3ab01ca46eb5368c10dd510e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 6,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/shared/package.json": {
+      "filePath": "modules/create-monorepo/template/shared/package.json",
+      "contentHash": "08e9af88a0bf639f1a5cc1eaaafe407cb6ff98a880db47ca1fe6e3bb9861fc34",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 15,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/shared/tsconfig.json": {
+      "filePath": "modules/create-monorepo/template/shared/tsconfig.json",
+      "contentHash": "0b53282a44f55e8290f5aab00fc20eb6b5a9455cbc31f307a7a0768e9926d33e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 9,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/shared/utils/index.ts": {
+      "filePath": "modules/create-monorepo/template/shared/utils/index.ts",
+      "contentHash": "78b010444d84bad1d695dce49fab3f1b2356957e2f7b081da890e5b801944397",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 5,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/stylelint.config.js": {
+      "filePath": "modules/create-monorepo/template/stylelint.config.js",
+      "contentHash": "53b0d7c3c0cb4a5a787526ab0d0b629d891d7d3c835edc7d8ca2b85afb17aa2e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 42,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/tsconfig.base.json": {
+      "filePath": "modules/create-monorepo/template/tsconfig.base.json",
+      "contentHash": "214d9f903f11be01accf51a8d78cf14cad4ae9f9cd9c571813b633d30c6ebb82",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 22,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-monorepo/template/tsconfig.json": {
+      "filePath": "modules/create-monorepo/template/tsconfig.json",
+      "contentHash": "d33dd2a9259394c0777613973649e5b0097994de5905cddde94e2fe8f760a4ac",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 16,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-ui/ant-design-vue/components/breadcrumb/index.js": {
+      "filePath": "modules/create-ui/ant-design-vue/components/breadcrumb/index.js",
+      "contentHash": "6881e15862712d5292b509c22973c669499342ac68461ec0e9d889cf390b9097",
+      "functions": [
+        {
+          "name": "featureHandler",
+          "params": [
+            "targetDir"
+          ],
+          "exported": true,
+          "lineCount": 10
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "url",
+          "specifiers": [
+            "fileURLToPath"
+          ]
+        }
+      ],
+      "exports": [
+        "featureInfo",
+        "featureHandler"
+      ],
+      "totalLines": 33,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-ui/ant-design-vue/components/breadcrumb/index.vue": {
+      "filePath": "modules/create-ui/ant-design-vue/components/breadcrumb/index.vue",
+      "contentHash": "b96bba6e453d814dc459a7a10dd9ff720391d1b29c6bbac42d4b8d1a14ceb105",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 58,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-ui/ant-design-vue/components/layout/Header.vue": {
+      "filePath": "modules/create-ui/ant-design-vue/components/layout/Header.vue",
+      "contentHash": "f41a966fb8e5c5f8e21737c3467834ed7adbbd1bc0395a0960a0d57036a815f5",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 114,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-ui/ant-design-vue/components/layout/index.js": {
+      "filePath": "modules/create-ui/ant-design-vue/components/layout/index.js",
+      "contentHash": "b6cef57cfeac477a0b299e9ac43f08f33f5396cf509c069770c766f4b6140503",
+      "functions": [
+        {
+          "name": "featureHandler",
+          "params": [
+            "targetDir"
+          ],
+          "exported": true,
+          "lineCount": 83
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "url",
+          "specifiers": [
+            "fileURLToPath"
+          ]
+        },
+        {
+          "source": "../../../../../utils/tsMorphHelpers.js",
+          "specifiers": [
+            "findTemplateNode",
+            "modifyVueScriptAST",
+            "modifyVueTemplateAST"
+          ]
+        }
+      ],
+      "exports": [
+        "featureInfo",
+        "featureHandler"
+      ],
+      "totalLines": 110,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-ui/ant-design-vue/components/layout/index.vue": {
+      "filePath": "modules/create-ui/ant-design-vue/components/layout/index.vue",
+      "contentHash": "4fb3a8e2e760778b129c946493504f8fbbfbad26b888c2d70ac9f835ee9a4df8",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 101,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-ui/ant-design-vue/components/layout/Logo.vue": {
+      "filePath": "modules/create-ui/ant-design-vue/components/layout/Logo.vue",
+      "contentHash": "c10e594079deb95a42fe51c55d0e087c378e5d87df57ae6732f2771c77181773",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 21,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-ui/ant-design-vue/components/layout/Sider.vue": {
+      "filePath": "modules/create-ui/ant-design-vue/components/layout/Sider.vue",
+      "contentHash": "faecd66d61d3e82ef81d5488b703e9b4319b4c338d311c3410d8b8a90bb1237e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 106,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-ui/ant-design-vue/components/locale-switcher/index.js": {
+      "filePath": "modules/create-ui/ant-design-vue/components/locale-switcher/index.js",
+      "contentHash": "ec50318c06992ab5d0877ff5b60fec5c9813a19e1d6d500713905ded6355da3b",
+      "functions": [
+        {
+          "name": "featureHandler",
+          "params": [
+            "targetDir"
+          ],
+          "exported": true,
+          "lineCount": 10
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "url",
+          "specifiers": [
+            "fileURLToPath"
+          ]
+        }
+      ],
+      "exports": [
+        "featureInfo",
+        "featureHandler"
+      ],
+      "totalLines": 33,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-ui/ant-design-vue/components/locale-switcher/index.vue": {
+      "filePath": "modules/create-ui/ant-design-vue/components/locale-switcher/index.vue",
+      "contentHash": "8479713bb8eec56baec62146d522cf74f073a7db01c1100f368a2f3a5dbcccf5",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 40,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-ui/ant-design-vue/components/theme-switcher/index.js": {
+      "filePath": "modules/create-ui/ant-design-vue/components/theme-switcher/index.js",
+      "contentHash": "d5256e1ada6397fb77e601f4e1fe969072f29de4951f56a503ef1996933ba986",
+      "functions": [
+        {
+          "name": "featureHandler",
+          "params": [
+            "targetDir"
+          ],
+          "exported": true,
+          "lineCount": 10
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "url",
+          "specifiers": [
+            "fileURLToPath"
+          ]
+        }
+      ],
+      "exports": [
+        "featureInfo",
+        "featureHandler"
+      ],
+      "totalLines": 33,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-ui/ant-design-vue/components/theme-switcher/index.vue": {
+      "filePath": "modules/create-ui/ant-design-vue/components/theme-switcher/index.vue",
+      "contentHash": "3ebcf11379e8e34b5a6b378b9e9d08a073312d4caf4549aafc50eb25494b0706",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 46,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-ui/ant-design-vue/index.js": {
+      "filePath": "modules/create-ui/ant-design-vue/index.js",
+      "contentHash": "5a782165d4d0fc6393f5f02ab0146a937e6de72c6f18b2dfc6f2d1a9abf67120",
+      "functions": [
+        {
+          "name": "getComponentTemplateDir",
+          "params": [
+            "componentName"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "hasComponent",
+          "params": [
+            "componentName"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "copyComponent",
+          "params": [
+            "componentName",
+            "targetDir",
+            "targetPath"
+          ],
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "featureHandler",
+          "params": [
+            "selected",
+            "targetDir"
+          ],
+          "exported": true,
+          "lineCount": 39
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "url",
+          "specifiers": [
+            "fileURLToPath"
+          ]
+        },
+        {
+          "source": "../../../utils/packageHelpers.js",
+          "specifiers": [
+            "getPackageVersion"
+          ]
+        },
+        {
+          "source": "../../../utils/tsMorphHelpers.js",
+          "specifiers": [
+            "addArrayElement",
+            "addImport"
+          ]
+        }
+      ],
+      "exports": [
+        "libraryInfo",
+        "getComponentTemplateDir",
+        "hasComponent",
+        "copyComponent",
+        "featureHandler"
+      ],
+      "totalLines": 99,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-ui/antdv-next/index.js": {
+      "filePath": "modules/create-ui/antdv-next/index.js",
+      "contentHash": "857b4a0452f382a3ef323e9055f289473a23035fbe62c012d49a096c79d2b27f",
+      "functions": [
+        {
+          "name": "getComponentTemplateDir",
+          "params": [
+            "componentName"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "hasComponent",
+          "params": [
+            "componentName"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "copyComponent",
+          "params": [
+            "componentName",
+            "targetDir",
+            "targetPath"
+          ],
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "featureHandler",
+          "params": [
+            "selected",
+            "targetDir"
+          ],
+          "exported": true,
+          "lineCount": 42
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "url",
+          "specifiers": [
+            "fileURLToPath"
+          ]
+        },
+        {
+          "source": "../../../utils/packageHelpers.js",
+          "specifiers": [
+            "getPackageVersion"
+          ]
+        },
+        {
+          "source": "../../../utils/tsMorphHelpers.js",
+          "specifiers": [
+            "addArrayElement",
+            "addImport"
+          ]
+        }
+      ],
+      "exports": [
+        "libraryInfo",
+        "getComponentTemplateDir",
+        "hasComponent",
+        "copyComponent",
+        "featureHandler"
+      ],
+      "totalLines": 102,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-ui/element-plus/element-plus.css": {
+      "filePath": "modules/create-ui/element-plus/element-plus.css",
+      "contentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 1,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-ui/element-plus/index.js": {
+      "filePath": "modules/create-ui/element-plus/index.js",
+      "contentHash": "30b8aba8f42228806bb9fab4407172b14dd536764417cd9ee5a0cf95eee5b604",
+      "functions": [
+        {
+          "name": "getComponentTemplateDir",
+          "params": [
+            "componentName"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "hasComponent",
+          "params": [
+            "componentName"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "copyComponent",
+          "params": [
+            "componentName",
+            "targetDir",
+            "targetPath"
+          ],
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "featureHandler",
+          "params": [
+            "selected",
+            "targetDir"
+          ],
+          "exported": true,
+          "lineCount": 79
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "url",
+          "specifiers": [
+            "fileURLToPath"
+          ]
+        },
+        {
+          "source": "../../../utils/packageHelpers.js",
+          "specifiers": [
+            "getPackageVersion"
+          ]
+        },
+        {
+          "source": "../../../utils/tsMorphHelpers.js",
+          "specifiers": [
+            "addArrayElement",
+            "addImport"
+          ]
+        }
+      ],
+      "exports": [
+        "libraryInfo",
+        "getComponentTemplateDir",
+        "hasComponent",
+        "copyComponent",
+        "featureHandler"
+      ],
+      "totalLines": 139,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-ui/index.js": {
+      "filePath": "modules/create-ui/index.js",
+      "contentHash": "92e30fd6220534a8822e79717899f8a5ddf4e4142fa8ba70db2a0a0b21ce22cf",
+      "functions": [
+        {
+          "name": "loadUILibraries",
+          "params": [],
+          "exported": true,
+          "lineCount": 28
+        },
+        {
+          "name": "getUILibraryHandler",
+          "params": [
+            "libraryName"
+          ],
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "getComponentPath",
+          "params": [
+            "libraryName",
+            "componentName"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "hasComponent",
+          "params": [
+            "libraryName",
+            "componentName"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "loadUIComponents",
+          "params": [
+            "libraryName"
+          ],
+          "exported": true,
+          "lineCount": 45
+        },
+        {
+          "name": "getComponentHandler",
+          "params": [
+            "libraryName",
+            "componentName"
+          ],
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "executeUILibrary",
+          "params": [
+            "libraryName"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "executeComponent",
+          "params": [
+            "libraryName",
+            "componentName"
+          ],
+          "exported": true,
+          "lineCount": 18
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "chalk",
+          "specifiers": [
+            "chalk"
+          ]
+        },
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "url",
+          "specifiers": [
+            "fileURLToPath"
+          ]
+        }
+      ],
+      "exports": [
+        "moduleInfo",
+        "loadUILibraries",
+        "getUILibraryHandler",
+        "getComponentPath",
+        "hasComponent",
+        "loadUIComponents",
+        "getComponentHandler",
+        "executeUILibrary",
+        "executeComponent"
+      ],
+      "totalLines": 209,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-ui/vant/components/layout/Footer.vue": {
+      "filePath": "modules/create-ui/vant/components/layout/Footer.vue",
+      "contentHash": "f4806d8cc88cd293d0e770fa9b251179e6873946e563253718031b9aebfd51b3",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 8,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-ui/vant/components/layout/Header.vue": {
+      "filePath": "modules/create-ui/vant/components/layout/Header.vue",
+      "contentHash": "b9eaaf94c78c7e1e7e0b61a3d5da67b7cd355945b85b00a4e750e1ffbf3dd8ae",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 8,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-ui/vant/components/layout/index.js": {
+      "filePath": "modules/create-ui/vant/components/layout/index.js",
+      "contentHash": "a3490067f046a77eaa17b06d917e22c2def8aa5ecd6ab7d593e2787baa031ce2",
+      "functions": [
+        {
+          "name": "featureHandler",
+          "params": [
+            "targetDir"
+          ],
+          "exported": true,
+          "lineCount": 72
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "url",
+          "specifiers": [
+            "fileURLToPath"
+          ]
+        },
+        {
+          "source": "../../../../../utils/tsMorphHelpers.js",
+          "specifiers": [
+            "findTemplateNode",
+            "modifyVueScriptAST",
+            "modifyVueTemplateAST"
+          ]
+        }
+      ],
+      "exports": [
+        "featureInfo",
+        "featureHandler"
+      ],
+      "totalLines": 99,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-ui/vant/components/layout/index.vue": {
+      "filePath": "modules/create-ui/vant/components/layout/index.vue",
+      "contentHash": "d0b4c1974a2dd15313db219214870bed938a9e6fc23174162ee599d4a92da089",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 113,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-ui/vant/index.js": {
+      "filePath": "modules/create-ui/vant/index.js",
+      "contentHash": "caa527e972fd629c17131a16332cad6f3530212f6dff86f3373dedac2377a3ac",
+      "functions": [
+        {
+          "name": "getComponentTemplateDir",
+          "params": [
+            "componentName"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "hasComponent",
+          "params": [
+            "componentName"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "copyComponent",
+          "params": [
+            "componentName",
+            "targetDir",
+            "targetPath"
+          ],
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "featureHandler",
+          "params": [
+            "selected",
+            "targetDir"
+          ],
+          "exported": true,
+          "lineCount": 197
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "url",
+          "specifiers": [
+            "fileURLToPath"
+          ]
+        },
+        {
+          "source": "ts-morph",
+          "specifiers": [
+            "Project",
+            "SyntaxKind"
+          ]
+        },
+        {
+          "source": "../../../utils/packageHelpers.js",
+          "specifiers": [
+            "getPackageVersion"
+          ]
+        },
+        {
+          "source": "../../../utils/tsMorphHelpers.js",
+          "specifiers": [
+            "addArrayElement",
+            "addImport"
+          ]
+        }
+      ],
+      "exports": [
+        "libraryInfo",
+        "getComponentTemplateDir",
+        "hasComponent",
+        "copyComponent",
+        "featureHandler"
+      ],
+      "totalLines": 258,
+      "hasStructuralAnalysis": true
+    },
+    "modules/create-ui/vant/vant.css": {
+      "filePath": "modules/create-ui/vant/vant.css",
+      "contentHash": "3f598e3edc0596536db40ac48136c226d9eaa6d95645bc5d4e85baa4d02a2c41",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 28,
+      "hasStructuralAnalysis": false
+    },
+    "modules/create-utils/index.js": {
+      "filePath": "modules/create-utils/index.js",
+      "contentHash": "389444469aa437303b8badc976b7f8593a745881c49b1ea766bdf3dd86d83b07",
+      "functions": [
+        {
+          "name": "loadFeatures",
+          "params": [],
+          "exported": true,
+          "lineCount": 30
+        },
+        {
+          "name": "executeFeature",
+          "params": [
+            "featureValue"
+          ],
+          "exported": true,
+          "lineCount": 20
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "chalk",
+          "specifiers": [
+            "chalk"
+          ]
+        },
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "path",
+          "specifiers": [
+            "path"
+          ]
+        },
+        {
+          "source": "url",
+          "specifiers": [
+            "fileURLToPath"
+          ]
+        }
+      ],
+      "exports": [
+        "moduleInfo",
+        "loadFeatures",
+        "executeFeature"
+      ],
+      "totalLines": 92,
+      "hasStructuralAnalysis": true
+    },
+    "package.json": {
+      "filePath": "package.json",
+      "contentHash": "acbe7707f3d8137eba5a70b10b931d0b7d9f6ab9933fedca6a413b178d691f6c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 78,
+      "hasStructuralAnalysis": true
+    },
+    "prettier.config.mjs": {
+      "filePath": "prettier.config.mjs",
+      "contentHash": "edf659ce400753d02f3d889e48ddfdcaeda00360dcd5e79e444d94d56d31856e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 18,
+      "hasStructuralAnalysis": true
+    },
+    "README.md": {
+      "filePath": "README.md",
+      "contentHash": "52635f112f40166fe2a72c2aab9458cf5a3825d08016c7c73ce97624fe401b22",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 270,
+      "hasStructuralAnalysis": true
+    },
+    "utils/gridSelect.js": {
+      "filePath": "utils/gridSelect.js",
+      "contentHash": "0e828d3e5b1eed69741fe1eb77ea13d59a18f2d70bc8120d76f9b77ec3713635",
+      "functions": [
+        {
+          "name": "gridSelect",
+          "params": [],
+          "exported": true,
+          "lineCount": 315
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "chalk",
+          "specifiers": [
+            "chalk"
+          ]
+        },
+        {
+          "source": "readline",
+          "specifiers": [
+            "readline"
+          ]
+        }
+      ],
+      "exports": [
+        "gridSelect"
+      ],
+      "totalLines": 334,
+      "hasStructuralAnalysis": true
+    },
+    "utils/packageHelpers.js": {
+      "filePath": "utils/packageHelpers.js",
+      "contentHash": "366227ec34a225d4d39c45d5b495963ac2649bb98487791ff922e6675b05a2eb",
+      "functions": [
+        {
+          "name": "getPackageVersion",
+          "params": [
+            "packageName",
+            "defaultVersion"
+          ],
+          "exported": true,
+          "lineCount": 28
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "child_process",
+          "specifiers": [
+            "exec"
+          ]
+        },
+        {
+          "source": "util",
+          "specifiers": [
+            "promisify"
+          ]
+        }
+      ],
+      "exports": [
+        "getPackageVersion"
+      ],
+      "totalLines": 43,
+      "hasStructuralAnalysis": true
+    },
+    "utils/tsMorphHelpers.js": {
+      "filePath": "utils/tsMorphHelpers.js",
+      "contentHash": "2c855f1b8391eb0fa70711a53ee54d0b0987f89b732d0a57c58714fdfb4b8730",
+      "functions": [
+        {
+          "name": "addImport",
+          "params": [
+            "filePath",
+            "importDeclaration"
+          ],
+          "exported": true,
+          "lineCount": 44
+        },
+        {
+          "name": "removeImport",
+          "params": [
+            "filePath",
+            "importDeclaration"
+          ],
+          "exported": true,
+          "lineCount": 88
+        },
+        {
+          "name": "addStatementBefore",
+          "params": [
+            "filePath",
+            "options"
+          ],
+          "exported": true,
+          "lineCount": 56
+        },
+        {
+          "name": "findCallArgumentObject",
+          "params": [
+            "sourceFile",
+            "functionName"
+          ],
+          "exported": false,
+          "lineCount": 15
+        },
+        {
+          "name": "findNestedProperty",
+          "params": [
+            "sourceFile",
+            "propertyPath"
+          ],
+          "exported": false,
+          "lineCount": 44
+        },
+        {
+          "name": "modifyObjectProperty",
+          "params": [
+            "filePath",
+            "options"
+          ],
+          "exported": true,
+          "lineCount": 86
+        },
+        {
+          "name": "removeExportDeclaration",
+          "params": [
+            "filePath",
+            "options"
+          ],
+          "exported": true,
+          "lineCount": 47
+        },
+        {
+          "name": "removeDeclaration",
+          "params": [
+            "filePath",
+            "options"
+          ],
+          "exported": true,
+          "lineCount": 39
+        },
+        {
+          "name": "addArrayElement",
+          "params": [
+            "filePath",
+            "options"
+          ],
+          "exported": true,
+          "lineCount": 63
+        },
+        {
+          "name": "removeArrayElement",
+          "params": [
+            "filePath",
+            "options"
+          ],
+          "exported": true,
+          "lineCount": 57
+        },
+        {
+          "name": "parseVueFile",
+          "params": [
+            "filePath"
+          ],
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "modifyVueScript",
+          "params": [
+            "filePath",
+            "modifier"
+          ],
+          "exported": true,
+          "lineCount": 41
+        },
+        {
+          "name": "modifyVueScriptAST",
+          "params": [
+            "filePath",
+            "astModifier"
+          ],
+          "exported": true,
+          "lineCount": 70
+        },
+        {
+          "name": "modifyVueTemplateAST",
+          "params": [
+            "filePath",
+            "astModifier"
+          ],
+          "exported": true,
+          "lineCount": 32
+        },
+        {
+          "name": "findTemplateNode",
+          "params": [
+            "node",
+            "tagName"
+          ],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "writeVueFile",
+          "params": [
+            "filePath",
+            "parts"
+          ],
+          "exported": true,
+          "lineCount": 41
+        },
+        {
+          "name": "getSlotRegex",
+          "params": [
+            "feature",
+            "component"
+          ],
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "hasSlot",
+          "params": [
+            "filePath",
+            "feature",
+            "component"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "replaceSlot",
+          "params": [
+            "filePath",
+            "feature",
+            "component",
+            "replacement"
+          ],
+          "exported": true,
+          "lineCount": 6
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "@vue/compiler-dom",
+          "specifiers": [
+            "parseTemplate"
+          ]
+        },
+        {
+          "source": "@vue/compiler-sfc",
+          "specifiers": [
+            "parse"
+          ]
+        },
+        {
+          "source": "fs-extra",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "ts-morph",
+          "specifiers": [
+            "Project",
+            "SyntaxKind"
+          ]
+        }
+      ],
+      "exports": [
+        "addImport",
+        "removeImport",
+        "addStatementBefore",
+        "modifyObjectProperty",
+        "removeExportDeclaration",
+        "removeDeclaration",
+        "addArrayElement",
+        "removeArrayElement",
+        "parseVueFile",
+        "modifyVueScript",
+        "modifyVueScriptAST",
+        "modifyVueTemplateAST",
+        "findTemplateNode",
+        "writeVueFile",
+        "hasSlot",
+        "replaceSlot"
+      ],
+      "totalLines": 916,
+      "hasStructuralAnalysis": true
+    }
+  }
+}

@@ -1,0 +1,226 @@
+{
+  "projectRoot": "/Users/dufan/Desktop/Code/My_project/vue-install",
+  "batchFiles": [
+    {
+      "path": "modules/create-app/index.js",
+      "language": "javascript",
+      "sizeLines": 482,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-features/axios/index.js",
+      "language": "javascript",
+      "sizeLines": 342,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-features/jsx/index.js",
+      "language": "javascript",
+      "sizeLines": 76,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-features/less/index.js",
+      "language": "javascript",
+      "sizeLines": 34,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-features/linter/index.js",
+      "language": "javascript",
+      "sizeLines": 172,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-features/linter/monorepo-handler.js",
+      "language": "javascript",
+      "sizeLines": 277,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-features/pinia/index.js",
+      "language": "javascript",
+      "sizeLines": 78,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-features/sass/index.js",
+      "language": "javascript",
+      "sizeLines": 100,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-features/tailwindcss/index.js",
+      "language": "javascript",
+      "sizeLines": 149,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-features/theme/index.js",
+      "language": "javascript",
+      "sizeLines": 189,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-features/vue-i18n/index.js",
+      "language": "javascript",
+      "sizeLines": 174,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-features/vue-router/index.js",
+      "language": "javascript",
+      "sizeLines": 160,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-monorepo/index.js",
+      "language": "javascript",
+      "sizeLines": 419,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-ui/ant-design-vue/components/layout/index.js",
+      "language": "javascript",
+      "sizeLines": 109,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-ui/ant-design-vue/index.js",
+      "language": "javascript",
+      "sizeLines": 98,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-ui/antdv-next/index.js",
+      "language": "javascript",
+      "sizeLines": 101,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-ui/element-plus/index.js",
+      "language": "javascript",
+      "sizeLines": 138,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-ui/vant/components/layout/index.js",
+      "language": "javascript",
+      "sizeLines": 98,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-ui/vant/index.js",
+      "language": "javascript",
+      "sizeLines": 257,
+      "fileCategory": "code"
+    },
+    {
+      "path": "utils/packageHelpers.js",
+      "language": "javascript",
+      "sizeLines": 42,
+      "fileCategory": "code"
+    },
+    {
+      "path": "utils/tsMorphHelpers.js",
+      "language": "javascript",
+      "sizeLines": 915,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "modules/create-app/index.js": [
+      "modules/create-features/axios/index.js",
+      "modules/create-features/jsx/index.js",
+      "modules/create-features/less/index.js",
+      "modules/create-features/linter/index.js",
+      "modules/create-features/pinia/index.js",
+      "modules/create-features/sass/index.js",
+      "modules/create-features/tailwindcss/index.js",
+      "modules/create-features/theme/index.js",
+      "modules/create-features/vue-i18n/index.js",
+      "modules/create-features/vue-router/index.js",
+      "modules/create-ui/index.js",
+      "utils/packageHelpers.js"
+    ],
+    "modules/create-features/axios/index.js": [
+      "utils/packageHelpers.js",
+      "utils/tsMorphHelpers.js"
+    ],
+    "modules/create-features/jsx/index.js": [
+      "utils/packageHelpers.js",
+      "utils/tsMorphHelpers.js"
+    ],
+    "modules/create-features/less/index.js": [
+      "utils/packageHelpers.js",
+      "utils/tsMorphHelpers.js"
+    ],
+    "modules/create-features/linter/index.js": [
+      "utils/packageHelpers.js"
+    ],
+    "modules/create-features/linter/monorepo-handler.js": [
+      "utils/packageHelpers.js"
+    ],
+    "modules/create-features/pinia/index.js": [
+      "utils/packageHelpers.js",
+      "utils/tsMorphHelpers.js"
+    ],
+    "modules/create-features/sass/index.js": [
+      "utils/packageHelpers.js",
+      "utils/tsMorphHelpers.js"
+    ],
+    "modules/create-features/tailwindcss/index.js": [
+      "utils/packageHelpers.js",
+      "utils/tsMorphHelpers.js"
+    ],
+    "modules/create-features/theme/index.js": [
+      "utils/tsMorphHelpers.js"
+    ],
+    "modules/create-features/vue-i18n/index.js": [
+      "utils/packageHelpers.js",
+      "utils/tsMorphHelpers.js"
+    ],
+    "modules/create-features/vue-router/index.js": [
+      "utils/packageHelpers.js",
+      "utils/tsMorphHelpers.js"
+    ],
+    "modules/create-monorepo/index.js": [
+      "modules/create-features/axios/index.js",
+      "modules/create-features/jsx/index.js",
+      "modules/create-features/less/index.js",
+      "modules/create-features/linter/monorepo-handler.js",
+      "modules/create-features/pinia/index.js",
+      "modules/create-features/sass/index.js",
+      "modules/create-features/tailwindcss/index.js",
+      "modules/create-features/theme/index.js",
+      "modules/create-features/vue-i18n/index.js",
+      "modules/create-features/vue-router/index.js",
+      "modules/create-ui/index.js",
+      "utils/packageHelpers.js"
+    ],
+    "modules/create-ui/ant-design-vue/components/layout/index.js": [
+      "utils/tsMorphHelpers.js"
+    ],
+    "modules/create-ui/ant-design-vue/index.js": [
+      "utils/packageHelpers.js",
+      "utils/tsMorphHelpers.js"
+    ],
+    "modules/create-ui/antdv-next/index.js": [
+      "utils/packageHelpers.js",
+      "utils/tsMorphHelpers.js"
+    ],
+    "modules/create-ui/element-plus/index.js": [
+      "utils/packageHelpers.js",
+      "utils/tsMorphHelpers.js"
+    ],
+    "modules/create-ui/vant/components/layout/index.js": [
+      "utils/tsMorphHelpers.js"
+    ],
+    "modules/create-ui/vant/index.js": [
+      "utils/packageHelpers.js",
+      "utils/tsMorphHelpers.js"
+    ],
+    "utils/packageHelpers.js": [],
+    "utils/tsMorphHelpers.js": []
+  }
+}

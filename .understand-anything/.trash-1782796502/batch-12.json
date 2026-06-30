@@ -1,0 +1,734 @@
+{
+  "nodes": [
+    {
+      "id": "file:modules/create-features/vue-router/template/index.ts",
+      "type": "file",
+      "name": "index.ts",
+      "filePath": "modules/create-features/vue-router/template/index.ts",
+      "summary": "import useUserStore from '@/store/useUserStore'",
+      "tags": [
+        "typescript",
+        "code",
+        "feature-addon",
+        "scaffold-module",
+        "entry-point"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "脚手架集成的 TypeScript 核心声明或配置。"
+    },
+    {
+      "id": "document:modules/create-features/vue-router/template/README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "modules/create-features/vue-router/template/README.md",
+      "summary": "项目的示例文档或说明文件 README.md，详述了相关组件或开发模块的使用规范与上手指引。",
+      "tags": [
+        "markdown",
+        "docs",
+        "feature-addon",
+        "scaffold-module"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:modules/create-features/vue-router/template/router.d.ts",
+      "type": "file",
+      "name": "router.d.ts",
+      "filePath": "modules/create-features/vue-router/template/router.d.ts",
+      "summary": "项目辅助功能文件 router.d.ts，作为模块依赖之一参与构建或业务逻辑的流转。",
+      "tags": [
+        "typescript",
+        "code",
+        "feature-addon",
+        "scaffold-module"
+      ],
+      "complexity": "simple",
+      "languageNotes": "脚手架集成的 TypeScript 核心声明或配置。"
+    },
+    {
+      "id": "file:modules/create-hooks/hooks/use-dict/index.js",
+      "type": "file",
+      "name": "index.js",
+      "filePath": "modules/create-hooks/hooks/use-dict/index.js",
+      "summary": "提供代码支持的模块文件，导出了包含 [featureInfo, featureHandler] 在内的公共接口，为脚手架生成或页面模板提供支撑。",
+      "tags": [
+        "javascript",
+        "code",
+        "export-provider",
+        "entry-point"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-hooks/hooks/use-dict/index.js:featureHandler",
+      "type": "function",
+      "name": "featureHandler",
+      "filePath": "modules/create-hooks/hooks/use-dict/index.js",
+      "lineRange": [
+        21,
+        39
+      ],
+      "summary": "该函数主要负责 featureHandler 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-hooks/hooks/use-dict/useDict.ts",
+      "type": "file",
+      "name": "useDict.ts",
+      "filePath": "modules/create-hooks/hooks/use-dict/useDict.ts",
+      "summary": "提供代码支持的模块文件，导出了包含 [useDict] 在内的公共接口，为脚手架生成或页面模板提供支撑。",
+      "tags": [
+        "typescript",
+        "code",
+        "export-provider"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "脚手架集成的 TypeScript 核心声明或配置。"
+    },
+    {
+      "id": "function:modules/create-hooks/hooks/use-dict/useDict.ts:createDictArray",
+      "type": "function",
+      "name": "createDictArray",
+      "filePath": "modules/create-hooks/hooks/use-dict/useDict.ts",
+      "lineRange": [
+        29,
+        49
+      ],
+      "summary": "该函数主要负责 createDictArray 的逻辑实现，是 useDict.ts 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-hooks/hooks/use-dict/useDict.ts:useDict",
+      "type": "function",
+      "name": "useDict",
+      "filePath": "modules/create-hooks/hooks/use-dict/useDict.ts",
+      "lineRange": [
+        56,
+        84
+      ],
+      "summary": "该函数主要负责 useDict 的逻辑实现，是 useDict.ts 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/.husky/commit-msg",
+      "type": "file",
+      "name": "commit-msg",
+      "filePath": "modules/create-monorepo/template/.husky/commit-msg",
+      "summary": "项目辅助功能文件 commit-msg，作为模块依赖之一参与构建或业务逻辑的流转。",
+      "tags": [
+        "unknown",
+        "code",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/.husky/pre-commit",
+      "type": "file",
+      "name": "pre-commit",
+      "filePath": "modules/create-monorepo/template/.husky/pre-commit",
+      "summary": "项目辅助功能文件 pre-commit，作为模块依赖之一参与构建或业务逻辑的流转。",
+      "tags": [
+        "unknown",
+        "code",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/.prettierignore",
+      "type": "file",
+      "name": ".prettierignore",
+      "filePath": "modules/create-monorepo/template/.prettierignore",
+      "summary": "项目辅助功能文件 .prettierignore，作为模块依赖之一参与构建或业务逻辑的流转。",
+      "tags": [
+        "unknown",
+        "code",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/apps/h5/src/api/API.d.ts",
+      "type": "file",
+      "name": "API.d.ts",
+      "filePath": "modules/create-monorepo/template/apps/h5/src/api/API.d.ts",
+      "summary": "项目辅助功能文件 API.d.ts，作为模块依赖之一参与构建或业务逻辑的流转。",
+      "tags": [
+        "typescript",
+        "code",
+        "vue-scaffold"
+      ],
+      "complexity": "simple",
+      "languageNotes": "脚手架集成的 TypeScript 核心声明或配置。"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/apps/h5/src/api/user.ts",
+      "type": "file",
+      "name": "user.ts",
+      "filePath": "modules/create-monorepo/template/apps/h5/src/api/user.ts",
+      "summary": "提供代码支持的模块文件，导出了包含 [httpLogin, httpLogout, fetchUserInfo] 在内的公共接口，为脚手架生成或页面模板提供支撑。",
+      "tags": [
+        "typescript",
+        "code",
+        "export-provider"
+      ],
+      "complexity": "simple",
+      "languageNotes": "脚手架集成的 TypeScript 核心声明或配置。"
+    },
+    {
+      "id": "function:modules/create-monorepo/template/apps/h5/src/api/user.ts:httpLogin",
+      "type": "function",
+      "name": "httpLogin",
+      "filePath": "modules/create-monorepo/template/apps/h5/src/api/user.ts",
+      "lineRange": [
+        1,
+        3
+      ],
+      "summary": "该函数主要负责 httpLogin 的逻辑实现，是 user.ts 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-monorepo/template/apps/h5/src/api/user.ts:httpLogout",
+      "type": "function",
+      "name": "httpLogout",
+      "filePath": "modules/create-monorepo/template/apps/h5/src/api/user.ts",
+      "lineRange": [
+        5,
+        7
+      ],
+      "summary": "该函数主要负责 httpLogout 的逻辑实现，是 user.ts 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-monorepo/template/apps/h5/src/api/user.ts:fetchUserInfo",
+      "type": "function",
+      "name": "fetchUserInfo",
+      "filePath": "modules/create-monorepo/template/apps/h5/src/api/user.ts",
+      "lineRange": [
+        9,
+        11
+      ],
+      "summary": "该函数主要负责 fetchUserInfo 的逻辑实现，是 user.ts 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/apps/h5/src/App.vue",
+      "type": "file",
+      "name": "App.vue",
+      "filePath": "modules/create-monorepo/template/apps/h5/src/App.vue",
+      "summary": "项目辅助功能文件 App.vue，作为模块依赖之一参与构建或业务逻辑的流转。",
+      "tags": [
+        "vue",
+        "code",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/apps/h5/src/assets/styles/main.css",
+      "type": "file",
+      "name": "main.css",
+      "filePath": "modules/create-monorepo/template/apps/h5/src/assets/styles/main.css",
+      "summary": ", ::before, ::after {",
+      "tags": [
+        "css",
+        "markup",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/apps/h5/src/main.ts",
+      "type": "file",
+      "name": "main.ts",
+      "filePath": "modules/create-monorepo/template/apps/h5/src/main.ts",
+      "summary": "项目辅助功能文件 main.ts，作为模块依赖之一参与构建或业务逻辑的流转。",
+      "tags": [
+        "typescript",
+        "code",
+        "vue-scaffold"
+      ],
+      "complexity": "simple",
+      "languageNotes": "脚手架集成的 TypeScript 核心声明或配置。"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/apps/h5/src/utils/authToken.ts",
+      "type": "file",
+      "name": "authToken.ts",
+      "filePath": "modules/create-monorepo/template/apps/h5/src/utils/authToken.ts",
+      "summary": "提供代码支持的模块文件，导出了包含 [getToken, removeToken, setToken] 在内的公共接口，为脚手架生成或页面模板提供支撑。",
+      "tags": [
+        "typescript",
+        "code",
+        "export-provider"
+      ],
+      "complexity": "simple",
+      "languageNotes": "脚手架集成的 TypeScript 核心声明或配置。"
+    },
+    {
+      "id": "function:modules/create-monorepo/template/apps/h5/src/utils/authToken.ts:getToken",
+      "type": "function",
+      "name": "getToken",
+      "filePath": "modules/create-monorepo/template/apps/h5/src/utils/authToken.ts",
+      "lineRange": [
+        3,
+        5
+      ],
+      "summary": "该函数主要负责 getToken 的逻辑实现，是 authToken.ts 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-monorepo/template/apps/h5/src/utils/authToken.ts:removeToken",
+      "type": "function",
+      "name": "removeToken",
+      "filePath": "modules/create-monorepo/template/apps/h5/src/utils/authToken.ts",
+      "lineRange": [
+        7,
+        9
+      ],
+      "summary": "该函数主要负责 removeToken 的逻辑实现，是 authToken.ts 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-monorepo/template/apps/h5/src/utils/authToken.ts:setToken",
+      "type": "function",
+      "name": "setToken",
+      "filePath": "modules/create-monorepo/template/apps/h5/src/utils/authToken.ts",
+      "lineRange": [
+        11,
+        13
+      ],
+      "summary": "该函数主要负责 setToken 的逻辑实现，是 authToken.ts 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/apps/h5/src/utils/index.ts",
+      "type": "file",
+      "name": "index.ts",
+      "filePath": "modules/create-monorepo/template/apps/h5/src/utils/index.ts",
+      "summary": "项目辅助功能文件 index.ts，作为模块依赖之一参与构建或业务逻辑的流转。",
+      "tags": [
+        "typescript",
+        "code",
+        "entry-point"
+      ],
+      "complexity": "simple",
+      "languageNotes": "脚手架集成的 TypeScript 核心声明或配置。"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/apps/h5/src/views/about/index.vue",
+      "type": "file",
+      "name": "index.vue",
+      "filePath": "modules/create-monorepo/template/apps/h5/src/views/about/index.vue",
+      "summary": "项目辅助功能文件 index.vue，作为模块依赖之一参与构建或业务逻辑的流转。",
+      "tags": [
+        "vue",
+        "code",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/apps/h5/src/views/error/403/index.vue",
+      "type": "file",
+      "name": "index.vue",
+      "filePath": "modules/create-monorepo/template/apps/h5/src/views/error/403/index.vue",
+      "summary": "403 无权限页面",
+      "tags": [
+        "vue",
+        "code",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/apps/h5/src/views/error/404/index.vue",
+      "type": "file",
+      "name": "index.vue",
+      "filePath": "modules/create-monorepo/template/apps/h5/src/views/error/404/index.vue",
+      "summary": "404 页面不存在",
+      "tags": [
+        "vue",
+        "code",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/apps/h5/src/views/home/index.vue",
+      "type": "file",
+      "name": "index.vue",
+      "filePath": "modules/create-monorepo/template/apps/h5/src/views/home/index.vue",
+      "summary": "项目辅助功能文件 index.vue，作为模块依赖之一参与构建或业务逻辑的流转。",
+      "tags": [
+        "vue",
+        "code",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/apps/h5/src/views/login/index.vue",
+      "type": "file",
+      "name": "index.vue",
+      "filePath": "modules/create-monorepo/template/apps/h5/src/views/login/index.vue",
+      "summary": "登录页不需要 Layout",
+      "tags": [
+        "vue",
+        "code",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/apps/h5/src/vite-env.d.ts",
+      "type": "file",
+      "name": "vite-env.d.ts",
+      "filePath": "modules/create-monorepo/template/apps/h5/src/vite-env.d.ts",
+      "summary": "添加这行代码，你就可以将 ImportMetaEnv 的类型设为严格模式， 这样就不允许有未知的键值了。",
+      "tags": [
+        "typescript",
+        "code",
+        "vue-scaffold"
+      ],
+      "complexity": "simple",
+      "languageNotes": "脚手架集成的 TypeScript 核心声明或配置。"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/apps/h5/vite.config.ts",
+      "type": "file",
+      "name": "vite.config.ts",
+      "filePath": "modules/create-monorepo/template/apps/h5/vite.config.ts",
+      "summary": "项目辅助功能文件 vite.config.ts，作为模块依赖之一参与构建或业务逻辑的流转。",
+      "tags": [
+        "typescript",
+        "code",
+        "vue-scaffold"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "脚手架集成的 TypeScript 核心声明或配置。"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/apps/pc/src/api/API.d.ts",
+      "type": "file",
+      "name": "API.d.ts",
+      "filePath": "modules/create-monorepo/template/apps/pc/src/api/API.d.ts",
+      "summary": "项目辅助功能文件 API.d.ts，作为模块依赖之一参与构建或业务逻辑的流转。",
+      "tags": [
+        "typescript",
+        "code",
+        "vue-scaffold"
+      ],
+      "complexity": "simple",
+      "languageNotes": "脚手架集成的 TypeScript 核心声明或配置。"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/apps/pc/src/api/user.ts",
+      "type": "file",
+      "name": "user.ts",
+      "filePath": "modules/create-monorepo/template/apps/pc/src/api/user.ts",
+      "summary": "提供代码支持的模块文件，导出了包含 [httpLogin, httpLogout, fetchUserInfo] 在内的公共接口，为脚手架生成或页面模板提供支撑。",
+      "tags": [
+        "typescript",
+        "code",
+        "export-provider"
+      ],
+      "complexity": "simple",
+      "languageNotes": "脚手架集成的 TypeScript 核心声明或配置。"
+    },
+    {
+      "id": "function:modules/create-monorepo/template/apps/pc/src/api/user.ts:httpLogin",
+      "type": "function",
+      "name": "httpLogin",
+      "filePath": "modules/create-monorepo/template/apps/pc/src/api/user.ts",
+      "lineRange": [
+        1,
+        3
+      ],
+      "summary": "该函数主要负责 httpLogin 的逻辑实现，是 user.ts 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-monorepo/template/apps/pc/src/api/user.ts:httpLogout",
+      "type": "function",
+      "name": "httpLogout",
+      "filePath": "modules/create-monorepo/template/apps/pc/src/api/user.ts",
+      "lineRange": [
+        5,
+        7
+      ],
+      "summary": "该函数主要负责 httpLogout 的逻辑实现，是 user.ts 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-monorepo/template/apps/pc/src/api/user.ts:fetchUserInfo",
+      "type": "function",
+      "name": "fetchUserInfo",
+      "filePath": "modules/create-monorepo/template/apps/pc/src/api/user.ts",
+      "lineRange": [
+        9,
+        11
+      ],
+      "summary": "该函数主要负责 fetchUserInfo 的逻辑实现，是 user.ts 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/apps/pc/src/App.vue",
+      "type": "file",
+      "name": "App.vue",
+      "filePath": "modules/create-monorepo/template/apps/pc/src/App.vue",
+      "summary": "项目辅助功能文件 App.vue，作为模块依赖之一参与构建或业务逻辑的流转。",
+      "tags": [
+        "vue",
+        "code",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "document:modules/create-features/vue-router/template/README.md",
+      "target": "file:bin/install.js",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:modules/create-hooks/hooks/use-dict/index.js",
+      "target": "function:modules/create-hooks/hooks/use-dict/index.js:featureHandler",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-hooks/hooks/use-dict/index.js",
+      "target": "function:modules/create-hooks/hooks/use-dict/index.js:featureHandler",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-hooks/hooks/use-dict/useDict.ts",
+      "target": "function:modules/create-hooks/hooks/use-dict/useDict.ts:createDictArray",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-hooks/hooks/use-dict/useDict.ts",
+      "target": "function:modules/create-hooks/hooks/use-dict/useDict.ts:useDict",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-hooks/hooks/use-dict/useDict.ts",
+      "target": "function:modules/create-hooks/hooks/use-dict/useDict.ts:useDict",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-monorepo/template/apps/h5/src/api/user.ts",
+      "target": "function:modules/create-monorepo/template/apps/h5/src/api/user.ts:httpLogin",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-monorepo/template/apps/h5/src/api/user.ts",
+      "target": "function:modules/create-monorepo/template/apps/h5/src/api/user.ts:httpLogin",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-monorepo/template/apps/h5/src/api/user.ts",
+      "target": "function:modules/create-monorepo/template/apps/h5/src/api/user.ts:httpLogout",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-monorepo/template/apps/h5/src/api/user.ts",
+      "target": "function:modules/create-monorepo/template/apps/h5/src/api/user.ts:httpLogout",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-monorepo/template/apps/h5/src/api/user.ts",
+      "target": "function:modules/create-monorepo/template/apps/h5/src/api/user.ts:fetchUserInfo",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-monorepo/template/apps/h5/src/api/user.ts",
+      "target": "function:modules/create-monorepo/template/apps/h5/src/api/user.ts:fetchUserInfo",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-monorepo/template/apps/h5/src/main.ts",
+      "target": "file:modules/create-monorepo/template/apps/h5/src/App.vue",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-monorepo/template/apps/h5/src/main.ts",
+      "target": "file:modules/create-monorepo/template/apps/h5/src/assets/styles/main.css",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-monorepo/template/apps/h5/src/utils/authToken.ts",
+      "target": "function:modules/create-monorepo/template/apps/h5/src/utils/authToken.ts:getToken",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-monorepo/template/apps/h5/src/utils/authToken.ts",
+      "target": "function:modules/create-monorepo/template/apps/h5/src/utils/authToken.ts:getToken",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-monorepo/template/apps/h5/src/utils/authToken.ts",
+      "target": "function:modules/create-monorepo/template/apps/h5/src/utils/authToken.ts:removeToken",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-monorepo/template/apps/h5/src/utils/authToken.ts",
+      "target": "function:modules/create-monorepo/template/apps/h5/src/utils/authToken.ts:removeToken",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-monorepo/template/apps/h5/src/utils/authToken.ts",
+      "target": "function:modules/create-monorepo/template/apps/h5/src/utils/authToken.ts:setToken",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-monorepo/template/apps/h5/src/utils/authToken.ts",
+      "target": "function:modules/create-monorepo/template/apps/h5/src/utils/authToken.ts:setToken",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-monorepo/template/apps/pc/src/api/user.ts",
+      "target": "function:modules/create-monorepo/template/apps/pc/src/api/user.ts:httpLogin",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-monorepo/template/apps/pc/src/api/user.ts",
+      "target": "function:modules/create-monorepo/template/apps/pc/src/api/user.ts:httpLogin",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-monorepo/template/apps/pc/src/api/user.ts",
+      "target": "function:modules/create-monorepo/template/apps/pc/src/api/user.ts:httpLogout",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-monorepo/template/apps/pc/src/api/user.ts",
+      "target": "function:modules/create-monorepo/template/apps/pc/src/api/user.ts:httpLogout",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-monorepo/template/apps/pc/src/api/user.ts",
+      "target": "function:modules/create-monorepo/template/apps/pc/src/api/user.ts:fetchUserInfo",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-monorepo/template/apps/pc/src/api/user.ts",
+      "target": "function:modules/create-monorepo/template/apps/pc/src/api/user.ts:fetchUserInfo",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

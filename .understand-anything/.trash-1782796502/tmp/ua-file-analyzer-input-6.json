@@ -1,0 +1,70 @@
+{
+  "projectRoot": "/Users/dufan/Desktop/Code/My_project/vue-install",
+  "batchFiles": [
+    {
+      "path": "modules/create-app/template/.commitlintrc.json",
+      "language": "json",
+      "sizeLines": 3,
+      "fileCategory": "config"
+    },
+    {
+      "path": "modules/create-app/template/.env",
+      "language": "config",
+      "sizeLines": 1,
+      "fileCategory": "config"
+    },
+    {
+      "path": "modules/create-app/template/.env.development",
+      "language": "config",
+      "sizeLines": 2,
+      "fileCategory": "config"
+    },
+    {
+      "path": "modules/create-app/template/README.md",
+      "language": "markdown",
+      "sizeLines": 5,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "modules/create-app/template/index.html",
+      "language": "html",
+      "sizeLines": 13,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "modules/create-app/template/package.json",
+      "language": "json",
+      "sizeLines": 34,
+      "fileCategory": "config"
+    },
+    {
+      "path": "modules/create-app/template/tsconfig.app.json",
+      "language": "json",
+      "sizeLines": 18,
+      "fileCategory": "config"
+    },
+    {
+      "path": "modules/create-app/template/tsconfig.json",
+      "language": "json",
+      "sizeLines": 11,
+      "fileCategory": "config"
+    },
+    {
+      "path": "modules/create-app/template/tsconfig.node.json",
+      "language": "json",
+      "sizeLines": 19,
+      "fileCategory": "config"
+    }
+  ],
+  "batchImportData": {
+    "modules/create-app/template/.commitlintrc.json": [],
+    "modules/create-app/template/.env": [],
+    "modules/create-app/template/.env.development": [],
+    "modules/create-app/template/README.md": [],
+    "modules/create-app/template/index.html": [],
+    "modules/create-app/template/package.json": [],
+    "modules/create-app/template/tsconfig.app.json": [],
+    "modules/create-app/template/tsconfig.json": [],
+    "modules/create-app/template/tsconfig.node.json": []
+  }
+}

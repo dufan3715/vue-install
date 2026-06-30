@@ -1,0 +1,185 @@
+{
+  "projectRoot": "/Users/dufan/Desktop/Code/My_project/vue-install",
+  "batchFiles": [
+    {
+      "path": "modules/create-features/vue-router/template/index.ts",
+      "language": "typescript",
+      "sizeLines": 68,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-features/vue-router/template/README.md",
+      "language": "markdown",
+      "sizeLines": 184,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "modules/create-features/vue-router/template/router.d.ts",
+      "language": "typescript",
+      "sizeLines": 47,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-hooks/hooks/use-dict/index.js",
+      "language": "javascript",
+      "sizeLines": 41,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-hooks/hooks/use-dict/useDict.ts",
+      "language": "typescript",
+      "sizeLines": 86,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-monorepo/template/.husky/commit-msg",
+      "language": "unknown",
+      "sizeLines": 9,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-monorepo/template/.husky/pre-commit",
+      "language": "unknown",
+      "sizeLines": 10,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-monorepo/template/.prettierignore",
+      "language": "unknown",
+      "sizeLines": 10,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-monorepo/template/apps/h5/src/api/API.d.ts",
+      "language": "typescript",
+      "sizeLines": 8,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-monorepo/template/apps/h5/src/api/user.ts",
+      "language": "typescript",
+      "sizeLines": 11,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-monorepo/template/apps/h5/src/App.vue",
+      "language": "vue",
+      "sizeLines": 4,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-monorepo/template/apps/h5/src/assets/styles/main.css",
+      "language": "css",
+      "sizeLines": 28,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "modules/create-monorepo/template/apps/h5/src/main.ts",
+      "language": "typescript",
+      "sizeLines": 9,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-monorepo/template/apps/h5/src/utils/authToken.ts",
+      "language": "typescript",
+      "sizeLines": 14,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-monorepo/template/apps/h5/src/utils/index.ts",
+      "language": "typescript",
+      "sizeLines": 3,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-monorepo/template/apps/h5/src/views/about/index.vue",
+      "language": "vue",
+      "sizeLines": 20,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-monorepo/template/apps/h5/src/views/error/403/index.vue",
+      "language": "vue",
+      "sizeLines": 25,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-monorepo/template/apps/h5/src/views/error/404/index.vue",
+      "language": "vue",
+      "sizeLines": 24,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-monorepo/template/apps/h5/src/views/home/index.vue",
+      "language": "vue",
+      "sizeLines": 20,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-monorepo/template/apps/h5/src/views/login/index.vue",
+      "language": "vue",
+      "sizeLines": 24,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-monorepo/template/apps/h5/src/vite-env.d.ts",
+      "language": "typescript",
+      "sizeLines": 20,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-monorepo/template/apps/h5/vite.config.ts",
+      "language": "typescript",
+      "sizeLines": 53,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-monorepo/template/apps/pc/src/api/API.d.ts",
+      "language": "typescript",
+      "sizeLines": 8,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-monorepo/template/apps/pc/src/api/user.ts",
+      "language": "typescript",
+      "sizeLines": 11,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-monorepo/template/apps/pc/src/App.vue",
+      "language": "vue",
+      "sizeLines": 4,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "modules/create-features/vue-router/template/index.ts": [],
+    "modules/create-features/vue-router/template/README.md": [],
+    "modules/create-features/vue-router/template/router.d.ts": [],
+    "modules/create-hooks/hooks/use-dict/index.js": [],
+    "modules/create-hooks/hooks/use-dict/useDict.ts": [],
+    "modules/create-monorepo/template/.husky/commit-msg": [],
+    "modules/create-monorepo/template/.husky/pre-commit": [],
+    "modules/create-monorepo/template/.prettierignore": [],
+    "modules/create-monorepo/template/apps/h5/src/api/API.d.ts": [],
+    "modules/create-monorepo/template/apps/h5/src/api/user.ts": [],
+    "modules/create-monorepo/template/apps/h5/src/App.vue": [],
+    "modules/create-monorepo/template/apps/h5/src/assets/styles/main.css": [],
+    "modules/create-monorepo/template/apps/h5/src/main.ts": [
+      "modules/create-monorepo/template/apps/h5/src/App.vue",
+      "modules/create-monorepo/template/apps/h5/src/assets/styles/main.css"
+    ],
+    "modules/create-monorepo/template/apps/h5/src/utils/authToken.ts": [],
+    "modules/create-monorepo/template/apps/h5/src/utils/index.ts": [],
+    "modules/create-monorepo/template/apps/h5/src/views/about/index.vue": [],
+    "modules/create-monorepo/template/apps/h5/src/views/error/403/index.vue": [],
+    "modules/create-monorepo/template/apps/h5/src/views/error/404/index.vue": [],
+    "modules/create-monorepo/template/apps/h5/src/views/home/index.vue": [],
+    "modules/create-monorepo/template/apps/h5/src/views/login/index.vue": [],
+    "modules/create-monorepo/template/apps/h5/src/vite-env.d.ts": [],
+    "modules/create-monorepo/template/apps/h5/vite.config.ts": [],
+    "modules/create-monorepo/template/apps/pc/src/api/API.d.ts": [],
+    "modules/create-monorepo/template/apps/pc/src/api/user.ts": [],
+    "modules/create-monorepo/template/apps/pc/src/App.vue": []
+  }
+}

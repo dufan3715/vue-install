@@ -1,0 +1,71 @@
+{
+  "projectRoot": "/Users/dufan/Desktop/Code/My_project/vue-install",
+  "batchFiles": [
+    {
+      "path": "bin/install.js",
+      "language": "javascript",
+      "sizeLines": 203,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-components/index.js",
+      "language": "javascript",
+      "sizeLines": 88,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-examples/index.js",
+      "language": "javascript",
+      "sizeLines": 91,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-features/index.js",
+      "language": "javascript",
+      "sizeLines": 290,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-hooks/index.js",
+      "language": "javascript",
+      "sizeLines": 91,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-ui/index.js",
+      "language": "javascript",
+      "sizeLines": 208,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-utils/index.js",
+      "language": "javascript",
+      "sizeLines": 91,
+      "fileCategory": "code"
+    },
+    {
+      "path": "utils/gridSelect.js",
+      "language": "javascript",
+      "sizeLines": 333,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "bin/install.js": [
+      "modules/create-components/index.js",
+      "modules/create-examples/index.js",
+      "modules/create-features/index.js",
+      "modules/create-hooks/index.js",
+      "modules/create-ui/index.js",
+      "modules/create-utils/index.js",
+      "utils/gridSelect.js"
+    ],
+    "modules/create-components/index.js": [],
+    "modules/create-examples/index.js": [],
+    "modules/create-features/index.js": [],
+    "modules/create-hooks/index.js": [],
+    "modules/create-ui/index.js": [],
+    "modules/create-utils/index.js": [],
+    "utils/gridSelect.js": []
+  }
+}

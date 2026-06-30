@@ -1,0 +1,49 @@
+{
+  "projectRoot": "/Users/dufan/Desktop/Code/My_project/vue-install",
+  "batchFiles": [
+    {
+      "path": "modules/create-monorepo/template/.commitlintrc.json",
+      "language": "json",
+      "sizeLines": 3,
+      "fileCategory": "config"
+    },
+    {
+      "path": "modules/create-monorepo/template/README.md",
+      "language": "markdown",
+      "sizeLines": 103,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "modules/create-monorepo/template/package.json",
+      "language": "json",
+      "sizeLines": 19,
+      "fileCategory": "config"
+    },
+    {
+      "path": "modules/create-monorepo/template/pnpm-workspace.yaml",
+      "language": "yaml",
+      "sizeLines": 4,
+      "fileCategory": "config"
+    },
+    {
+      "path": "modules/create-monorepo/template/tsconfig.base.json",
+      "language": "json",
+      "sizeLines": 21,
+      "fileCategory": "config"
+    },
+    {
+      "path": "modules/create-monorepo/template/tsconfig.json",
+      "language": "json",
+      "sizeLines": 15,
+      "fileCategory": "config"
+    }
+  ],
+  "batchImportData": {
+    "modules/create-monorepo/template/.commitlintrc.json": [],
+    "modules/create-monorepo/template/README.md": [],
+    "modules/create-monorepo/template/package.json": [],
+    "modules/create-monorepo/template/pnpm-workspace.yaml": [],
+    "modules/create-monorepo/template/tsconfig.base.json": [],
+    "modules/create-monorepo/template/tsconfig.json": []
+  }
+}

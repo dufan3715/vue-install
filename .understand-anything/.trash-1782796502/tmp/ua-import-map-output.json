@@ -1,0 +1,282 @@
+{
+  "scriptCompleted": true,
+  "stats": {
+    "filesScanned": 174,
+    "filesWithImports": 27,
+    "totalEdges": 71
+  },
+  "importMap": {
+    ".commitlintrc.json": [],
+    ".husky/commit-msg": [],
+    ".husky/pre-commit": [],
+    ".npmignore": [],
+    ".prettierignore": [],
+    ".understand-anything/.understandignore": [],
+    ".understand-anything/config.json": [],
+    "bin/install.js": [
+      "modules/create-components/index.js",
+      "modules/create-examples/index.js",
+      "modules/create-features/index.js",
+      "modules/create-hooks/index.js",
+      "modules/create-ui/index.js",
+      "modules/create-utils/index.js",
+      "utils/gridSelect.js"
+    ],
+    "eslint.config.js": [],
+    "modules/create-app/index.js": [
+      "modules/create-features/axios/index.js",
+      "modules/create-features/jsx/index.js",
+      "modules/create-features/less/index.js",
+      "modules/create-features/linter/index.js",
+      "modules/create-features/pinia/index.js",
+      "modules/create-features/sass/index.js",
+      "modules/create-features/tailwindcss/index.js",
+      "modules/create-features/theme/index.js",
+      "modules/create-features/vue-i18n/index.js",
+      "modules/create-features/vue-router/index.js",
+      "modules/create-ui/index.js",
+      "utils/packageHelpers.js"
+    ],
+    "modules/create-app/template/.commitlintrc.json": [],
+    "modules/create-app/template/.env": [],
+    "modules/create-app/template/.env.development": [],
+    "modules/create-app/template/.husky/commit-msg": [],
+    "modules/create-app/template/.husky/pre-commit": [],
+    "modules/create-app/template/auto-imports.d.ts": [],
+    "modules/create-app/template/gitignore": [],
+    "modules/create-app/template/index.html": [],
+    "modules/create-app/template/package.json": [],
+    "modules/create-app/template/README.md": [],
+    "modules/create-app/template/src/api/API.d.ts": [],
+    "modules/create-app/template/src/api/user.ts": [],
+    "modules/create-app/template/src/App.vue": [],
+    "modules/create-app/template/src/assets/styles/main.css": [],
+    "modules/create-app/template/src/hooks/useKeepAlive.ts": [],
+    "modules/create-app/template/src/main.ts": [
+      "modules/create-app/template/src/App.vue",
+      "modules/create-app/template/src/assets/styles/main.css"
+    ],
+    "modules/create-app/template/src/utils/authToken.ts": [],
+    "modules/create-app/template/src/utils/index.ts": [],
+    "modules/create-app/template/src/views/about/index.vue": [],
+    "modules/create-app/template/src/views/error/403/index.vue": [],
+    "modules/create-app/template/src/views/error/404/index.vue": [],
+    "modules/create-app/template/src/views/home/index.vue": [],
+    "modules/create-app/template/src/views/login/index.vue": [],
+    "modules/create-app/template/src/vite-env.d.ts": [],
+    "modules/create-app/template/tsconfig.app.json": [],
+    "modules/create-app/template/tsconfig.json": [],
+    "modules/create-app/template/tsconfig.node.json": [],
+    "modules/create-app/template/vite.config.ts": [],
+    "modules/create-components/index.js": [],
+    "modules/create-components/mask-text/index.js": [],
+    "modules/create-components/mask-text/index.vue": [],
+    "modules/create-examples/index.js": [],
+    "modules/create-features/axios/index.js": [
+      "utils/packageHelpers.js",
+      "utils/tsMorphHelpers.js"
+    ],
+    "modules/create-features/axios/template/request/index.ts": [],
+    "modules/create-features/axios/template/request/README.md": [],
+    "modules/create-features/index.js": [],
+    "modules/create-features/jsx/index.js": [
+      "utils/packageHelpers.js",
+      "utils/tsMorphHelpers.js"
+    ],
+    "modules/create-features/less/index.js": [
+      "utils/packageHelpers.js",
+      "utils/tsMorphHelpers.js"
+    ],
+    "modules/create-features/linter/index.js": [
+      "utils/packageHelpers.js"
+    ],
+    "modules/create-features/linter/monorepo-handler.js": [
+      "utils/packageHelpers.js"
+    ],
+    "modules/create-features/linter/template/eslint/eslint.config.ts": [],
+    "modules/create-features/linter/template/oxfmt/.oxfmtrc.json": [],
+    "modules/create-features/linter/template/oxlint/oxlint.config.ts": [],
+    "modules/create-features/linter/template/prettier/.prettierignore": [],
+    "modules/create-features/linter/template/prettier/prettier.config.js": [],
+    "modules/create-features/linter/template/stylelint/stylelint.config.js": [],
+    "modules/create-features/pinia/index.js": [
+      "utils/packageHelpers.js",
+      "utils/tsMorphHelpers.js"
+    ],
+    "modules/create-features/pinia/README.md": [],
+    "modules/create-features/pinia/template/README.md": [],
+    "modules/create-features/pinia/template/useUserStore.ts": [],
+    "modules/create-features/sass/index.js": [
+      "utils/packageHelpers.js",
+      "utils/tsMorphHelpers.js"
+    ],
+    "modules/create-features/tailwindcss/index.js": [
+      "utils/packageHelpers.js",
+      "utils/tsMorphHelpers.js"
+    ],
+    "modules/create-features/theme/index.js": [
+      "utils/tsMorphHelpers.js"
+    ],
+    "modules/create-features/theme/README.md": [],
+    "modules/create-features/theme/template/index.ts": [
+      "modules/create-features/theme/template/theme.d.ts",
+      "modules/create-features/theme/template/useTheme.ts"
+    ],
+    "modules/create-features/theme/template/README.md": [],
+    "modules/create-features/theme/template/theme.d.ts": [],
+    "modules/create-features/theme/template/ThemeProvider.vue": [],
+    "modules/create-features/theme/template/useTheme.ts": [],
+    "modules/create-features/vue-i18n/index.js": [
+      "utils/packageHelpers.js",
+      "utils/tsMorphHelpers.js"
+    ],
+    "modules/create-features/vue-i18n/README.md": [],
+    "modules/create-features/vue-i18n/template/i18n.d.ts": [
+      "modules/create-features/vue-i18n/template/index.ts"
+    ],
+    "modules/create-features/vue-i18n/template/index.ts": [],
+    "modules/create-features/vue-i18n/template/LocaleProvider.vue": [],
+    "modules/create-features/vue-i18n/template/locales/en-US/common.json": [],
+    "modules/create-features/vue-i18n/template/locales/zh-CN/common.json": [],
+    "modules/create-features/vue-i18n/template/locales/zh-TW/common.json": [],
+    "modules/create-features/vue-i18n/template/README.md": [],
+    "modules/create-features/vue-router/index.js": [
+      "utils/packageHelpers.js",
+      "utils/tsMorphHelpers.js"
+    ],
+    "modules/create-features/vue-router/template/index.ts": [],
+    "modules/create-features/vue-router/template/README.md": [],
+    "modules/create-features/vue-router/template/router.d.ts": [],
+    "modules/create-hooks/hooks/use-dict/index.js": [],
+    "modules/create-hooks/hooks/use-dict/useDict.ts": [],
+    "modules/create-hooks/index.js": [],
+    "modules/create-monorepo/index.js": [
+      "modules/create-features/axios/index.js",
+      "modules/create-features/jsx/index.js",
+      "modules/create-features/less/index.js",
+      "modules/create-features/linter/monorepo-handler.js",
+      "modules/create-features/pinia/index.js",
+      "modules/create-features/sass/index.js",
+      "modules/create-features/tailwindcss/index.js",
+      "modules/create-features/theme/index.js",
+      "modules/create-features/vue-i18n/index.js",
+      "modules/create-features/vue-router/index.js",
+      "modules/create-ui/index.js",
+      "utils/packageHelpers.js"
+    ],
+    "modules/create-monorepo/template/.commitlintrc.json": [],
+    "modules/create-monorepo/template/.husky/commit-msg": [],
+    "modules/create-monorepo/template/.husky/pre-commit": [],
+    "modules/create-monorepo/template/.prettierignore": [],
+    "modules/create-monorepo/template/apps/h5/eslint.config.ts": [
+      "modules/create-monorepo/template/eslint.config.js"
+    ],
+    "modules/create-monorepo/template/apps/h5/index.html": [],
+    "modules/create-monorepo/template/apps/h5/package.json": [],
+    "modules/create-monorepo/template/apps/h5/src/api/API.d.ts": [],
+    "modules/create-monorepo/template/apps/h5/src/api/user.ts": [],
+    "modules/create-monorepo/template/apps/h5/src/App.vue": [],
+    "modules/create-monorepo/template/apps/h5/src/assets/styles/main.css": [],
+    "modules/create-monorepo/template/apps/h5/src/main.ts": [
+      "modules/create-monorepo/template/apps/h5/src/App.vue",
+      "modules/create-monorepo/template/apps/h5/src/assets/styles/main.css"
+    ],
+    "modules/create-monorepo/template/apps/h5/src/utils/authToken.ts": [],
+    "modules/create-monorepo/template/apps/h5/src/utils/index.ts": [],
+    "modules/create-monorepo/template/apps/h5/src/views/about/index.vue": [],
+    "modules/create-monorepo/template/apps/h5/src/views/error/403/index.vue": [],
+    "modules/create-monorepo/template/apps/h5/src/views/error/404/index.vue": [],
+    "modules/create-monorepo/template/apps/h5/src/views/home/index.vue": [],
+    "modules/create-monorepo/template/apps/h5/src/views/login/index.vue": [],
+    "modules/create-monorepo/template/apps/h5/src/vite-env.d.ts": [],
+    "modules/create-monorepo/template/apps/h5/tsconfig.app.json": [],
+    "modules/create-monorepo/template/apps/h5/tsconfig.json": [],
+    "modules/create-monorepo/template/apps/h5/tsconfig.node.json": [],
+    "modules/create-monorepo/template/apps/h5/vite.config.ts": [],
+    "modules/create-monorepo/template/apps/pc/eslint.config.ts": [
+      "modules/create-monorepo/template/eslint.config.js"
+    ],
+    "modules/create-monorepo/template/apps/pc/index.html": [],
+    "modules/create-monorepo/template/apps/pc/package.json": [],
+    "modules/create-monorepo/template/apps/pc/src/api/API.d.ts": [],
+    "modules/create-monorepo/template/apps/pc/src/api/user.ts": [],
+    "modules/create-monorepo/template/apps/pc/src/App.vue": [],
+    "modules/create-monorepo/template/apps/pc/src/assets/styles/main.css": [],
+    "modules/create-monorepo/template/apps/pc/src/main.ts": [
+      "modules/create-monorepo/template/apps/pc/src/App.vue",
+      "modules/create-monorepo/template/apps/pc/src/assets/styles/main.css"
+    ],
+    "modules/create-monorepo/template/apps/pc/src/utils/authToken.ts": [],
+    "modules/create-monorepo/template/apps/pc/src/utils/index.ts": [],
+    "modules/create-monorepo/template/apps/pc/src/views/about/index.vue": [],
+    "modules/create-monorepo/template/apps/pc/src/views/error/403/index.vue": [],
+    "modules/create-monorepo/template/apps/pc/src/views/error/404/index.vue": [],
+    "modules/create-monorepo/template/apps/pc/src/views/home/index.vue": [],
+    "modules/create-monorepo/template/apps/pc/src/views/login/index.vue": [],
+    "modules/create-monorepo/template/apps/pc/src/vite-env.d.ts": [],
+    "modules/create-monorepo/template/apps/pc/tsconfig.app.json": [],
+    "modules/create-monorepo/template/apps/pc/tsconfig.json": [],
+    "modules/create-monorepo/template/apps/pc/tsconfig.node.json": [],
+    "modules/create-monorepo/template/apps/pc/vite.config.ts": [],
+    "modules/create-monorepo/template/eslint.config.js": [],
+    "modules/create-monorepo/template/gitignore": [],
+    "modules/create-monorepo/template/package.json": [],
+    "modules/create-monorepo/template/pnpm-workspace.yaml": [],
+    "modules/create-monorepo/template/prettier.config.js": [],
+    "modules/create-monorepo/template/README.md": [],
+    "modules/create-monorepo/template/shared/components/index.ts": [],
+    "modules/create-monorepo/template/shared/hooks/index.ts": [],
+    "modules/create-monorepo/template/shared/index.ts": [],
+    "modules/create-monorepo/template/shared/package.json": [],
+    "modules/create-monorepo/template/shared/tsconfig.json": [],
+    "modules/create-monorepo/template/shared/utils/index.ts": [],
+    "modules/create-monorepo/template/stylelint.config.js": [],
+    "modules/create-monorepo/template/tsconfig.base.json": [],
+    "modules/create-monorepo/template/tsconfig.json": [],
+    "modules/create-ui/ant-design-vue/components/breadcrumb/index.js": [],
+    "modules/create-ui/ant-design-vue/components/breadcrumb/index.vue": [],
+    "modules/create-ui/ant-design-vue/components/layout/Header.vue": [],
+    "modules/create-ui/ant-design-vue/components/layout/index.js": [
+      "utils/tsMorphHelpers.js"
+    ],
+    "modules/create-ui/ant-design-vue/components/layout/index.vue": [],
+    "modules/create-ui/ant-design-vue/components/layout/Logo.vue": [],
+    "modules/create-ui/ant-design-vue/components/layout/Sider.vue": [],
+    "modules/create-ui/ant-design-vue/components/locale-switcher/index.js": [],
+    "modules/create-ui/ant-design-vue/components/locale-switcher/index.vue": [],
+    "modules/create-ui/ant-design-vue/components/theme-switcher/index.js": [],
+    "modules/create-ui/ant-design-vue/components/theme-switcher/index.vue": [],
+    "modules/create-ui/ant-design-vue/index.js": [
+      "utils/packageHelpers.js",
+      "utils/tsMorphHelpers.js"
+    ],
+    "modules/create-ui/antdv-next/index.js": [
+      "utils/packageHelpers.js",
+      "utils/tsMorphHelpers.js"
+    ],
+    "modules/create-ui/element-plus/element-plus.css": [],
+    "modules/create-ui/element-plus/index.js": [
+      "utils/packageHelpers.js",
+      "utils/tsMorphHelpers.js"
+    ],
+    "modules/create-ui/index.js": [],
+    "modules/create-ui/vant/components/layout/Footer.vue": [],
+    "modules/create-ui/vant/components/layout/Header.vue": [],
+    "modules/create-ui/vant/components/layout/index.js": [
+      "utils/tsMorphHelpers.js"
+    ],
+    "modules/create-ui/vant/components/layout/index.vue": [],
+    "modules/create-ui/vant/index.js": [
+      "utils/packageHelpers.js",
+      "utils/tsMorphHelpers.js"
+    ],
+    "modules/create-ui/vant/vant.css": [],
+    "modules/create-utils/index.js": [],
+    "package.json": [],
+    "prettier.config.mjs": [],
+    "README.md": [],
+    "utils/gridSelect.js": [],
+    "utils/packageHelpers.js": [],
+    "utils/tsMorphHelpers.js": []
+  }
+}

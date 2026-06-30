@@ -1,0 +1,1991 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 8,
+  "filesSkipped": [],
+  "results": [
+    {
+      "path": "bin/install.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 203,
+      "nonEmptyLines": 186,
+      "metrics": {
+        "importCount": 7,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "modules/create-components/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 88,
+      "nonEmptyLines": 80,
+      "functions": [
+        {
+          "name": "loadFeatures",
+          "startLine": 22,
+          "endLine": 47,
+          "params": []
+        },
+        {
+          "name": "executeFeature",
+          "startLine": 53,
+          "endLine": 72,
+          "params": [
+            "featureValue"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "moduleInfo",
+          "line": 13,
+          "isDefault": false
+        },
+        {
+          "name": "loadFeatures",
+          "line": 22,
+          "isDefault": false
+        },
+        {
+          "name": "executeFeature",
+          "line": 53,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "loadFeatures",
+          "callee": "fs.readdirSync",
+          "lineNumber": 24
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "entry.isDirectory",
+          "lineNumber": 28
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "entry.name.startsWith",
+          "lineNumber": 28
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "path.join",
+          "lineNumber": 32
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "fs.existsSync",
+          "lineNumber": 33
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "import",
+          "lineNumber": 35
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "features.push",
+          "lineNumber": 37
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "console.warn",
+          "lineNumber": 41
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "chalk.yellow",
+          "lineNumber": 41
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "path.join",
+          "lineNumber": 54
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "fs.existsSync",
+          "lineNumber": 55
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "import",
+          "lineNumber": 56
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "mod.featureHandler",
+          "lineNumber": 58
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "process.cwd",
+          "lineNumber": 58
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "mod.default",
+          "lineNumber": 60
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "process.cwd",
+          "lineNumber": 60
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 62
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 63
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.yellow",
+          "lineNumber": 63
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 64
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.dim",
+          "lineNumber": 64
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 65
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 68
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 69
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.red",
+          "lineNumber": 69
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 70
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 3,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "modules/create-examples/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 91,
+      "nonEmptyLines": 81,
+      "functions": [
+        {
+          "name": "loadFeatures",
+          "startLine": 21,
+          "endLine": 50,
+          "params": []
+        },
+        {
+          "name": "executeFeature",
+          "startLine": 56,
+          "endLine": 75,
+          "params": [
+            "featureValue"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "moduleInfo",
+          "line": 12,
+          "isDefault": false
+        },
+        {
+          "name": "loadFeatures",
+          "line": 21,
+          "isDefault": false
+        },
+        {
+          "name": "executeFeature",
+          "line": 56,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "loadFeatures",
+          "callee": "fs.existsSync",
+          "lineNumber": 24
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "fs.readdirSync",
+          "lineNumber": 28
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "entry.isDirectory",
+          "lineNumber": 32
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "entry.name.startsWith",
+          "lineNumber": 32
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "path.join",
+          "lineNumber": 36
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "fs.existsSync",
+          "lineNumber": 37
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "import",
+          "lineNumber": 39
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "features.push",
+          "lineNumber": 41
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "console.warn",
+          "lineNumber": 44
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "chalk.yellow",
+          "lineNumber": 44
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "path.join",
+          "lineNumber": 57
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "fs.existsSync",
+          "lineNumber": 58
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "import",
+          "lineNumber": 59
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "mod.featureHandler",
+          "lineNumber": 61
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "process.cwd",
+          "lineNumber": 61
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "mod.default",
+          "lineNumber": 63
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "process.cwd",
+          "lineNumber": 63
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 65
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 66
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.yellow",
+          "lineNumber": 66
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 67
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.dim",
+          "lineNumber": 67
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 68
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 71
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 72
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.red",
+          "lineNumber": 72
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 73
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 3,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "modules/create-features/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 290,
+      "nonEmptyLines": 256,
+      "functions": [
+        {
+          "name": "detectVueProject",
+          "startLine": 74,
+          "endLine": 110,
+          "params": [
+            "targetDir"
+          ]
+        },
+        {
+          "name": "checkFeatureDir",
+          "startLine": 118,
+          "endLine": 142,
+          "params": [
+            "featureValue",
+            "targetDir"
+          ]
+        },
+        {
+          "name": "executeFeature",
+          "startLine": 148,
+          "endLine": 201,
+          "params": [
+            "featureValue"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "features",
+          "line": 11,
+          "isDefault": false
+        },
+        {
+          "name": "detectVueProject",
+          "line": 74,
+          "isDefault": false
+        },
+        {
+          "name": "checkFeatureDir",
+          "line": 118,
+          "isDefault": false
+        },
+        {
+          "name": "executeFeature",
+          "line": 148,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "detectVueProject",
+          "callee": "path.join",
+          "lineNumber": 75
+        },
+        {
+          "caller": "detectVueProject",
+          "callee": "path.join",
+          "lineNumber": 76
+        },
+        {
+          "caller": "detectVueProject",
+          "callee": "path.join",
+          "lineNumber": 77
+        },
+        {
+          "caller": "detectVueProject",
+          "callee": "fs.existsSync",
+          "lineNumber": 79
+        },
+        {
+          "caller": "detectVueProject",
+          "callee": "fs.existsSync",
+          "lineNumber": 86
+        },
+        {
+          "caller": "detectVueProject",
+          "callee": "fs.existsSync",
+          "lineNumber": 86
+        },
+        {
+          "caller": "detectVueProject",
+          "callee": "fs.readJsonSync",
+          "lineNumber": 94
+        },
+        {
+          "caller": "checkFeatureDir",
+          "callee": "features.find",
+          "lineNumber": 119
+        },
+        {
+          "caller": "checkFeatureDir",
+          "callee": "path.join",
+          "lineNumber": 126
+        },
+        {
+          "caller": "checkFeatureDir",
+          "callee": "fs.existsSync",
+          "lineNumber": 128
+        },
+        {
+          "caller": "checkFeatureDir",
+          "callee": "path.join",
+          "lineNumber": 137
+        },
+        {
+          "caller": "checkFeatureDir",
+          "callee": "fs.existsSync",
+          "lineNumber": 139
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "process.cwd",
+          "lineNumber": 149
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "detectVueProject",
+          "lineNumber": 151
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 153
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.green",
+          "lineNumber": 153
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 154
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.green",
+          "lineNumber": 154
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.red",
+          "lineNumber": 154
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 155
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 156
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.yellow",
+          "lineNumber": 156
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "process.exit",
+          "lineNumber": 157
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 160
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.green",
+          "lineNumber": 160
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.green",
+          "lineNumber": 160
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 161
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.green",
+          "lineNumber": 161
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "checkFeatureDir",
+          "lineNumber": 163
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 165
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.green",
+          "lineNumber": 165
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.yellow",
+          "lineNumber": 165
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "confirm",
+          "lineNumber": 167
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.green",
+          "lineNumber": 168
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.green",
+          "lineNumber": 171
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 176
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.green",
+          "lineNumber": 176
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 177
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.green",
+          "lineNumber": 177
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.blue",
+          "lineNumber": 177
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "process.exit",
+          "lineNumber": 178
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "fs.removeSync",
+          "lineNumber": 182
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "path.join",
+          "lineNumber": 182
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "features.find",
+          "lineNumber": 186
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 188
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.green",
+          "lineNumber": 188
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 189
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.green",
+          "lineNumber": 189
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.blue",
+          "lineNumber": 189
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 190
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "import",
+          "lineNumber": 192
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "featureModule.featureHandler",
+          "lineNumber": 193
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 195
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 196
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.green",
+          "lineNumber": 196
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 197
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 198
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.yellow",
+          "lineNumber": 198
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 199
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.whiteBright",
+          "lineNumber": 199
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 200
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 4,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "modules/create-hooks/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 91,
+      "nonEmptyLines": 81,
+      "functions": [
+        {
+          "name": "loadFeatures",
+          "startLine": 21,
+          "endLine": 50,
+          "params": []
+        },
+        {
+          "name": "executeFeature",
+          "startLine": 56,
+          "endLine": 75,
+          "params": [
+            "featureValue"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "moduleInfo",
+          "line": 12,
+          "isDefault": false
+        },
+        {
+          "name": "loadFeatures",
+          "line": 21,
+          "isDefault": false
+        },
+        {
+          "name": "executeFeature",
+          "line": 56,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "loadFeatures",
+          "callee": "fs.existsSync",
+          "lineNumber": 24
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "fs.readdirSync",
+          "lineNumber": 28
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "entry.isDirectory",
+          "lineNumber": 32
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "entry.name.startsWith",
+          "lineNumber": 32
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "path.join",
+          "lineNumber": 36
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "fs.existsSync",
+          "lineNumber": 37
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "import",
+          "lineNumber": 39
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "features.push",
+          "lineNumber": 41
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "console.warn",
+          "lineNumber": 44
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "chalk.yellow",
+          "lineNumber": 44
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "path.join",
+          "lineNumber": 57
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "fs.existsSync",
+          "lineNumber": 58
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "import",
+          "lineNumber": 59
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "mod.featureHandler",
+          "lineNumber": 61
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "process.cwd",
+          "lineNumber": 61
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "mod.default",
+          "lineNumber": 63
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "process.cwd",
+          "lineNumber": 63
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 65
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 66
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.yellow",
+          "lineNumber": 66
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 67
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.dim",
+          "lineNumber": 67
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 68
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 71
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 72
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.red",
+          "lineNumber": 72
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 73
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 3,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "modules/create-ui/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 208,
+      "nonEmptyLines": 188,
+      "functions": [
+        {
+          "name": "loadUILibraries",
+          "startLine": 20,
+          "endLine": 47,
+          "params": []
+        },
+        {
+          "name": "getUILibraryHandler",
+          "startLine": 54,
+          "endLine": 65,
+          "params": [
+            "libraryName"
+          ]
+        },
+        {
+          "name": "getComponentPath",
+          "startLine": 73,
+          "endLine": 75,
+          "params": [
+            "libraryName",
+            "componentName"
+          ]
+        },
+        {
+          "name": "hasComponent",
+          "startLine": 83,
+          "endLine": 86,
+          "params": [
+            "libraryName",
+            "componentName"
+          ]
+        },
+        {
+          "name": "loadUIComponents",
+          "startLine": 93,
+          "endLine": 137,
+          "params": [
+            "libraryName"
+          ]
+        },
+        {
+          "name": "getComponentHandler",
+          "startLine": 145,
+          "endLine": 156,
+          "params": [
+            "libraryName",
+            "componentName"
+          ]
+        },
+        {
+          "name": "executeUILibrary",
+          "startLine": 162,
+          "endLine": 170,
+          "params": [
+            "libraryName"
+          ]
+        },
+        {
+          "name": "executeComponent",
+          "startLine": 177,
+          "endLine": 194,
+          "params": [
+            "libraryName",
+            "componentName"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "moduleInfo",
+          "line": 11,
+          "isDefault": false
+        },
+        {
+          "name": "loadUILibraries",
+          "line": 20,
+          "isDefault": false
+        },
+        {
+          "name": "getUILibraryHandler",
+          "line": 54,
+          "isDefault": false
+        },
+        {
+          "name": "getComponentPath",
+          "line": 73,
+          "isDefault": false
+        },
+        {
+          "name": "hasComponent",
+          "line": 83,
+          "isDefault": false
+        },
+        {
+          "name": "loadUIComponents",
+          "line": 93,
+          "isDefault": false
+        },
+        {
+          "name": "getComponentHandler",
+          "line": 145,
+          "isDefault": false
+        },
+        {
+          "name": "executeUILibrary",
+          "line": 162,
+          "isDefault": false
+        },
+        {
+          "name": "executeComponent",
+          "line": 177,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "loadUILibraries",
+          "callee": "fs.readdirSync",
+          "lineNumber": 22
+        },
+        {
+          "caller": "loadUILibraries",
+          "callee": "entry.isDirectory",
+          "lineNumber": 26
+        },
+        {
+          "caller": "loadUILibraries",
+          "callee": "entry.name.startsWith",
+          "lineNumber": 26
+        },
+        {
+          "caller": "loadUILibraries",
+          "callee": "path.join",
+          "lineNumber": 30
+        },
+        {
+          "caller": "loadUILibraries",
+          "callee": "fs.existsSync",
+          "lineNumber": 31
+        },
+        {
+          "caller": "loadUILibraries",
+          "callee": "import",
+          "lineNumber": 33
+        },
+        {
+          "caller": "loadUILibraries",
+          "callee": "libraries.push",
+          "lineNumber": 35
+        },
+        {
+          "caller": "loadUILibraries",
+          "callee": "console.warn",
+          "lineNumber": 41
+        },
+        {
+          "caller": "loadUILibraries",
+          "callee": "chalk.yellow",
+          "lineNumber": 41
+        },
+        {
+          "caller": "getUILibraryHandler",
+          "callee": "path.join",
+          "lineNumber": 55
+        },
+        {
+          "caller": "getUILibraryHandler",
+          "callee": "fs.existsSync",
+          "lineNumber": 56
+        },
+        {
+          "caller": "getUILibraryHandler",
+          "callee": "import",
+          "lineNumber": 58
+        },
+        {
+          "caller": "getUILibraryHandler",
+          "callee": "console.warn",
+          "lineNumber": 61
+        },
+        {
+          "caller": "getUILibraryHandler",
+          "callee": "chalk.yellow",
+          "lineNumber": 61
+        },
+        {
+          "caller": "getComponentPath",
+          "callee": "path.join",
+          "lineNumber": 74
+        },
+        {
+          "caller": "hasComponent",
+          "callee": "getComponentPath",
+          "lineNumber": 84
+        },
+        {
+          "caller": "hasComponent",
+          "callee": "fs.existsSync",
+          "lineNumber": 85
+        },
+        {
+          "caller": "loadUIComponents",
+          "callee": "path.join",
+          "lineNumber": 95
+        },
+        {
+          "caller": "loadUIComponents",
+          "callee": "fs.existsSync",
+          "lineNumber": 97
+        },
+        {
+          "caller": "loadUIComponents",
+          "callee": "fs.readdirSync",
+          "lineNumber": 101
+        },
+        {
+          "caller": "loadUIComponents",
+          "callee": "entry.isDirectory",
+          "lineNumber": 104
+        },
+        {
+          "caller": "loadUIComponents",
+          "callee": "entry.name.startsWith",
+          "lineNumber": 104
+        },
+        {
+          "caller": "loadUIComponents",
+          "callee": "path.join",
+          "lineNumber": 108
+        },
+        {
+          "caller": "loadUIComponents",
+          "callee": "fs.existsSync",
+          "lineNumber": 109
+        },
+        {
+          "caller": "loadUIComponents",
+          "callee": "import",
+          "lineNumber": 111
+        },
+        {
+          "caller": "loadUIComponents",
+          "callee": "components.push",
+          "lineNumber": 113
+        },
+        {
+          "caller": "loadUIComponents",
+          "callee": "components.push",
+          "lineNumber": 120
+        },
+        {
+          "caller": "loadUIComponents",
+          "callee": "components.push",
+          "lineNumber": 128
+        },
+        {
+          "caller": "getComponentHandler",
+          "callee": "path.join",
+          "lineNumber": 146
+        },
+        {
+          "caller": "getComponentHandler",
+          "callee": "fs.existsSync",
+          "lineNumber": 147
+        },
+        {
+          "caller": "getComponentHandler",
+          "callee": "import",
+          "lineNumber": 149
+        },
+        {
+          "caller": "getComponentHandler",
+          "callee": "console.warn",
+          "lineNumber": 152
+        },
+        {
+          "caller": "getComponentHandler",
+          "callee": "chalk.yellow",
+          "lineNumber": 152
+        },
+        {
+          "caller": "executeUILibrary",
+          "callee": "getUILibraryHandler",
+          "lineNumber": 163
+        },
+        {
+          "caller": "executeUILibrary",
+          "callee": "handler",
+          "lineNumber": 165
+        },
+        {
+          "caller": "executeUILibrary",
+          "callee": "process.cwd",
+          "lineNumber": 165
+        },
+        {
+          "caller": "executeUILibrary",
+          "callee": "console.log",
+          "lineNumber": 166
+        },
+        {
+          "caller": "executeUILibrary",
+          "callee": "chalk.green",
+          "lineNumber": 166
+        },
+        {
+          "caller": "executeUILibrary",
+          "callee": "console.log",
+          "lineNumber": 168
+        },
+        {
+          "caller": "executeUILibrary",
+          "callee": "chalk.red",
+          "lineNumber": 168
+        },
+        {
+          "caller": "executeComponent",
+          "callee": "getComponentHandler",
+          "lineNumber": 178
+        },
+        {
+          "caller": "executeComponent",
+          "callee": "handler",
+          "lineNumber": 180
+        },
+        {
+          "caller": "executeComponent",
+          "callee": "process.cwd",
+          "lineNumber": 180
+        },
+        {
+          "caller": "executeComponent",
+          "callee": "console.log",
+          "lineNumber": 181
+        },
+        {
+          "caller": "executeComponent",
+          "callee": "chalk.green",
+          "lineNumber": 181
+        },
+        {
+          "caller": "executeComponent",
+          "callee": "getComponentPath",
+          "lineNumber": 184
+        },
+        {
+          "caller": "executeComponent",
+          "callee": "fs.existsSync",
+          "lineNumber": 185
+        },
+        {
+          "caller": "executeComponent",
+          "callee": "path.join",
+          "lineNumber": 186
+        },
+        {
+          "caller": "executeComponent",
+          "callee": "process.cwd",
+          "lineNumber": 186
+        },
+        {
+          "caller": "executeComponent",
+          "callee": "fs.ensureDirSync",
+          "lineNumber": 187
+        },
+        {
+          "caller": "executeComponent",
+          "callee": "fs.copySync",
+          "lineNumber": 188
+        },
+        {
+          "caller": "executeComponent",
+          "callee": "console.log",
+          "lineNumber": 189
+        },
+        {
+          "caller": "executeComponent",
+          "callee": "chalk.green",
+          "lineNumber": 189
+        },
+        {
+          "caller": "executeComponent",
+          "callee": "console.log",
+          "lineNumber": 191
+        },
+        {
+          "caller": "executeComponent",
+          "callee": "chalk.red",
+          "lineNumber": 191
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 9,
+        "functionCount": 8,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "modules/create-utils/index.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 91,
+      "nonEmptyLines": 81,
+      "functions": [
+        {
+          "name": "loadFeatures",
+          "startLine": 21,
+          "endLine": 50,
+          "params": []
+        },
+        {
+          "name": "executeFeature",
+          "startLine": 56,
+          "endLine": 75,
+          "params": [
+            "featureValue"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "moduleInfo",
+          "line": 12,
+          "isDefault": false
+        },
+        {
+          "name": "loadFeatures",
+          "line": 21,
+          "isDefault": false
+        },
+        {
+          "name": "executeFeature",
+          "line": 56,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "loadFeatures",
+          "callee": "fs.existsSync",
+          "lineNumber": 24
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "fs.readdirSync",
+          "lineNumber": 28
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "entry.isDirectory",
+          "lineNumber": 32
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "entry.name.startsWith",
+          "lineNumber": 32
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "path.join",
+          "lineNumber": 36
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "fs.existsSync",
+          "lineNumber": 37
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "import",
+          "lineNumber": 39
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "features.push",
+          "lineNumber": 41
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "console.warn",
+          "lineNumber": 44
+        },
+        {
+          "caller": "loadFeatures",
+          "callee": "chalk.yellow",
+          "lineNumber": 44
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "path.join",
+          "lineNumber": 57
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "fs.existsSync",
+          "lineNumber": 58
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "import",
+          "lineNumber": 59
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "mod.featureHandler",
+          "lineNumber": 61
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "process.cwd",
+          "lineNumber": 61
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "mod.default",
+          "lineNumber": 63
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "process.cwd",
+          "lineNumber": 63
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 65
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 66
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.yellow",
+          "lineNumber": 66
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 67
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.dim",
+          "lineNumber": 67
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 68
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 71
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 72
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "chalk.red",
+          "lineNumber": 72
+        },
+        {
+          "caller": "executeFeature",
+          "callee": "console.log",
+          "lineNumber": 73
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 3,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "utils/gridSelect.js",
+      "language": "javascript",
+      "fileCategory": "code",
+      "totalLines": 333,
+      "nonEmptyLines": 299,
+      "functions": [
+        {
+          "name": "gridSelect",
+          "startLine": 19,
+          "endLine": 333,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "gridSelect",
+          "line": 19,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "gridSelect",
+          "callee": "chalk.green",
+          "lineNumber": 20
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "chalk.greenBright.bold",
+          "lineNumber": 21
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "chalk.magenta.italic",
+          "lineNumber": 22
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "layout.push",
+          "lineNumber": 30
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "layout.push",
+          "lineNumber": 34
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "group.items.filter",
+          "lineNumber": 38
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "group.items.filter",
+          "lineNumber": 39
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "layout.push",
+          "lineNumber": 42
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "disabledItems.map",
+          "lineNumber": 44
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "enabledItems.slice",
+          "lineNumber": 54
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "rowItems.map",
+          "lineNumber": 55
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "allItems.push",
+          "lineNumber": 57
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "rows.push",
+          "lineNumber": 60
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "layout.push",
+          "lineNumber": 64
+        },
+        {
+          "caller": "getSelectableRows",
+          "callee": "layout\n      .filter((entry) => entry.type === 'row' && entry.items.some((item) => item._index >= 0))\n      .map",
+          "lineNumber": 95
+        },
+        {
+          "caller": "getSelectableRows",
+          "callee": "layout\n      .filter",
+          "lineNumber": 95
+        },
+        {
+          "caller": "getSelectableRows",
+          "callee": "entry.items.some",
+          "lineNumber": 96
+        },
+        {
+          "caller": "getSelectableRows",
+          "callee": "entry.items.filter",
+          "lineNumber": 97
+        },
+        {
+          "caller": "stripAnsi",
+          "callee": "str.replace",
+          "lineNumber": 105
+        },
+        {
+          "caller": "displayWidth",
+          "callee": "stripAnsi",
+          "lineNumber": 112
+        },
+        {
+          "caller": "displayWidth",
+          "callee": "char.codePointAt",
+          "lineNumber": 115
+        },
+        {
+          "caller": "padEnd",
+          "callee": "displayWidth",
+          "lineNumber": 137
+        },
+        {
+          "caller": "padEnd",
+          "callee": "Math.max",
+          "lineNumber": 138
+        },
+        {
+          "caller": "padEnd",
+          "callee": "' '.repeat",
+          "lineNumber": 139
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "Math.max",
+          "lineNumber": 143
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "allItems.map",
+          "lineNumber": 144
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "displayWidth",
+          "lineNumber": 144
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "Math.floor",
+          "lineNumber": 149
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "Math.min",
+          "lineNumber": 150
+        },
+        {
+          "caller": "render",
+          "callee": "lines.push",
+          "lineNumber": 159
+        },
+        {
+          "caller": "render",
+          "callee": "lines.push",
+          "lineNumber": 160
+        },
+        {
+          "caller": "render",
+          "callee": "lines.push",
+          "lineNumber": 167
+        },
+        {
+          "caller": "render",
+          "callee": "lines.push",
+          "lineNumber": 169
+        },
+        {
+          "caller": "render",
+          "callee": "chalk.bold.cyan",
+          "lineNumber": 169
+        },
+        {
+          "caller": "render",
+          "callee": "lines.push",
+          "lineNumber": 170
+        },
+        {
+          "caller": "render",
+          "callee": "lines.push",
+          "lineNumber": 173
+        },
+        {
+          "caller": "render",
+          "callee": "lines.push",
+          "lineNumber": 175
+        },
+        {
+          "caller": "render",
+          "callee": "chalk.cyan",
+          "lineNumber": 175
+        },
+        {
+          "caller": "render",
+          "callee": "chalk.dim",
+          "lineNumber": 181
+        },
+        {
+          "caller": "render",
+          "callee": "padEnd",
+          "lineNumber": 181
+        },
+        {
+          "caller": "render",
+          "callee": "chalk.green",
+          "lineNumber": 184
+        },
+        {
+          "caller": "render",
+          "callee": "highlightFn",
+          "lineNumber": 185
+        },
+        {
+          "caller": "render",
+          "callee": "padEnd",
+          "lineNumber": 186
+        },
+        {
+          "caller": "render",
+          "callee": "padEnd",
+          "lineNumber": 188
+        },
+        {
+          "caller": "render",
+          "callee": "lines.push",
+          "lineNumber": 191
+        },
+        {
+          "caller": "render",
+          "callee": "lines.push",
+          "lineNumber": 197
+        },
+        {
+          "caller": "render",
+          "callee": "lines.push",
+          "lineNumber": 199
+        },
+        {
+          "caller": "render",
+          "callee": "descriptionFn",
+          "lineNumber": 199
+        },
+        {
+          "caller": "render",
+          "callee": "lines.push",
+          "lineNumber": 201
+        },
+        {
+          "caller": "render",
+          "callee": "lines.push",
+          "lineNumber": 203
+        },
+        {
+          "caller": "render",
+          "callee": "lines.push",
+          "lineNumber": 204
+        },
+        {
+          "caller": "render",
+          "callee": "chalk.dim",
+          "lineNumber": 204
+        },
+        {
+          "caller": "render",
+          "callee": "lines.join",
+          "lineNumber": 206
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "readline.createInterface",
+          "lineNumber": 210
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "process.stdout.write",
+          "lineNumber": 217
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "readline.emitKeypressEvents",
+          "lineNumber": 221
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "process.stdin.setRawMode",
+          "lineNumber": 222
+        },
+        {
+          "caller": "clearAndRender",
+          "callee": "process.stdout.write",
+          "lineNumber": 230
+        },
+        {
+          "caller": "clearAndRender",
+          "callee": "process.stdout.write",
+          "lineNumber": 231
+        },
+        {
+          "caller": "clearAndRender",
+          "callee": "render",
+          "lineNumber": 233
+        },
+        {
+          "caller": "clearAndRender",
+          "callee": "process.stdout.write",
+          "lineNumber": 234
+        },
+        {
+          "caller": "clearAndRender",
+          "callee": "output.split",
+          "lineNumber": 235
+        },
+        {
+          "caller": "cleanup",
+          "callee": "process.stdout.write",
+          "lineNumber": 240
+        },
+        {
+          "caller": "cleanup",
+          "callee": "process.stdin.setRawMode",
+          "lineNumber": 242
+        },
+        {
+          "caller": "cleanup",
+          "callee": "rl.close",
+          "lineNumber": 244
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "clearAndRender",
+          "lineNumber": 248
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "process.stdin.on",
+          "lineNumber": 250
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "cleanup",
+          "lineNumber": 255
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "reject",
+          "lineNumber": 256
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "cleanup",
+          "lineNumber": 262
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "process.stdout.write",
+          "lineNumber": 265
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "process.stdout.write",
+          "lineNumber": 266
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "console.log",
+          "lineNumber": 269
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "chalk.cyan",
+          "lineNumber": 269
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "resolve",
+          "lineNumber": 270
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "getSelectableRows",
+          "lineNumber": 274
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "getGridPosition",
+          "lineNumber": 275
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "selectableRows[r].some",
+          "lineNumber": 280
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "row.findIndex",
+          "lineNumber": 290
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "clearAndRender",
+          "lineNumber": 297
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "row.findIndex",
+          "lineNumber": 301
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "clearAndRender",
+          "lineNumber": 309
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "row.findIndex",
+          "lineNumber": 313
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "Math.min",
+          "lineNumber": 316
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "clearAndRender",
+          "lineNumber": 319
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "row.findIndex",
+          "lineNumber": 323
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "Math.min",
+          "lineNumber": 326
+        },
+        {
+          "caller": "gridSelect",
+          "callee": "clearAndRender",
+          "lineNumber": 329
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    }
+  ]
+}

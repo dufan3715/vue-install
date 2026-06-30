@@ -1,0 +1,32 @@
+{
+  "projectRoot": "/Users/dufan/Desktop/Code/My_project/vue-install",
+  "batchFiles": [
+    {
+      "path": "modules/create-monorepo/template/apps/h5/eslint.config.ts",
+      "language": "typescript",
+      "sizeLines": 14,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-monorepo/template/apps/pc/eslint.config.ts",
+      "language": "typescript",
+      "sizeLines": 14,
+      "fileCategory": "code"
+    },
+    {
+      "path": "modules/create-monorepo/template/eslint.config.js",
+      "language": "javascript",
+      "sizeLines": 69,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "modules/create-monorepo/template/apps/h5/eslint.config.ts": [
+      "modules/create-monorepo/template/eslint.config.js"
+    ],
+    "modules/create-monorepo/template/apps/pc/eslint.config.ts": [
+      "modules/create-monorepo/template/eslint.config.js"
+    ],
+    "modules/create-monorepo/template/eslint.config.js": []
+  }
+}

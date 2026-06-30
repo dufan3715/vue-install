@@ -1,0 +1,2639 @@
+{
+  "nodes": [
+    {
+      "id": "file:modules/create-app/index.js",
+      "type": "file",
+      "name": "index.js",
+      "filePath": "modules/create-app/index.js",
+      "summary": "负责创建独立的 Vue 3 + TypeScript + Vite 应用，包含交互式问答和脚手架模板生成。",
+      "tags": [
+        "javascript",
+        "code",
+        "entry-point"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:modules/create-app/index.js:initPackageJson",
+      "type": "function",
+      "name": "initPackageJson",
+      "filePath": "modules/create-app/index.js",
+      "lineRange": [
+        36,
+        56
+      ],
+      "summary": "该函数主要负责 initPackageJson 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-app/index.js:createFeatureConfig",
+      "type": "function",
+      "name": "createFeatureConfig",
+      "filePath": "modules/create-app/index.js",
+      "lineRange": [
+        58,
+        272
+      ],
+      "summary": "该函数主要负责 createFeatureConfig 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:modules/create-app/index.js:createPromptSystem",
+      "type": "function",
+      "name": "createPromptSystem",
+      "filePath": "modules/create-app/index.js",
+      "lineRange": [
+        275,
+        400
+      ],
+      "summary": "该函数主要负责 createPromptSystem 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:modules/create-app/index.js:createProject",
+      "type": "function",
+      "name": "createProject",
+      "filePath": "modules/create-app/index.js",
+      "lineRange": [
+        403,
+        474
+      ],
+      "summary": "该函数主要负责 createProject 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:modules/create-features/axios/index.js",
+      "type": "file",
+      "name": "index.js",
+      "filePath": "modules/create-features/axios/index.js",
+      "summary": "提供为 Vue 3 项目快速注入 Axios 请求拦截器与 loading 控制功能的集成模块。",
+      "tags": [
+        "javascript",
+        "code",
+        "feature-addon",
+        "scaffold-module",
+        "export-provider"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:modules/create-features/axios/index.js:detectUILibrary",
+      "type": "function",
+      "name": "detectUILibrary",
+      "filePath": "modules/create-features/axios/index.js",
+      "lineRange": [
+        22,
+        33
+      ],
+      "summary": "该函数主要负责 detectUILibrary 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-features/axios/index.js:generateOnErrorBody",
+      "type": "function",
+      "name": "generateOnErrorBody",
+      "filePath": "modules/create-features/axios/index.js",
+      "lineRange": [
+        102,
+        117
+      ],
+      "summary": "该函数主要负责 generateOnErrorBody 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-features/axios/index.js:updateRequestFile",
+      "type": "function",
+      "name": "updateRequestFile",
+      "filePath": "modules/create-features/axios/index.js",
+      "lineRange": [
+        137,
+        263
+      ],
+      "summary": "该函数主要负责 updateRequestFile 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:modules/create-features/axios/index.js:featureHandler",
+      "type": "function",
+      "name": "featureHandler",
+      "filePath": "modules/create-features/axios/index.js",
+      "lineRange": [
+        270,
+        328
+      ],
+      "summary": "该函数主要负责 featureHandler 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:modules/create-features/axios/index.js:runIntegrations",
+      "type": "function",
+      "name": "runIntegrations",
+      "filePath": "modules/create-features/axios/index.js",
+      "lineRange": [
+        335,
+        340
+      ],
+      "summary": "该函数主要负责 runIntegrations 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-features/jsx/index.js",
+      "type": "file",
+      "name": "index.js",
+      "filePath": "modules/create-features/jsx/index.js",
+      "summary": "提供代码支持的模块文件，导出了包含 [featureHandler] 在内的公共接口，为脚手架生成或页面模板提供支撑。",
+      "tags": [
+        "javascript",
+        "code",
+        "feature-addon",
+        "scaffold-module",
+        "export-provider"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:modules/create-features/jsx/index.js:featureHandler",
+      "type": "function",
+      "name": "featureHandler",
+      "filePath": "modules/create-features/jsx/index.js",
+      "lineRange": [
+        11,
+        74
+      ],
+      "summary": "该函数主要负责 featureHandler 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:modules/create-features/less/index.js",
+      "type": "file",
+      "name": "index.js",
+      "filePath": "modules/create-features/less/index.js",
+      "summary": "提供代码支持的模块文件，导出了包含 [featureHandler] 在内的公共接口，为脚手架生成或页面模板提供支撑。",
+      "tags": [
+        "javascript",
+        "code",
+        "feature-addon",
+        "scaffold-module",
+        "export-provider"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-features/less/index.js:featureHandler",
+      "type": "function",
+      "name": "featureHandler",
+      "filePath": "modules/create-features/less/index.js",
+      "lineRange": [
+        11,
+        31
+      ],
+      "summary": "该函数主要负责 featureHandler 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-features/linter/index.js",
+      "type": "file",
+      "name": "index.js",
+      "filePath": "modules/create-features/linter/index.js",
+      "summary": "提供代码支持的模块文件，导出了包含 [featureHandler] 在内的公共接口，为脚手架生成或页面模板提供支撑。",
+      "tags": [
+        "javascript",
+        "code",
+        "feature-addon",
+        "scaffold-module",
+        "export-provider"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:modules/create-features/linter/index.js:featureHandler",
+      "type": "function",
+      "name": "featureHandler",
+      "filePath": "modules/create-features/linter/index.js",
+      "lineRange": [
+        22,
+        170
+      ],
+      "summary": "该函数主要负责 featureHandler 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:modules/create-features/linter/monorepo-handler.js",
+      "type": "file",
+      "name": "monorepo-handler.js",
+      "filePath": "modules/create-features/linter/monorepo-handler.js",
+      "summary": "提供代码支持的模块文件，导出了包含 [monorepoLinterHandler] 在内的公共接口，为脚手架生成或页面模板提供支撑。",
+      "tags": [
+        "javascript",
+        "code",
+        "feature-addon",
+        "scaffold-module",
+        "export-provider"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:modules/create-features/linter/monorepo-handler.js:generateAppEslintConfig",
+      "type": "function",
+      "name": "generateAppEslintConfig",
+      "filePath": "modules/create-features/linter/monorepo-handler.js",
+      "lineRange": [
+        20,
+        36
+      ],
+      "summary": "该函数主要负责 generateAppEslintConfig 的逻辑实现，是 monorepo-handler.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-features/linter/monorepo-handler.js:generateAppOxlintConfig",
+      "type": "function",
+      "name": "generateAppOxlintConfig",
+      "filePath": "modules/create-features/linter/monorepo-handler.js",
+      "lineRange": [
+        43,
+        53
+      ],
+      "summary": "该函数主要负责 generateAppOxlintConfig 的逻辑实现，是 monorepo-handler.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-features/linter/monorepo-handler.js:monorepoLinterHandler",
+      "type": "function",
+      "name": "monorepoLinterHandler",
+      "filePath": "modules/create-features/linter/monorepo-handler.js",
+      "lineRange": [
+        70,
+        275
+      ],
+      "summary": "该函数主要负责 monorepoLinterHandler 的逻辑实现，是 monorepo-handler.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:modules/create-features/pinia/index.js",
+      "type": "file",
+      "name": "index.js",
+      "filePath": "modules/create-features/pinia/index.js",
+      "summary": "提供代码支持的模块文件，导出了包含 [featureHandler] 在内的公共接口，为脚手架生成或页面模板提供支撑。",
+      "tags": [
+        "javascript",
+        "code",
+        "feature-addon",
+        "scaffold-module",
+        "export-provider"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:modules/create-features/pinia/index.js:featureHandler",
+      "type": "function",
+      "name": "featureHandler",
+      "filePath": "modules/create-features/pinia/index.js",
+      "lineRange": [
+        23,
+        76
+      ],
+      "summary": "该函数主要负责 featureHandler 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:modules/create-features/sass/index.js",
+      "type": "file",
+      "name": "index.js",
+      "filePath": "modules/create-features/sass/index.js",
+      "summary": "提供代码支持的模块文件，导出了包含 [featureHandler] 在内的公共接口，为脚手架生成或页面模板提供支撑。",
+      "tags": [
+        "javascript",
+        "code",
+        "feature-addon",
+        "scaffold-module",
+        "export-provider"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:modules/create-features/sass/index.js:featureHandler",
+      "type": "function",
+      "name": "featureHandler",
+      "filePath": "modules/create-features/sass/index.js",
+      "lineRange": [
+        12,
+        97
+      ],
+      "summary": "该函数主要负责 featureHandler 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:modules/create-features/tailwindcss/index.js",
+      "type": "file",
+      "name": "index.js",
+      "filePath": "modules/create-features/tailwindcss/index.js",
+      "summary": "提供代码支持的模块文件，导出了包含 [featureHandler] 在内的公共接口，为脚手架生成或页面模板提供支撑。",
+      "tags": [
+        "javascript",
+        "code",
+        "feature-addon",
+        "scaffold-module",
+        "export-provider"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:modules/create-features/tailwindcss/index.js:featureHandler",
+      "type": "function",
+      "name": "featureHandler",
+      "filePath": "modules/create-features/tailwindcss/index.js",
+      "lineRange": [
+        12,
+        147
+      ],
+      "summary": "该函数主要负责 featureHandler 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:modules/create-features/theme/index.js",
+      "type": "file",
+      "name": "index.js",
+      "filePath": "modules/create-features/theme/index.js",
+      "summary": "提供项目暗黑模式及主题色切换支持的集成模块，可将样式配置自动持久化到 localStorage。",
+      "tags": [
+        "javascript",
+        "code",
+        "feature-addon",
+        "scaffold-module",
+        "export-provider"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:modules/create-features/theme/index.js:detectUILibrary",
+      "type": "function",
+      "name": "detectUILibrary",
+      "filePath": "modules/create-features/theme/index.js",
+      "lineRange": [
+        38,
+        48
+      ],
+      "summary": "该函数主要负责 detectUILibrary 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-features/theme/index.js:featureHandler",
+      "type": "function",
+      "name": "featureHandler",
+      "filePath": "modules/create-features/theme/index.js",
+      "lineRange": [
+        148,
+        174
+      ],
+      "summary": "该函数主要负责 featureHandler 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:modules/create-features/theme/index.js:runIntegrations",
+      "type": "function",
+      "name": "runIntegrations",
+      "filePath": "modules/create-features/theme/index.js",
+      "lineRange": [
+        181,
+        187
+      ],
+      "summary": "该函数主要负责 runIntegrations 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-features/vue-i18n/index.js",
+      "type": "file",
+      "name": "index.js",
+      "filePath": "modules/create-features/vue-i18n/index.js",
+      "summary": "提供 vue-i18n 国际化支持的集成模块，预设中英文多语言包的自动化加载。",
+      "tags": [
+        "javascript",
+        "code",
+        "feature-addon",
+        "scaffold-module",
+        "export-provider"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:modules/create-features/vue-i18n/index.js:detectUILibrary",
+      "type": "function",
+      "name": "detectUILibrary",
+      "filePath": "modules/create-features/vue-i18n/index.js",
+      "lineRange": [
+        39,
+        49
+      ],
+      "summary": "该函数主要负责 detectUILibrary 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-features/vue-i18n/index.js:featureHandler",
+      "type": "function",
+      "name": "featureHandler",
+      "filePath": "modules/create-features/vue-i18n/index.js",
+      "lineRange": [
+        108,
+        159
+      ],
+      "summary": "该函数主要负责 featureHandler 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:modules/create-features/vue-i18n/index.js:runIntegrations",
+      "type": "function",
+      "name": "runIntegrations",
+      "filePath": "modules/create-features/vue-i18n/index.js",
+      "lineRange": [
+        166,
+        172
+      ],
+      "summary": "该函数主要负责 runIntegrations 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-features/vue-router/index.js",
+      "type": "file",
+      "name": "index.js",
+      "filePath": "modules/create-features/vue-router/index.js",
+      "summary": "提供代码支持的模块文件，导出了包含 [featureHandler] 在内的公共接口，为脚手架生成或页面模板提供支撑。",
+      "tags": [
+        "javascript",
+        "code",
+        "feature-addon",
+        "scaffold-module",
+        "export-provider"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:modules/create-features/vue-router/index.js:featureHandler",
+      "type": "function",
+      "name": "featureHandler",
+      "filePath": "modules/create-features/vue-router/index.js",
+      "lineRange": [
+        31,
+        158
+      ],
+      "summary": "该函数主要负责 featureHandler 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:modules/create-monorepo/index.js",
+      "type": "file",
+      "name": "index.js",
+      "filePath": "modules/create-monorepo/index.js",
+      "summary": "用于生成基于 pnpm workspace 的 Vue 3 多包管理 (Monorepo) 基础架构。",
+      "tags": [
+        "javascript",
+        "code",
+        "entry-point"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:modules/create-monorepo/index.js:initAppPackageJson",
+      "type": "function",
+      "name": "initAppPackageJson",
+      "filePath": "modules/create-monorepo/index.js",
+      "lineRange": [
+        68,
+        106
+      ],
+      "summary": "该函数主要负责 initAppPackageJson 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:modules/create-monorepo/index.js:initRootPackageJson",
+      "type": "function",
+      "name": "initRootPackageJson",
+      "filePath": "modules/create-monorepo/index.js",
+      "lineRange": [
+        111,
+        130
+      ],
+      "summary": "该函数主要负责 initRootPackageJson 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-monorepo/index.js:applyAppFeatures",
+      "type": "function",
+      "name": "applyAppFeatures",
+      "filePath": "modules/create-monorepo/index.js",
+      "lineRange": [
+        135,
+        160
+      ],
+      "summary": "该函数主要负责 applyAppFeatures 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:modules/create-monorepo/index.js:promptMonorepoConfig",
+      "type": "function",
+      "name": "promptMonorepoConfig",
+      "filePath": "modules/create-monorepo/index.js",
+      "lineRange": [
+        165,
+        285
+      ],
+      "summary": "该函数主要负责 promptMonorepoConfig 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:modules/create-monorepo/index.js:createProjectStructure",
+      "type": "function",
+      "name": "createProjectStructure",
+      "filePath": "modules/create-monorepo/index.js",
+      "lineRange": [
+        300,
+        394
+      ],
+      "summary": "该函数主要负责 createProjectStructure 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:modules/create-ui/ant-design-vue/components/layout/index.js",
+      "type": "file",
+      "name": "index.js",
+      "filePath": "modules/create-ui/ant-design-vue/components/layout/index.js",
+      "summary": "提供代码支持的模块文件，导出了包含 [featureInfo, featureHandler] 在内的公共接口，为脚手架生成或页面模板提供支撑。",
+      "tags": [
+        "javascript",
+        "code",
+        "ui-library",
+        "component-template",
+        "export-provider"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:modules/create-ui/ant-design-vue/components/layout/index.js:featureHandler",
+      "type": "function",
+      "name": "featureHandler",
+      "filePath": "modules/create-ui/ant-design-vue/components/layout/index.js",
+      "lineRange": [
+        25,
+        107
+      ],
+      "summary": "该函数主要负责 featureHandler 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:modules/create-ui/ant-design-vue/index.js",
+      "type": "file",
+      "name": "index.js",
+      "filePath": "modules/create-ui/ant-design-vue/index.js",
+      "summary": "提供代码支持的模块文件，导出了包含 [libraryInfo, getComponentTemplateDir, hasComponent] 在内的公共接口，为脚手架生成或页面模板提供支撑。",
+      "tags": [
+        "javascript",
+        "code",
+        "ui-library",
+        "component-template",
+        "export-provider"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:modules/create-ui/ant-design-vue/index.js:getComponentTemplateDir",
+      "type": "function",
+      "name": "getComponentTemplateDir",
+      "filePath": "modules/create-ui/ant-design-vue/index.js",
+      "lineRange": [
+        22,
+        24
+      ],
+      "summary": "该函数主要负责 getComponentTemplateDir 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-ui/ant-design-vue/index.js:hasComponent",
+      "type": "function",
+      "name": "hasComponent",
+      "filePath": "modules/create-ui/ant-design-vue/index.js",
+      "lineRange": [
+        31,
+        33
+      ],
+      "summary": "该函数主要负责 hasComponent 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-ui/ant-design-vue/index.js:copyComponent",
+      "type": "function",
+      "name": "copyComponent",
+      "filePath": "modules/create-ui/ant-design-vue/index.js",
+      "lineRange": [
+        41,
+        51
+      ],
+      "summary": "该函数主要负责 copyComponent 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-ui/ant-design-vue/index.js:featureHandler",
+      "type": "function",
+      "name": "featureHandler",
+      "filePath": "modules/create-ui/ant-design-vue/index.js",
+      "lineRange": [
+        58,
+        96
+      ],
+      "summary": "该函数主要负责 featureHandler 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:modules/create-ui/antdv-next/index.js",
+      "type": "file",
+      "name": "index.js",
+      "filePath": "modules/create-ui/antdv-next/index.js",
+      "summary": "提供代码支持的模块文件，导出了包含 [libraryInfo, getComponentTemplateDir, hasComponent] 在内的公共接口，为脚手架生成或页面模板提供支撑。",
+      "tags": [
+        "javascript",
+        "code",
+        "ui-library",
+        "component-template",
+        "export-provider"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:modules/create-ui/antdv-next/index.js:getComponentTemplateDir",
+      "type": "function",
+      "name": "getComponentTemplateDir",
+      "filePath": "modules/create-ui/antdv-next/index.js",
+      "lineRange": [
+        22,
+        24
+      ],
+      "summary": "该函数主要负责 getComponentTemplateDir 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-ui/antdv-next/index.js:hasComponent",
+      "type": "function",
+      "name": "hasComponent",
+      "filePath": "modules/create-ui/antdv-next/index.js",
+      "lineRange": [
+        31,
+        33
+      ],
+      "summary": "该函数主要负责 hasComponent 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-ui/antdv-next/index.js:copyComponent",
+      "type": "function",
+      "name": "copyComponent",
+      "filePath": "modules/create-ui/antdv-next/index.js",
+      "lineRange": [
+        41,
+        51
+      ],
+      "summary": "该函数主要负责 copyComponent 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-ui/antdv-next/index.js:featureHandler",
+      "type": "function",
+      "name": "featureHandler",
+      "filePath": "modules/create-ui/antdv-next/index.js",
+      "lineRange": [
+        58,
+        99
+      ],
+      "summary": "该函数主要负责 featureHandler 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:modules/create-ui/element-plus/index.js",
+      "type": "file",
+      "name": "index.js",
+      "filePath": "modules/create-ui/element-plus/index.js",
+      "summary": "提供代码支持的模块文件，导出了包含 [libraryInfo, getComponentTemplateDir, hasComponent] 在内的公共接口，为脚手架生成或页面模板提供支撑。",
+      "tags": [
+        "javascript",
+        "code",
+        "ui-library",
+        "component-template",
+        "export-provider"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:modules/create-ui/element-plus/index.js:getComponentTemplateDir",
+      "type": "function",
+      "name": "getComponentTemplateDir",
+      "filePath": "modules/create-ui/element-plus/index.js",
+      "lineRange": [
+        22,
+        24
+      ],
+      "summary": "该函数主要负责 getComponentTemplateDir 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-ui/element-plus/index.js:hasComponent",
+      "type": "function",
+      "name": "hasComponent",
+      "filePath": "modules/create-ui/element-plus/index.js",
+      "lineRange": [
+        31,
+        33
+      ],
+      "summary": "该函数主要负责 hasComponent 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-ui/element-plus/index.js:copyComponent",
+      "type": "function",
+      "name": "copyComponent",
+      "filePath": "modules/create-ui/element-plus/index.js",
+      "lineRange": [
+        41,
+        51
+      ],
+      "summary": "该函数主要负责 copyComponent 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-ui/element-plus/index.js:featureHandler",
+      "type": "function",
+      "name": "featureHandler",
+      "filePath": "modules/create-ui/element-plus/index.js",
+      "lineRange": [
+        58,
+        136
+      ],
+      "summary": "该函数主要负责 featureHandler 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:modules/create-ui/vant/components/layout/index.js",
+      "type": "file",
+      "name": "index.js",
+      "filePath": "modules/create-ui/vant/components/layout/index.js",
+      "summary": "提供代码支持的模块文件，导出了包含 [featureInfo, featureHandler] 在内的公共接口，为脚手架生成或页面模板提供支撑。",
+      "tags": [
+        "javascript",
+        "code",
+        "ui-library",
+        "component-template",
+        "export-provider"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:modules/create-ui/vant/components/layout/index.js:featureHandler",
+      "type": "function",
+      "name": "featureHandler",
+      "filePath": "modules/create-ui/vant/components/layout/index.js",
+      "lineRange": [
+        25,
+        96
+      ],
+      "summary": "该函数主要负责 featureHandler 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:modules/create-ui/vant/index.js",
+      "type": "file",
+      "name": "index.js",
+      "filePath": "modules/create-ui/vant/index.js",
+      "summary": "提供代码支持的模块文件，导出了包含 [libraryInfo, getComponentTemplateDir, hasComponent] 在内的公共接口，为脚手架生成或页面模板提供支撑。",
+      "tags": [
+        "javascript",
+        "code",
+        "ui-library",
+        "component-template",
+        "export-provider"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:modules/create-ui/vant/index.js:getComponentTemplateDir",
+      "type": "function",
+      "name": "getComponentTemplateDir",
+      "filePath": "modules/create-ui/vant/index.js",
+      "lineRange": [
+        23,
+        25
+      ],
+      "summary": "该函数主要负责 getComponentTemplateDir 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-ui/vant/index.js:hasComponent",
+      "type": "function",
+      "name": "hasComponent",
+      "filePath": "modules/create-ui/vant/index.js",
+      "lineRange": [
+        32,
+        34
+      ],
+      "summary": "该函数主要负责 hasComponent 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-ui/vant/index.js:copyComponent",
+      "type": "function",
+      "name": "copyComponent",
+      "filePath": "modules/create-ui/vant/index.js",
+      "lineRange": [
+        42,
+        52
+      ],
+      "summary": "该函数主要负责 copyComponent 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-ui/vant/index.js:featureHandler",
+      "type": "function",
+      "name": "featureHandler",
+      "filePath": "modules/create-ui/vant/index.js",
+      "lineRange": [
+        59,
+        255
+      ],
+      "summary": "该函数主要负责 featureHandler 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:utils/packageHelpers.js",
+      "type": "file",
+      "name": "packageHelpers.js",
+      "filePath": "utils/packageHelpers.js",
+      "summary": "提供代码支持的模块文件，导出了包含 [getPackageVersion] 在内的公共接口，为脚手架生成或页面模板提供支撑。",
+      "tags": [
+        "javascript",
+        "code",
+        "utility",
+        "helper",
+        "export-provider"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:utils/packageHelpers.js:getPackageVersion",
+      "type": "function",
+      "name": "getPackageVersion",
+      "filePath": "utils/packageHelpers.js",
+      "lineRange": [
+        15,
+        42
+      ],
+      "summary": "该函数主要负责 getPackageVersion 的逻辑实现，是 packageHelpers.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:utils/tsMorphHelpers.js",
+      "type": "file",
+      "name": "tsMorphHelpers.js",
+      "filePath": "utils/tsMorphHelpers.js",
+      "summary": "基于 ts-morph 封装的 TypeScript AST 抽象语法树分析与修改工具，用于在代码中自动插入导入、修改配置或注入组件选项。",
+      "tags": [
+        "javascript",
+        "code",
+        "utility",
+        "helper",
+        "export-provider"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:utils/tsMorphHelpers.js:addImport",
+      "type": "function",
+      "name": "addImport",
+      "filePath": "utils/tsMorphHelpers.js",
+      "lineRange": [
+        15,
+        58
+      ],
+      "summary": "该函数主要负责 addImport 的逻辑实现，是 tsMorphHelpers.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:utils/tsMorphHelpers.js:removeImport",
+      "type": "function",
+      "name": "removeImport",
+      "filePath": "utils/tsMorphHelpers.js",
+      "lineRange": [
+        70,
+        157
+      ],
+      "summary": "该函数主要负责 removeImport 的逻辑实现，是 tsMorphHelpers.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:utils/tsMorphHelpers.js:addStatementBefore",
+      "type": "function",
+      "name": "addStatementBefore",
+      "filePath": "utils/tsMorphHelpers.js",
+      "lineRange": [
+        167,
+        222
+      ],
+      "summary": "该函数主要负责 addStatementBefore 的逻辑实现，是 tsMorphHelpers.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:utils/tsMorphHelpers.js:findCallArgumentObject",
+      "type": "function",
+      "name": "findCallArgumentObject",
+      "filePath": "utils/tsMorphHelpers.js",
+      "lineRange": [
+        230,
+        244
+      ],
+      "summary": "该函数主要负责 findCallArgumentObject 的逻辑实现，是 tsMorphHelpers.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:utils/tsMorphHelpers.js:findNestedProperty",
+      "type": "function",
+      "name": "findNestedProperty",
+      "filePath": "utils/tsMorphHelpers.js",
+      "lineRange": [
+        252,
+        295
+      ],
+      "summary": "该函数主要负责 findNestedProperty 的逻辑实现，是 tsMorphHelpers.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:utils/tsMorphHelpers.js:modifyObjectProperty",
+      "type": "function",
+      "name": "modifyObjectProperty",
+      "filePath": "utils/tsMorphHelpers.js",
+      "lineRange": [
+        305,
+        390
+      ],
+      "summary": "该函数主要负责 modifyObjectProperty 的逻辑实现，是 tsMorphHelpers.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:utils/tsMorphHelpers.js:removeExportDeclaration",
+      "type": "function",
+      "name": "removeExportDeclaration",
+      "filePath": "utils/tsMorphHelpers.js",
+      "lineRange": [
+        399,
+        445
+      ],
+      "summary": "该函数主要负责 removeExportDeclaration 的逻辑实现，是 tsMorphHelpers.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:utils/tsMorphHelpers.js:removeDeclaration",
+      "type": "function",
+      "name": "removeDeclaration",
+      "filePath": "utils/tsMorphHelpers.js",
+      "lineRange": [
+        455,
+        493
+      ],
+      "summary": "该函数主要负责 removeDeclaration 的逻辑实现，是 tsMorphHelpers.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:utils/tsMorphHelpers.js:addArrayElement",
+      "type": "function",
+      "name": "addArrayElement",
+      "filePath": "utils/tsMorphHelpers.js",
+      "lineRange": [
+        504,
+        566
+      ],
+      "summary": "该函数主要负责 addArrayElement 的逻辑实现，是 tsMorphHelpers.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:utils/tsMorphHelpers.js:removeArrayElement",
+      "type": "function",
+      "name": "removeArrayElement",
+      "filePath": "utils/tsMorphHelpers.js",
+      "lineRange": [
+        576,
+        632
+      ],
+      "summary": "该函数主要负责 removeArrayElement 的逻辑实现，是 tsMorphHelpers.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:utils/tsMorphHelpers.js:parseVueFile",
+      "type": "function",
+      "name": "parseVueFile",
+      "filePath": "utils/tsMorphHelpers.js",
+      "lineRange": [
+        639,
+        653
+      ],
+      "summary": "该函数主要负责 parseVueFile 的逻辑实现，是 tsMorphHelpers.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:utils/tsMorphHelpers.js:modifyVueScript",
+      "type": "function",
+      "name": "modifyVueScript",
+      "filePath": "utils/tsMorphHelpers.js",
+      "lineRange": [
+        660,
+        700
+      ],
+      "summary": "该函数主要负责 modifyVueScript 的逻辑实现，是 tsMorphHelpers.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:utils/tsMorphHelpers.js:modifyVueScriptAST",
+      "type": "function",
+      "name": "modifyVueScriptAST",
+      "filePath": "utils/tsMorphHelpers.js",
+      "lineRange": [
+        707,
+        776
+      ],
+      "summary": "该函数主要负责 modifyVueScriptAST 的逻辑实现，是 tsMorphHelpers.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:utils/tsMorphHelpers.js:modifyVueTemplateAST",
+      "type": "function",
+      "name": "modifyVueTemplateAST",
+      "filePath": "utils/tsMorphHelpers.js",
+      "lineRange": [
+        783,
+        814
+      ],
+      "summary": "该函数主要负责 modifyVueTemplateAST 的逻辑实现，是 tsMorphHelpers.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:utils/tsMorphHelpers.js:findTemplateNode",
+      "type": "function",
+      "name": "findTemplateNode",
+      "filePath": "utils/tsMorphHelpers.js",
+      "lineRange": [
+        822,
+        831
+      ],
+      "summary": "该函数主要负责 findTemplateNode 的逻辑实现，是 tsMorphHelpers.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:utils/tsMorphHelpers.js:writeVueFile",
+      "type": "function",
+      "name": "writeVueFile",
+      "filePath": "utils/tsMorphHelpers.js",
+      "lineRange": [
+        838,
+        878
+      ],
+      "summary": "该函数主要负责 writeVueFile 的逻辑实现，是 tsMorphHelpers.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:utils/tsMorphHelpers.js:hasSlot",
+      "type": "function",
+      "name": "hasSlot",
+      "filePath": "utils/tsMorphHelpers.js",
+      "lineRange": [
+        897,
+        901
+      ],
+      "summary": "该函数主要负责 hasSlot 的逻辑实现，是 tsMorphHelpers.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:utils/tsMorphHelpers.js:replaceSlot",
+      "type": "function",
+      "name": "replaceSlot",
+      "filePath": "utils/tsMorphHelpers.js",
+      "lineRange": [
+        910,
+        915
+      ],
+      "summary": "该函数主要负责 replaceSlot 的逻辑实现，是 tsMorphHelpers.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:modules/create-app/index.js",
+      "target": "function:modules/create-app/index.js:initPackageJson",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-app/index.js",
+      "target": "function:modules/create-app/index.js:createFeatureConfig",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-app/index.js",
+      "target": "function:modules/create-app/index.js:createPromptSystem",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-app/index.js",
+      "target": "function:modules/create-app/index.js:createProject",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-app/index.js",
+      "target": "file:modules/create-features/axios/index.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-app/index.js",
+      "target": "file:modules/create-features/jsx/index.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-app/index.js",
+      "target": "file:modules/create-features/less/index.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-app/index.js",
+      "target": "file:modules/create-features/linter/index.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-app/index.js",
+      "target": "file:modules/create-features/pinia/index.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-app/index.js",
+      "target": "file:modules/create-features/sass/index.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-app/index.js",
+      "target": "file:modules/create-features/tailwindcss/index.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-app/index.js",
+      "target": "file:modules/create-features/theme/index.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-app/index.js",
+      "target": "file:modules/create-features/vue-i18n/index.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-app/index.js",
+      "target": "file:modules/create-features/vue-router/index.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-app/index.js",
+      "target": "file:modules/create-ui/index.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-app/index.js",
+      "target": "file:utils/packageHelpers.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-features/axios/index.js",
+      "target": "function:modules/create-features/axios/index.js:detectUILibrary",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-features/axios/index.js",
+      "target": "function:modules/create-features/axios/index.js:generateOnErrorBody",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-features/axios/index.js",
+      "target": "function:modules/create-features/axios/index.js:updateRequestFile",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-features/axios/index.js",
+      "target": "function:modules/create-features/axios/index.js:featureHandler",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-features/axios/index.js",
+      "target": "function:modules/create-features/axios/index.js:featureHandler",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-features/axios/index.js",
+      "target": "function:modules/create-features/axios/index.js:runIntegrations",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-features/axios/index.js",
+      "target": "function:modules/create-features/axios/index.js:runIntegrations",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-features/axios/index.js",
+      "target": "file:utils/packageHelpers.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-features/axios/index.js",
+      "target": "file:utils/tsMorphHelpers.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-features/jsx/index.js",
+      "target": "function:modules/create-features/jsx/index.js:featureHandler",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-features/jsx/index.js",
+      "target": "function:modules/create-features/jsx/index.js:featureHandler",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-features/jsx/index.js",
+      "target": "file:utils/packageHelpers.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-features/jsx/index.js",
+      "target": "file:utils/tsMorphHelpers.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-features/less/index.js",
+      "target": "function:modules/create-features/less/index.js:featureHandler",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-features/less/index.js",
+      "target": "function:modules/create-features/less/index.js:featureHandler",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-features/less/index.js",
+      "target": "file:utils/packageHelpers.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-features/less/index.js",
+      "target": "file:utils/tsMorphHelpers.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-features/linter/index.js",
+      "target": "function:modules/create-features/linter/index.js:featureHandler",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-features/linter/index.js",
+      "target": "function:modules/create-features/linter/index.js:featureHandler",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-features/linter/index.js",
+      "target": "file:utils/packageHelpers.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-features/linter/monorepo-handler.js",
+      "target": "function:modules/create-features/linter/monorepo-handler.js:generateAppEslintConfig",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-features/linter/monorepo-handler.js",
+      "target": "function:modules/create-features/linter/monorepo-handler.js:generateAppOxlintConfig",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-features/linter/monorepo-handler.js",
+      "target": "function:modules/create-features/linter/monorepo-handler.js:monorepoLinterHandler",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-features/linter/monorepo-handler.js",
+      "target": "function:modules/create-features/linter/monorepo-handler.js:monorepoLinterHandler",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-features/linter/monorepo-handler.js",
+      "target": "file:utils/packageHelpers.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-features/pinia/index.js",
+      "target": "function:modules/create-features/pinia/index.js:featureHandler",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-features/pinia/index.js",
+      "target": "function:modules/create-features/pinia/index.js:featureHandler",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-features/pinia/index.js",
+      "target": "file:utils/packageHelpers.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-features/pinia/index.js",
+      "target": "file:utils/tsMorphHelpers.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-features/sass/index.js",
+      "target": "function:modules/create-features/sass/index.js:featureHandler",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-features/sass/index.js",
+      "target": "function:modules/create-features/sass/index.js:featureHandler",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-features/sass/index.js",
+      "target": "file:utils/packageHelpers.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-features/sass/index.js",
+      "target": "file:utils/tsMorphHelpers.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-features/tailwindcss/index.js",
+      "target": "function:modules/create-features/tailwindcss/index.js:featureHandler",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-features/tailwindcss/index.js",
+      "target": "function:modules/create-features/tailwindcss/index.js:featureHandler",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-features/tailwindcss/index.js",
+      "target": "file:utils/packageHelpers.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-features/tailwindcss/index.js",
+      "target": "file:utils/tsMorphHelpers.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-features/theme/index.js",
+      "target": "function:modules/create-features/theme/index.js:detectUILibrary",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-features/theme/index.js",
+      "target": "function:modules/create-features/theme/index.js:featureHandler",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-features/theme/index.js",
+      "target": "function:modules/create-features/theme/index.js:featureHandler",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-features/theme/index.js",
+      "target": "function:modules/create-features/theme/index.js:runIntegrations",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-features/theme/index.js",
+      "target": "function:modules/create-features/theme/index.js:runIntegrations",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-features/theme/index.js",
+      "target": "file:utils/tsMorphHelpers.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-features/vue-i18n/index.js",
+      "target": "function:modules/create-features/vue-i18n/index.js:detectUILibrary",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-features/vue-i18n/index.js",
+      "target": "function:modules/create-features/vue-i18n/index.js:featureHandler",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-features/vue-i18n/index.js",
+      "target": "function:modules/create-features/vue-i18n/index.js:featureHandler",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-features/vue-i18n/index.js",
+      "target": "function:modules/create-features/vue-i18n/index.js:runIntegrations",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-features/vue-i18n/index.js",
+      "target": "function:modules/create-features/vue-i18n/index.js:runIntegrations",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-features/vue-i18n/index.js",
+      "target": "file:utils/packageHelpers.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-features/vue-i18n/index.js",
+      "target": "file:utils/tsMorphHelpers.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-features/vue-router/index.js",
+      "target": "function:modules/create-features/vue-router/index.js:featureHandler",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-features/vue-router/index.js",
+      "target": "function:modules/create-features/vue-router/index.js:featureHandler",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-features/vue-router/index.js",
+      "target": "file:utils/packageHelpers.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-features/vue-router/index.js",
+      "target": "file:utils/tsMorphHelpers.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-monorepo/index.js",
+      "target": "function:modules/create-monorepo/index.js:initAppPackageJson",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-monorepo/index.js",
+      "target": "function:modules/create-monorepo/index.js:initRootPackageJson",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-monorepo/index.js",
+      "target": "function:modules/create-monorepo/index.js:applyAppFeatures",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-monorepo/index.js",
+      "target": "function:modules/create-monorepo/index.js:promptMonorepoConfig",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-monorepo/index.js",
+      "target": "function:modules/create-monorepo/index.js:createProjectStructure",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-monorepo/index.js",
+      "target": "file:modules/create-features/axios/index.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-monorepo/index.js",
+      "target": "file:modules/create-features/jsx/index.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-monorepo/index.js",
+      "target": "file:modules/create-features/less/index.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-monorepo/index.js",
+      "target": "file:modules/create-features/linter/monorepo-handler.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-monorepo/index.js",
+      "target": "file:modules/create-features/pinia/index.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-monorepo/index.js",
+      "target": "file:modules/create-features/sass/index.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-monorepo/index.js",
+      "target": "file:modules/create-features/tailwindcss/index.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-monorepo/index.js",
+      "target": "file:modules/create-features/theme/index.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-monorepo/index.js",
+      "target": "file:modules/create-features/vue-i18n/index.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-monorepo/index.js",
+      "target": "file:modules/create-features/vue-router/index.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-monorepo/index.js",
+      "target": "file:modules/create-ui/index.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-monorepo/index.js",
+      "target": "file:utils/packageHelpers.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-ui/ant-design-vue/components/layout/index.js",
+      "target": "function:modules/create-ui/ant-design-vue/components/layout/index.js:featureHandler",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-ui/ant-design-vue/components/layout/index.js",
+      "target": "function:modules/create-ui/ant-design-vue/components/layout/index.js:featureHandler",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-ui/ant-design-vue/components/layout/index.js",
+      "target": "file:utils/tsMorphHelpers.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-ui/ant-design-vue/index.js",
+      "target": "function:modules/create-ui/ant-design-vue/index.js:getComponentTemplateDir",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-ui/ant-design-vue/index.js",
+      "target": "function:modules/create-ui/ant-design-vue/index.js:getComponentTemplateDir",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-ui/ant-design-vue/index.js",
+      "target": "function:modules/create-ui/ant-design-vue/index.js:hasComponent",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-ui/ant-design-vue/index.js",
+      "target": "function:modules/create-ui/ant-design-vue/index.js:hasComponent",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-ui/ant-design-vue/index.js",
+      "target": "function:modules/create-ui/ant-design-vue/index.js:copyComponent",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-ui/ant-design-vue/index.js",
+      "target": "function:modules/create-ui/ant-design-vue/index.js:copyComponent",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-ui/ant-design-vue/index.js",
+      "target": "function:modules/create-ui/ant-design-vue/index.js:featureHandler",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-ui/ant-design-vue/index.js",
+      "target": "function:modules/create-ui/ant-design-vue/index.js:featureHandler",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-ui/ant-design-vue/index.js",
+      "target": "file:utils/packageHelpers.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-ui/ant-design-vue/index.js",
+      "target": "file:utils/tsMorphHelpers.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-ui/antdv-next/index.js",
+      "target": "function:modules/create-ui/antdv-next/index.js:getComponentTemplateDir",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-ui/antdv-next/index.js",
+      "target": "function:modules/create-ui/antdv-next/index.js:getComponentTemplateDir",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-ui/antdv-next/index.js",
+      "target": "function:modules/create-ui/antdv-next/index.js:hasComponent",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-ui/antdv-next/index.js",
+      "target": "function:modules/create-ui/antdv-next/index.js:hasComponent",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-ui/antdv-next/index.js",
+      "target": "function:modules/create-ui/antdv-next/index.js:copyComponent",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-ui/antdv-next/index.js",
+      "target": "function:modules/create-ui/antdv-next/index.js:copyComponent",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-ui/antdv-next/index.js",
+      "target": "function:modules/create-ui/antdv-next/index.js:featureHandler",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-ui/antdv-next/index.js",
+      "target": "function:modules/create-ui/antdv-next/index.js:featureHandler",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-ui/antdv-next/index.js",
+      "target": "file:utils/packageHelpers.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-ui/antdv-next/index.js",
+      "target": "file:utils/tsMorphHelpers.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-ui/element-plus/index.js",
+      "target": "function:modules/create-ui/element-plus/index.js:getComponentTemplateDir",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-ui/element-plus/index.js",
+      "target": "function:modules/create-ui/element-plus/index.js:getComponentTemplateDir",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-ui/element-plus/index.js",
+      "target": "function:modules/create-ui/element-plus/index.js:hasComponent",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-ui/element-plus/index.js",
+      "target": "function:modules/create-ui/element-plus/index.js:hasComponent",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-ui/element-plus/index.js",
+      "target": "function:modules/create-ui/element-plus/index.js:copyComponent",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-ui/element-plus/index.js",
+      "target": "function:modules/create-ui/element-plus/index.js:copyComponent",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-ui/element-plus/index.js",
+      "target": "function:modules/create-ui/element-plus/index.js:featureHandler",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-ui/element-plus/index.js",
+      "target": "function:modules/create-ui/element-plus/index.js:featureHandler",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-ui/element-plus/index.js",
+      "target": "file:utils/packageHelpers.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-ui/element-plus/index.js",
+      "target": "file:utils/tsMorphHelpers.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-ui/vant/components/layout/index.js",
+      "target": "function:modules/create-ui/vant/components/layout/index.js:featureHandler",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-ui/vant/components/layout/index.js",
+      "target": "function:modules/create-ui/vant/components/layout/index.js:featureHandler",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-ui/vant/components/layout/index.js",
+      "target": "file:utils/tsMorphHelpers.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-ui/vant/index.js",
+      "target": "function:modules/create-ui/vant/index.js:getComponentTemplateDir",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-ui/vant/index.js",
+      "target": "function:modules/create-ui/vant/index.js:getComponentTemplateDir",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-ui/vant/index.js",
+      "target": "function:modules/create-ui/vant/index.js:hasComponent",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-ui/vant/index.js",
+      "target": "function:modules/create-ui/vant/index.js:hasComponent",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-ui/vant/index.js",
+      "target": "function:modules/create-ui/vant/index.js:copyComponent",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-ui/vant/index.js",
+      "target": "function:modules/create-ui/vant/index.js:copyComponent",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-ui/vant/index.js",
+      "target": "function:modules/create-ui/vant/index.js:featureHandler",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-ui/vant/index.js",
+      "target": "function:modules/create-ui/vant/index.js:featureHandler",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-ui/vant/index.js",
+      "target": "file:utils/packageHelpers.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-ui/vant/index.js",
+      "target": "file:utils/tsMorphHelpers.js",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:utils/packageHelpers.js",
+      "target": "function:utils/packageHelpers.js:getPackageVersion",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:utils/packageHelpers.js",
+      "target": "function:utils/packageHelpers.js:getPackageVersion",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:addImport",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:addImport",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:removeImport",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:removeImport",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:addStatementBefore",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:addStatementBefore",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:findCallArgumentObject",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:findNestedProperty",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:modifyObjectProperty",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:modifyObjectProperty",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:removeExportDeclaration",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:removeExportDeclaration",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:removeDeclaration",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:removeDeclaration",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:addArrayElement",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:addArrayElement",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:removeArrayElement",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:removeArrayElement",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:parseVueFile",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:parseVueFile",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:modifyVueScript",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:modifyVueScript",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:modifyVueScriptAST",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:modifyVueScriptAST",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:modifyVueTemplateAST",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:modifyVueTemplateAST",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:findTemplateNode",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:findTemplateNode",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:writeVueFile",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:writeVueFile",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:hasSlot",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:hasSlot",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:replaceSlot",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:utils/tsMorphHelpers.js",
+      "target": "function:utils/tsMorphHelpers.js:replaceSlot",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "projectRoot": "/Users/dufan/Desktop/Code/My_project/vue-install",
+  "batchFiles": [
+    {
+      "path": ".commitlintrc.json",
+      "language": "json",
+      "sizeLines": 3,
+      "fileCategory": "config"
+    },
+    {
+      "path": "README.md",
+      "language": "markdown",
+      "sizeLines": 269,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "package.json",
+      "language": "json",
+      "sizeLines": 77,
+      "fileCategory": "config"
+    }
+  ],
+  "batchImportData": {
+    ".commitlintrc.json": [],
+    "README.md": [],
+    "package.json": []
+  }
+}

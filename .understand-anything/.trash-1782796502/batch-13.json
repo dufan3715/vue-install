@@ -1,0 +1,498 @@
+{
+  "nodes": [
+    {
+      "id": "file:modules/create-monorepo/template/apps/pc/src/assets/styles/main.css",
+      "type": "file",
+      "name": "main.css",
+      "filePath": "modules/create-monorepo/template/apps/pc/src/assets/styles/main.css",
+      "summary": ", ::before, ::after {",
+      "tags": [
+        "css",
+        "markup",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/apps/pc/src/main.ts",
+      "type": "file",
+      "name": "main.ts",
+      "filePath": "modules/create-monorepo/template/apps/pc/src/main.ts",
+      "summary": "项目辅助功能文件 main.ts，作为模块依赖之一参与构建或业务逻辑的流转。",
+      "tags": [
+        "typescript",
+        "code",
+        "vue-scaffold"
+      ],
+      "complexity": "simple",
+      "languageNotes": "脚手架集成的 TypeScript 核心声明或配置。"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/apps/pc/src/utils/authToken.ts",
+      "type": "file",
+      "name": "authToken.ts",
+      "filePath": "modules/create-monorepo/template/apps/pc/src/utils/authToken.ts",
+      "summary": "提供代码支持的模块文件，导出了包含 [getToken, removeToken, setToken] 在内的公共接口，为脚手架生成或页面模板提供支撑。",
+      "tags": [
+        "typescript",
+        "code",
+        "export-provider"
+      ],
+      "complexity": "simple",
+      "languageNotes": "脚手架集成的 TypeScript 核心声明或配置。"
+    },
+    {
+      "id": "function:modules/create-monorepo/template/apps/pc/src/utils/authToken.ts:getToken",
+      "type": "function",
+      "name": "getToken",
+      "filePath": "modules/create-monorepo/template/apps/pc/src/utils/authToken.ts",
+      "lineRange": [
+        3,
+        5
+      ],
+      "summary": "该函数主要负责 getToken 的逻辑实现，是 authToken.ts 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-monorepo/template/apps/pc/src/utils/authToken.ts:removeToken",
+      "type": "function",
+      "name": "removeToken",
+      "filePath": "modules/create-monorepo/template/apps/pc/src/utils/authToken.ts",
+      "lineRange": [
+        7,
+        9
+      ],
+      "summary": "该函数主要负责 removeToken 的逻辑实现，是 authToken.ts 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-monorepo/template/apps/pc/src/utils/authToken.ts:setToken",
+      "type": "function",
+      "name": "setToken",
+      "filePath": "modules/create-monorepo/template/apps/pc/src/utils/authToken.ts",
+      "lineRange": [
+        11,
+        13
+      ],
+      "summary": "该函数主要负责 setToken 的逻辑实现，是 authToken.ts 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/apps/pc/src/utils/index.ts",
+      "type": "file",
+      "name": "index.ts",
+      "filePath": "modules/create-monorepo/template/apps/pc/src/utils/index.ts",
+      "summary": "项目辅助功能文件 index.ts，作为模块依赖之一参与构建或业务逻辑的流转。",
+      "tags": [
+        "typescript",
+        "code",
+        "entry-point"
+      ],
+      "complexity": "simple",
+      "languageNotes": "脚手架集成的 TypeScript 核心声明或配置。"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/apps/pc/src/views/about/index.vue",
+      "type": "file",
+      "name": "index.vue",
+      "filePath": "modules/create-monorepo/template/apps/pc/src/views/about/index.vue",
+      "summary": "项目辅助功能文件 index.vue，作为模块依赖之一参与构建或业务逻辑的流转。",
+      "tags": [
+        "vue",
+        "code",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/apps/pc/src/views/error/403/index.vue",
+      "type": "file",
+      "name": "index.vue",
+      "filePath": "modules/create-monorepo/template/apps/pc/src/views/error/403/index.vue",
+      "summary": "403 无权限页面",
+      "tags": [
+        "vue",
+        "code",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/apps/pc/src/views/error/404/index.vue",
+      "type": "file",
+      "name": "index.vue",
+      "filePath": "modules/create-monorepo/template/apps/pc/src/views/error/404/index.vue",
+      "summary": "404 页面不存在",
+      "tags": [
+        "vue",
+        "code",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/apps/pc/src/views/home/index.vue",
+      "type": "file",
+      "name": "index.vue",
+      "filePath": "modules/create-monorepo/template/apps/pc/src/views/home/index.vue",
+      "summary": "项目辅助功能文件 index.vue，作为模块依赖之一参与构建或业务逻辑的流转。",
+      "tags": [
+        "vue",
+        "code",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/apps/pc/src/views/login/index.vue",
+      "type": "file",
+      "name": "index.vue",
+      "filePath": "modules/create-monorepo/template/apps/pc/src/views/login/index.vue",
+      "summary": "登录页不需要 Layout",
+      "tags": [
+        "vue",
+        "code",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/apps/pc/src/vite-env.d.ts",
+      "type": "file",
+      "name": "vite-env.d.ts",
+      "filePath": "modules/create-monorepo/template/apps/pc/src/vite-env.d.ts",
+      "summary": "添加这行代码，你就可以将 ImportMetaEnv 的类型设为严格模式， 这样就不允许有未知的键值了。",
+      "tags": [
+        "typescript",
+        "code",
+        "vue-scaffold"
+      ],
+      "complexity": "simple",
+      "languageNotes": "脚手架集成的 TypeScript 核心声明或配置。"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/apps/pc/vite.config.ts",
+      "type": "file",
+      "name": "vite.config.ts",
+      "filePath": "modules/create-monorepo/template/apps/pc/vite.config.ts",
+      "summary": "项目辅助功能文件 vite.config.ts，作为模块依赖之一参与构建或业务逻辑的流转。",
+      "tags": [
+        "typescript",
+        "code",
+        "vue-scaffold"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "脚手架集成的 TypeScript 核心声明或配置。"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/gitignore",
+      "type": "file",
+      "name": "gitignore",
+      "filePath": "modules/create-monorepo/template/gitignore",
+      "summary": "项目辅助功能文件 gitignore，作为模块依赖之一参与构建或业务逻辑的流转。",
+      "tags": [
+        "unknown",
+        "code",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/prettier.config.js",
+      "type": "file",
+      "name": "prettier.config.js",
+      "filePath": "modules/create-monorepo/template/prettier.config.js",
+      "summary": "@see https://prettier.io/docs/configuration @type {import(\"prettier\").Config}",
+      "tags": [
+        "javascript",
+        "code",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/shared/components/index.ts",
+      "type": "file",
+      "name": "index.ts",
+      "filePath": "modules/create-monorepo/template/shared/components/index.ts",
+      "summary": "Shared components Export your shared components here",
+      "tags": [
+        "typescript",
+        "code",
+        "entry-point"
+      ],
+      "complexity": "simple",
+      "languageNotes": "脚手架集成的 TypeScript 核心声明或配置。"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/shared/hooks/index.ts",
+      "type": "file",
+      "name": "index.ts",
+      "filePath": "modules/create-monorepo/template/shared/hooks/index.ts",
+      "summary": "Shared hooks Export your shared hooks here",
+      "tags": [
+        "typescript",
+        "code",
+        "entry-point"
+      ],
+      "complexity": "simple",
+      "languageNotes": "脚手架集成的 TypeScript 核心声明或配置。"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/shared/index.ts",
+      "type": "file",
+      "name": "index.ts",
+      "filePath": "modules/create-monorepo/template/shared/index.ts",
+      "summary": "Shared package entry point",
+      "tags": [
+        "typescript",
+        "code",
+        "entry-point"
+      ],
+      "complexity": "simple",
+      "languageNotes": "脚手架集成的 TypeScript 核心声明或配置。"
+    },
+    {
+      "id": "config:modules/create-monorepo/template/shared/package.json",
+      "type": "config",
+      "name": "package.json",
+      "filePath": "modules/create-monorepo/template/shared/package.json",
+      "summary": "项目配置文件 package.json，主要用于配置构建链、代码检查或相关的第三方环境参数。",
+      "tags": [
+        "json",
+        "config",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:modules/create-monorepo/template/shared/tsconfig.json",
+      "type": "config",
+      "name": "tsconfig.json",
+      "filePath": "modules/create-monorepo/template/shared/tsconfig.json",
+      "summary": "项目配置文件 tsconfig.json，主要用于配置构建链、代码检查或相关的第三方环境参数。",
+      "tags": [
+        "json",
+        "config",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/shared/utils/index.ts",
+      "type": "file",
+      "name": "index.ts",
+      "filePath": "modules/create-monorepo/template/shared/utils/index.ts",
+      "summary": "Shared utilities Export your utility functions here",
+      "tags": [
+        "typescript",
+        "code",
+        "entry-point"
+      ],
+      "complexity": "simple",
+      "languageNotes": "脚手架集成的 TypeScript 核心声明或配置。"
+    },
+    {
+      "id": "file:modules/create-monorepo/template/stylelint.config.js",
+      "type": "file",
+      "name": "stylelint.config.js",
+      "filePath": "modules/create-monorepo/template/stylelint.config.js",
+      "summary": "@type {import('stylelint').Config}",
+      "tags": [
+        "javascript",
+        "code",
+        "vue-scaffold"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-ui/ant-design-vue/components/breadcrumb/index.js",
+      "type": "file",
+      "name": "index.js",
+      "filePath": "modules/create-ui/ant-design-vue/components/breadcrumb/index.js",
+      "summary": "提供代码支持的模块文件，导出了包含 [featureInfo, featureHandler] 在内的公共接口，为脚手架生成或页面模板提供支撑。",
+      "tags": [
+        "javascript",
+        "code",
+        "ui-library",
+        "component-template",
+        "export-provider"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:modules/create-ui/ant-design-vue/components/breadcrumb/index.js:featureHandler",
+      "type": "function",
+      "name": "featureHandler",
+      "filePath": "modules/create-ui/ant-design-vue/components/breadcrumb/index.js",
+      "lineRange": [
+        20,
+        29
+      ],
+      "summary": "该函数主要负责 featureHandler 的逻辑实现，是 index.js 中的功能核心。",
+      "tags": [
+        "function",
+        "logic-block",
+        "code-level"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-ui/ant-design-vue/components/breadcrumb/index.vue",
+      "type": "file",
+      "name": "index.vue",
+      "filePath": "modules/create-ui/ant-design-vue/components/breadcrumb/index.vue",
+      "summary": "项目辅助功能文件 index.vue，作为模块依赖之一参与构建或业务逻辑的流转。",
+      "tags": [
+        "vue",
+        "code",
+        "ui-library",
+        "component-template"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:modules/create-ui/ant-design-vue/components/layout/Header.vue",
+      "type": "file",
+      "name": "Header.vue",
+      "filePath": "modules/create-ui/ant-design-vue/components/layout/Header.vue",
+      "summary": "项目辅助功能文件 Header.vue，作为模块依赖之一参与构建或业务逻辑的流转。",
+      "tags": [
+        "vue",
+        "code",
+        "ui-library",
+        "component-template"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:modules/create-ui/ant-design-vue/components/layout/index.vue",
+      "type": "file",
+      "name": "index.vue",
+      "filePath": "modules/create-ui/ant-design-vue/components/layout/index.vue",
+      "summary": "项目辅助功能文件 index.vue，作为模块依赖之一参与构建或业务逻辑的流转。",
+      "tags": [
+        "vue",
+        "code",
+        "ui-library",
+        "component-template"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:modules/create-ui/ant-design-vue/components/layout/Logo.vue",
+      "type": "file",
+      "name": "Logo.vue",
+      "filePath": "modules/create-ui/ant-design-vue/components/layout/Logo.vue",
+      "summary": "项目辅助功能文件 Logo.vue，作为模块依赖之一参与构建或业务逻辑的流转。",
+      "tags": [
+        "vue",
+        "code",
+        "ui-library",
+        "component-template"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:modules/create-monorepo/template/apps/pc/src/main.ts",
+      "target": "file:modules/create-monorepo/template/apps/pc/src/App.vue",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-monorepo/template/apps/pc/src/main.ts",
+      "target": "file:modules/create-monorepo/template/apps/pc/src/assets/styles/main.css",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:modules/create-monorepo/template/apps/pc/src/utils/authToken.ts",
+      "target": "function:modules/create-monorepo/template/apps/pc/src/utils/authToken.ts:getToken",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-monorepo/template/apps/pc/src/utils/authToken.ts",
+      "target": "function:modules/create-monorepo/template/apps/pc/src/utils/authToken.ts:getToken",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-monorepo/template/apps/pc/src/utils/authToken.ts",
+      "target": "function:modules/create-monorepo/template/apps/pc/src/utils/authToken.ts:removeToken",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-monorepo/template/apps/pc/src/utils/authToken.ts",
+      "target": "function:modules/create-monorepo/template/apps/pc/src/utils/authToken.ts:removeToken",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:modules/create-monorepo/template/apps/pc/src/utils/authToken.ts",
+      "target": "function:modules/create-monorepo/template/apps/pc/src/utils/authToken.ts:setToken",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-monorepo/template/apps/pc/src/utils/authToken.ts",
+      "target": "function:modules/create-monorepo/template/apps/pc/src/utils/authToken.ts:setToken",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "config:modules/create-monorepo/template/shared/package.json",
+      "target": "file:bin/install.js",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:modules/create-monorepo/template/shared/tsconfig.json",
+      "target": "file:bin/install.js",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:modules/create-ui/ant-design-vue/components/breadcrumb/index.js",
+      "target": "function:modules/create-ui/ant-design-vue/components/breadcrumb/index.js:featureHandler",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:modules/create-ui/ant-design-vue/components/breadcrumb/index.js",
+      "target": "function:modules/create-ui/ant-design-vue/components/breadcrumb/index.js:featureHandler",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}
