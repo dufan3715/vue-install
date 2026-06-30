@@ -235,7 +235,13 @@ export async function gridSelect({ message, groups, columns = 3, theme = {} }) {
       renderedLines = output.split('\n').length
     }
 
+    let keypressHandler
+
     function cleanup() {
+      // 移除监听器，防止影响后续交互（如 @inquirer/prompts）
+      if (keypressHandler) {
+        process.stdin.removeListener('keypress', keypressHandler)
+      }
       // 恢复光标
       process.stdout.write('\x1B[?25h')
       if (process.stdin.isTTY) {
@@ -247,7 +253,7 @@ export async function gridSelect({ message, groups, columns = 3, theme = {} }) {
     // 初始渲染
     clearAndRender()
 
-    process.stdin.on('keypress', (str, key) => {
+    keypressHandler = (str, key) => {
       if (!key) return
 
       // Ctrl+C 退出
@@ -328,6 +334,8 @@ export async function gridSelect({ message, groups, columns = 3, theme = {} }) {
         }
         clearAndRender()
       }
-    })
+    }
+
+    process.stdin.on('keypress', keypressHandler)
   })
 }
