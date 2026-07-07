@@ -1,42 +1,51 @@
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { customRef } from 'vue'
 
 import { fetchUserInfo, httpLogout } from '@/api/user'
 import router from '@/router'
-import { removeToken } from '@/utils/authToken'
+import { getToken, removeToken } from '@/utils/authToken'
 
 type UserInfo = {
   [x: string]: any
 }
 
 export const useUserStore = defineStore('user', () => {
-  const _raw = ref<UserInfo>()
+  let _value: UserInfo | undefined
+  let _fetching = false
 
-  const userInfo = computed({
-    get: () => {
-      if (!_raw.value) getUserInfo()
-      return _raw.value
+  const userInfo = customRef<UserInfo | undefined>((track, trigger) => ({
+    get() {
+      track()
+      if (!_value && getToken()) {
+        getUserInfo()
+      }
+      return _value
     },
-    set: (val) => {
-      _raw.value = val
+    set(val) {
+      _value = val
+      trigger()
     },
-  })
+  }))
 
   const removeUserInfo = () => {
-    _raw.value = undefined
+    _value = undefined
   }
 
   const getUserInfo = async (options?: { force?: boolean }) => {
-    if (options?.force) _raw.value = undefined
-    if (_raw.value) return _raw.value
+    if (_fetching) return
+    if (options?.force) removeUserInfo()
+    if (_value) return _value
+    _fetching = true
 
     try {
       const res = await fetchUserInfo()
-      _raw.value = res.data
+      userInfo.value = res.data
     } catch {
       // 401/网络错误由 request 拦截器统一处理
+    } finally {
+      _fetching = false
     }
-    return _raw.value
+    return _value
   }
 
   const logout = async () => {
@@ -44,7 +53,7 @@ export const useUserStore = defineStore('user', () => {
       await httpLogout()
     } finally {
       const redirect = encodeURIComponent(window.location.href)
-      const mobile = _raw.value?.mobile
+      const mobile = _value?.mobile
       removeToken()
       removeUserInfo()
       if (window.location.pathname !== '/login') {

@@ -7,36 +7,61 @@ const execAsync = promisify(exec)
 const versionCache = new Map()
 
 /**
- * 获取 npm 包的最新版本号
+ * 获取满足 semver 范围的最新版本号
+ *
+ * 通过 `npm view "<pkg>@<range>" version` 查询满足范围的最新版本
+ * - defaultVersion 带前缀（如 ^3.5.24、~6.0.3）：按该范围查询
+ * - defaultVersion 为纯版本号（如 3.5.24）：默认加 ^ 前缀查询
+ * - 返回值始终是纯版本号（不含前缀）
+ *
  * @param {string} packageName - 包名
- * @param {string} [defaultVersion] - 默认版本（当获取失败或大版本号超过默认版本时使用）
- * @returns {Promise<string>} 版本号
+ * @param {string} [defaultVersion] - 默认版本或 semver 范围（查询失败时作为 fallback）
+ * @returns {Promise<string>} 纯版本号
  */
 export async function getPackageVersion(packageName, defaultVersion) {
-  if (versionCache.has(packageName)) {
-    return versionCache.get(packageName)
+  // 构造查询范围
+  const hasPrefix = defaultVersion && /^[\^~>=<]/.test(defaultVersion)
+  const queryRange = hasPrefix ? defaultVersion : `^${defaultVersion}`
+  const cacheKey = `${packageName}@${queryRange}`
+
+  if (versionCache.has(cacheKey)) {
+    return versionCache.get(cacheKey)
   }
 
+  // 提取纯版本号用于 fallback（去掉前缀）
+  const fallbackVersion = defaultVersion?.replace(/^[\^~>=<\s]+/, '')
+
   try {
-    // 使用异步执行，不阻塞事件循环
-    const { stdout } = await execAsync(`npm view ${packageName} version`, { encoding: 'utf-8' })
-    const latestVersion = stdout.trim()
+    // npm view "<pkg>@<range>" version 返回满足范围的所有版本
+    // 当匹配多个版本时输出多行，取最后一行即为最新的
+    const { stdout } = await execAsync(
+      `npm view "${packageName}@${queryRange}" version`,
+      { encoding: 'utf-8' },
+    )
+    const lines = stdout.trim().split('\n').filter(Boolean)
+    const lastLine = lines[lines.length - 1]
+    // npm view 输出格式：单个匹配时为纯版本号 "3.5.39"，多个匹配时为 "vue@3.5.39 '3.5.39'"
+    const version = lastLine.includes("'")
+      ? lastLine.match(/'([^']+)'/)?.[1]
+      : lastLine.trim()
 
-    // 如果最新版本的大版本号超过默认版本，使用默认版本（避免破坏性更新）
-    let finalVersion = latestVersion
-    if (defaultVersion && latestVersion.split('.')[0] > defaultVersion.split('.')[0]) {
-      finalVersion = defaultVersion
+    if (version) {
+      versionCache.set(cacheKey, version)
+      return version
     }
 
-    versionCache.set(packageName, finalVersion)
-    return finalVersion
+    // 解析失败，用 fallback
+    if (fallbackVersion) {
+      versionCache.set(cacheKey, fallbackVersion)
+      return fallbackVersion
+    }
+    throw new Error(`Failed to parse version from npm view output: ${stdout}`)
   } catch (error) {
-    console.warn(`Failed to get latest version for ${packageName}:`, error.message)
-    if (defaultVersion) {
-      versionCache.set(packageName, defaultVersion)
-      return defaultVersion
-    } else {
-      throw error
+    console.warn(`Failed to get version for ${packageName}@${queryRange}:`, error.message)
+    if (fallbackVersion) {
+      versionCache.set(cacheKey, fallbackVersion)
+      return fallbackVersion
     }
+    throw error
   }
 }

@@ -33,6 +33,27 @@ const globalThemes = {
   },
 }
 
+/**
+ * 更新依赖对象中所有包到 semver 范围内的最新可用版本
+ * @param {Record<string, string>} deps - 依赖对象（dependencies 或 devDependencies）
+ */
+async function updateAllDeps(deps) {
+  const entries = Object.entries(deps)
+  // 并行查询所有包在各自 semver 范围内的最新版本
+  const results = await Promise.all(
+    entries.map(async ([name, versionRange]) => {
+      // 提取版本前缀（^ 或 ~），写回时保持一致
+      const prefix = versionRange.match(/^([\^~>=<\s]+)/)?.[1] || ''
+      // 传入完整的 versionRange（如 ^3.5.24），getPackageVersion 会按此范围查询
+      const latestVersion = await getPackageVersion(name, versionRange)
+      return [name, `${prefix}${latestVersion}`]
+    }),
+  )
+  for (const [name, version] of results) {
+    deps[name] = version
+  }
+}
+
 async function initPackageJson(targetDir) {
   const packageJsonPath = path.join(targetDir, 'package.json')
   const packageJson = fs.readJsonSync(packageJsonPath)
@@ -42,13 +63,8 @@ async function initPackageJson(targetDir) {
   const dependencies = packageJson.dependencies || {}
   const devDependencies = packageJson.devDependencies || {}
 
-  dependencies['vue'] = `^${await getPackageVersion('vue', '3.5.24')}`
-  devDependencies['vite-plugin-vue-devtools'] =
-    `^${await getPackageVersion('vite-plugin-vue-devtools', '8.0.3')}`
-  devDependencies['unplugin-auto-import'] =
-    `^${await getPackageVersion('unplugin-auto-import', '20.2.0')}`
-  devDependencies['unplugin-vue-components'] =
-    `^${await getPackageVersion('unplugin-vue-components', '30.0.0')}`
+  // 并行更新 dependencies 和 devDependencies 中的所有包
+  await Promise.all([updateAllDeps(dependencies), updateAllDeps(devDependencies)])
 
   packageJson.dependencies = dependencies
   packageJson.devDependencies = devDependencies

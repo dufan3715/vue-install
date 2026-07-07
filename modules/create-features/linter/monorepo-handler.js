@@ -194,7 +194,7 @@ export async function monorepoLinterHandler(_selected, rootDir, options = {}) {
 
     // 依赖
     packageJson.devDependencies['oxlint'] = `^${await getPackageVersion('oxlint', '1.51.0')}`
-    packageJson.devDependencies['oxfmt'] = `^${await getPackageVersion('oxfmt', '0.36.0')}`
+    packageJson.devDependencies['oxfmt'] = `^${await getPackageVersion('oxfmt', '0.57.0')}`
     packageJson.devDependencies['lint-staged'] =
       `^${await getPackageVersion('lint-staged', '16.2.6')}`
     packageJson.devDependencies['tsx'] = `^${await getPackageVersion('tsx', '4.21.0')}`
