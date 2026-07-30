@@ -28,7 +28,7 @@ export const useUserStore = defineStore('user', () => {
   }))
 
   const removeUserInfo = () => {
-    _value = undefined
+    userInfo.value = undefined
   }
 
   const getUserInfo = async (options?: { force?: boolean }) => {
@@ -55,16 +55,18 @@ export const useUserStore = defineStore('user', () => {
     return _value
   }
 
-  const logout = async () => {
+  const logout = async (to = '/login', isRedirect = false) => {
     try {
       await httpLogout()
     } finally {
-      const redirect = encodeURIComponent(window.location.href)
-      const mobile = _value?.mobile
       removeToken()
       removeUserInfo()
-      if (window.location.pathname !== '/login') {
-        router.replace({ path: '/login', query: { redirect, mobile } })
+      if (to === '/login' && window.location.pathname !== '/login') {
+        const redirect = encodeURIComponent(window.location.href)
+        const mobile = _value?.mobile
+        router.replace({ path: '/login', query: isRedirect ? { redirect, mobile } : undefined })
+      } else {
+        router.replace({ path: to })
       }
     }
   }
