@@ -33,7 +33,7 @@ export const useUserStore = defineStore('user', () => {
 
   const getUserInfo = async (options?: { force?: boolean }) => {
     if (options?.force) {
-      removeUserInfo()
+      _value = undefined
       _fetchPromise = null
     }
     if (_value) return _value
