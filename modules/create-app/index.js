@@ -6,7 +6,7 @@ import { pastel } from 'gradient-string'
 import ora from 'ora'
 import path from 'path'
 import { fileURLToPath } from 'url'
-import { getPackageVersion } from '../../utils/packageHelpers.js'
+import { getCliInfo, getPackageVersion } from '../../utils/packageHelpers.js'
 import { featureHandler as axiosFeatureHandler } from '../create-features/axios/index.js'
 import { featureHandler as lessFeatureHandler } from '../create-features/less/index.js'
 import { featureHandler as piniaFeatureHandler } from '../create-features/pinia/index.js'
@@ -69,6 +69,76 @@ async function initPackageJson(targetDir) {
   packageJson.dependencies = dependencies
   packageJson.devDependencies = devDependencies
   fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
+}
+
+/**
+ * 生成包含脚手架版本与已选功能清单的项目 README.md
+ * @param {string} projectName - 项目名称
+ * @param {object} answers - 用户选择的配置
+ * @param {string} targetDir - 项目目标目录
+ */
+function generateAppReadme(projectName, answers, targetDir) {
+  const cliInfo = getCliInfo()
+  const { linter = 'oxc', baseFeatures = [], styleTools = [], uiLibraries = [] } = answers
+
+  const linterName = linter === 'oxc' ? 'Oxlint + Oxfmt (极速模式)' : 'ESLint + Prettier'
+
+  const featureMap = {
+    vueRouter: 'Vue Router (路由管理与文件系统路由)',
+    pinia: 'Pinia (状态管理)',
+    axios: 'Axios (企业级 HTTP 请求封装)',
+    i18n: 'Vue I18n (国际化多语言支持)',
+    theme: 'Theme (深浅色与系统主题切换)',
+    jsx: 'JSX / TSX 语法支持',
+  }
+
+  const styleMap = {
+    tailwindcss: 'Tailwind CSS v4 (原子化样式)',
+    less: 'Less (CSS 预处理器)',
+    sass: 'Sass (SCSS 预处理器)',
+  }
+
+  const selectedFeatureNames = baseFeatures.map((f) => featureMap[f] || f)
+  const selectedStyleNames = styleTools.map((s) => styleMap[s] || s)
+  const selectedUINames = uiLibraries.length > 0 ? uiLibraries : []
+
+  const featuresSection = [
+    `- **核心框架**：Vue 3 + TypeScript + Vite`,
+    `- **代码规范**：${linterName} + Stylelint + Husky + Lint-staged`,
+    selectedFeatureNames.length > 0 ? `- **基础功能**：${selectedFeatureNames.join('、')}` : '',
+    selectedStyleNames.length > 0 ? `- **样式工具**：${selectedStyleNames.join('、')}` : '',
+    selectedUINames.length > 0 ? `- **UI 组件库**：${selectedUINames.join('、')}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n')
+
+  const content = `# ${projectName}
+
+> 本项目由 [${cliInfo.name}](https://www.npmjs.com/package/${cliInfo.name}) \`v${cliInfo.version}\` 初始化创建。
+
+## 🛠️ 技术栈与功能集成
+
+${featuresSection}
+
+## 📦 常用命令
+
+\`\`\`bash
+# 安装依赖
+pnpm install
+
+# 启动本地开发服务
+pnpm dev
+
+# 构建生产产物
+pnpm build
+
+# 代码质量检查
+pnpm lint
+\`\`\`
+`
+
+  const readmePath = path.join(targetDir, 'README.md')
+  fs.writeFileSync(readmePath, content)
 }
 
 const createFeatureConfig = () => {
@@ -444,6 +514,7 @@ const createProject = (answers) => {
       await initPackageJson(targetDir)
       const featureConfig = createFeatureConfig()
       await featureConfig.applyFeatures(answers, targetDir)
+      generateAppReadme(projectName, answers, targetDir)
 
       // 设置 husky hooks 文件的可执行权限
       const huskyDir = path.join(targetDir, '.husky')

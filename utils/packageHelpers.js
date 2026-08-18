@@ -1,10 +1,44 @@
+/**
+ * @file 依赖包版本获取与 CLI 版本工具
+ * @description
+ * 提供通过 npm view 动态查询满足 semver 范围的最新包版本号（带内存缓存），
+ * 以及获取当前脚手架自身的名称与版本号。
+ */
+
 import { exec } from 'child_process'
+import fs from 'fs-extra'
+import path from 'path'
+import { fileURLToPath } from 'url'
 import { promisify } from 'util'
 
 const execAsync = promisify(exec)
 
 // 内存缓存，避免在同一个脚手架进程中反复查询同一个包
 const versionCache = new Map()
+
+/**
+ * 获取当前脚手架包信息（名称与版本）
+ * @returns {{ name: string, version: string }}
+ */
+export function getCliInfo() {
+  try {
+    const currentDir = path.dirname(fileURLToPath(import.meta.url))
+    const pkgPath = path.join(currentDir, '../package.json')
+    if (fs.existsSync(pkgPath)) {
+      const pkg = fs.readJsonSync(pkgPath)
+      return {
+        name: pkg.name || '@qin-ui/vue-install',
+        version: pkg.version || '0.3.0',
+      }
+    }
+  } catch {
+    // 忽略异常并返回默认
+  }
+  return {
+    name: '@qin-ui/vue-install',
+    version: '0.3.0',
+  }
+}
 
 /**
  * 获取满足 semver 范围的最新版本号

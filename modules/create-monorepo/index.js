@@ -6,7 +6,7 @@ import { pastel } from 'gradient-string'
 import ora from 'ora'
 import path from 'path'
 import { fileURLToPath } from 'url'
-import { getPackageVersion } from '../../utils/packageHelpers.js'
+import { getCliInfo, getPackageVersion } from '../../utils/packageHelpers.js'
 import { monorepoLinterHandler } from '../create-features/linter/monorepo-handler.js'
 import { featureHandler as axiosFeatureHandler } from '../create-features/axios/index.js'
 import { featureHandler as jsxFeatureHandler } from '../create-features/jsx/index.js'
@@ -127,6 +127,106 @@ function initRootPackageJson(rootDir, projectName) {
     clean: 'rm -rf node_modules **/*/node_modules',
   }
   fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
+}
+
+/**
+ * 生成包含脚手架版本号与 Monorepo 配置信息的 README.md
+ * @param {string} rootDir - 根目录
+ * @param {object} answers - 用户选择的配置
+ */
+function generateMonorepoReadme(rootDir, answers) {
+  const cliInfo = getCliInfo()
+  const {
+    projectName,
+    linter = 'oxc',
+    globalFeatures = [],
+    globalStyleTools = [],
+    appUISelections = {},
+  } = answers
+
+  const linterName = linter === 'oxc' ? 'Oxlint + Oxfmt (极速模式)' : 'ESLint + Prettier'
+
+  const featureMap = {
+    vueRouter: 'Vue Router',
+    pinia: 'Pinia',
+    axios: 'Axios',
+    i18n: 'Vue I18n',
+    theme: 'Theme',
+    jsx: 'JSX / TSX',
+  }
+
+  const styleMap = {
+    tailwindcss: 'Tailwind CSS v4',
+    less: 'Less',
+    sass: 'Sass',
+  }
+
+  const selectedFeatureNames = globalFeatures.map((f) => featureMap[f] || f)
+  const selectedStyleNames = globalStyleTools.map((s) => styleMap[s] || s)
+
+  const uiSummary = Object.entries(appUISelections)
+    .map(([appName, ui]) => `apps/${appName}: ${ui === 'none' ? '不使用' : ui}`)
+    .join(', ')
+
+  const content = `# ${projectName}
+
+> 本项目由 [${cliInfo.name}](https://www.npmjs.com/package/${cliInfo.name}) \`v${cliInfo.version}\` 初始化创建。
+
+基于 pnpm workspace 的 Monorepo 项目。
+
+## 🛠️ 技术栈与功能集成
+
+- **代码规范**：${linterName} + Stylelint + Husky + Lint-staged
+${selectedFeatureNames.length > 0 ? `- **全局基础功能**：${selectedFeatureNames.join('、')}\n` : ''}${selectedStyleNames.length > 0 ? `- **样式工具**：${selectedStyleNames.join('、')}\n` : ''}- **子应用 UI 库**：${uiSummary}
+
+## 📁 项目结构
+
+\`\`\`
+.
+├── apps/
+│   ├── pc/           # PC 端应用
+│   └── h5/           # H5 移动端应用
+├── shared/           # 共享代码（工具函数、组件、hooks）
+├── package.json      # 根 package.json
+├── pnpm-workspace.yaml
+└── ...配置文件
+\`\`\`
+
+## 📦 开始使用
+
+### 安装依赖
+
+\`\`\`bash
+pnpm install
+\`\`\`
+
+### 开发调试
+
+\`\`\`bash
+# 启动 PC 应用
+pnpm --filter @${projectName}/pc dev
+
+# 启动 H5 应用
+pnpm --filter @${projectName}/h5 dev
+\`\`\`
+
+### 构建打包
+
+\`\`\`bash
+# 构建所有子应用
+pnpm -r build
+\`\`\`
+
+### 代码检查
+
+\`\`\`bash
+# 检查整个 Monorepo 代码规范
+pnpm lint
+\`\`\`
+`
+
+  const readmePath = path.join(rootDir, 'README.md')
+  fs.writeFileSync(readmePath, content)
 }
 
 // ──────────────────────────────────────────────
@@ -385,6 +485,8 @@ async function createProjectStructure(answers) {
     } catch {
       // git 初始化失败不影响项目创建
     }
+
+    generateMonorepoReadme(rootDir, answers)
 
     spinner.succeed('Monorepo 项目结构已创建\n')
   } catch (error) {
