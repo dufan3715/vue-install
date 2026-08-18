@@ -5,7 +5,7 @@
 ## 功能特性
 
 - 🔄 **全局 Loading 状态管理** — 响应式的 `requestLoading`，自带 300ms 防抖，避免闪烁
-- 🚦 **请求并发控制** — 可配置 `maxConcurrent`，超出时自动排队
+- 🚦 **请求并发控制** — 可配置 `maxConcurrent`，超出时自动排队调度（排队被取消时安全 Reject，避免 Promise 永久挂起）
 - ❌ **请求取消** — 支持按 `requestId` 单个取消 / 无参取消全部
 - 🏎️ **竞态请求自动取消** — `abortPrevious` 自动取消同 URL+Method 的上一个 pending 请求
 - ⚙️ **请求配置拦截** — `configRewrite` 可在请求发出前统一注入 Token 等逻辑
@@ -30,7 +30,7 @@ const { request, requestLoading, cancelRequest } = createRequest({
     // 统一注入 Token
     const token = getToken()
     if (token && config.headers && !config.headers.Authorization) {
-      config.headers.setAuthorization(`Bearer ${token}`)
+      config.headers.Authorization = `Bearer ${token}`
     }
     return config
   },
@@ -48,20 +48,20 @@ const { request, requestLoading, cancelRequest } = createRequest({
 
 #### `CreateRequestOptions` 参数说明
 
-| 参数 | 类型 | 默认值 | 说明 |
-|------|------|--------|------|
-| `axiosConfig` | `CreateAxiosDefaults` | — | Axios 实例创建配置（`baseURL`、`timeout` 等） |
-| `maxConcurrent` | `number` | `6` | 最大并发请求数，超出后自动排队等待 |
-| `configRewrite` | `(config) => config` | — | 请求拦截器中的配置改写函数，用于注入 Token 等 |
-| `onError` | `(error) => void` | — | 统一错误处理回调，接收包含 `response`、`status`、`message` 等字段的对象 |
+| 参数            | 类型                  | 默认值 | 说明                                                                    |
+| --------------- | --------------------- | ------ | ----------------------------------------------------------------------- |
+| `axiosConfig`   | `CreateAxiosDefaults` | —      | Axios 实例创建配置（`baseURL`、`timeout` 等）                           |
+| `maxConcurrent` | `number`              | `6`    | 最大并发请求数，超出后自动排队等待                                      |
+| `configRewrite` | `(config) => config`  | —      | 请求拦截器中的配置改写函数，用于注入 Token 等                           |
+| `onError`       | `(error) => void`     | —      | 统一错误处理回调，接收包含 `response`、`status`、`message` 等字段的对象 |
 
 #### 返回值
 
-| 属性 | 类型 | 说明 |
-|------|------|------|
-| `request` | `AxiosInstance` | Axios 实例，支持 `get` / `post` / `put` / `delete` 等方法 |
-| `requestLoading` | `Ref<boolean>` | 响应式的全局 Loading 状态 |
-| `cancelRequest` | `(requestId?) => void` | 取消请求函数，传 `requestId` 取消单个，不传取消全部 |
+| 属性             | 类型                   | 说明                                                      |
+| ---------------- | ---------------------- | --------------------------------------------------------- |
+| `request`        | `AxiosInstance`        | Axios 实例，支持 `get` / `post` / `put` / `delete` 等方法 |
+| `requestLoading` | `Ref<boolean>`         | 响应式的全局 Loading 状态                                 |
+| `cancelRequest`  | `(requestId?) => void` | 取消请求函数，传 `requestId` 取消单个，不传取消全部       |
 
 ### 默认导出
 
@@ -71,7 +71,7 @@ const { request, requestLoading, cancelRequest } = createRequest({
 // request/index.ts 底部
 export const { cancelRequest, request, requestLoading } = createRequest({
   axiosConfig: {
-    baseURL: import.meta.env.VITE_SERVICE_BASE_URL,
+    baseURL: import.meta.env.VITE_SERVICE_BASE_URL || '/api',
     timeout: 30000,
   },
 })
@@ -97,14 +97,14 @@ const result = await request.post('/api/users', { name: 'John' })
 
 通过 `declare module 'axios'` 扩展了 `AxiosRequestConfig`，以下为全部扩展字段：
 
-| 配置项 | 类型 | 说明 |
-|--------|------|------|
-| `ignoreError` | `boolean` | 忽略错误提示（不触发 `onError` 回调） |
-| `ignoreLoading` | `boolean` | 该请求不计入全局 Loading 状态 |
-| `raw` | `boolean` | 返回完整的 `AxiosResponse` 而非 `response.data` |
-| `requestId` | `symbol` | 自定义请求 ID，用于精确取消指定请求 |
-| `abortPrevious` | `boolean` | 自动取消同 URL+Method 的上一个 pending 请求 |
-| `cancel` | `() => void` | 内部注入的取消函数（由框架自动管理，一般不需要手动设置） |
+| 配置项          | 类型         | 说明                                                     |
+| --------------- | ------------ | -------------------------------------------------------- |
+| `ignoreError`   | `boolean`    | 忽略错误提示（不触发 `onError` 回调）                    |
+| `ignoreLoading` | `boolean`    | 该请求不计入全局 Loading 状态                            |
+| `raw`           | `boolean`    | 返回完整的 `AxiosResponse` 而非 `response.data`          |
+| `requestId`     | `symbol`     | 自定义请求 ID，用于精确取消指定请求                      |
+| `abortPrevious` | `boolean`    | 自动取消同 URL+Method 的上一个 pending 请求              |
+| `cancel`        | `() => void` | 内部注入的取消函数（由框架自动管理，一般不需要手动设置） |
 
 ### 请求配置示例
 
@@ -150,13 +150,15 @@ import { requestLoading } from '@/utils'
 
 ### 业务状态码
 
-响应拦截器会检查 `data.code`：
-- `code === 0`：请求成功，返回 `response.data`（或配置 `raw: true` 时返回完整 `response`）
-- `code !== 0`：业务错误，抛出 `Error(data.message)` 并触发 `onError`（除非 `ignoreError: true`）
+响应拦截器会检查服务端返回的 `data.code`：
+
+- `code === 0` 或 `code === 200`（或未声明 `code`）：视为请求成功，返回 `response.data`（或配置 `raw: true` 时返回完整 `response`）
+- `code !== 0 && code !== 200`：视为业务错误，抛出 `Error(data.message)` 并触发 `onError`（除非 `ignoreError: true`）
 
 ### HTTP 错误
 
 网络错误 / 超时 / 非 2xx 状态码等会进入 error 拦截器：
+
 - 如果请求是被 `AbortController` 主动取消的（`signal.aborted === true`），不触发 `onError`
 - 其他情况触发 `onError` 回调（除非 `ignoreError: true`）
 
@@ -211,11 +213,12 @@ export const createUser = (data: Omit<User, 'id'>): API.Res<User> => {
 
 ## 内部机制
 
-### 并发控制
+### 并发控制与队列调度
 
-- 维护一个 `requests: Map<symbol, AxiosRequestConfig>` 存储所有进行中的请求
-- 当请求数达到 `maxConcurrent` 时，新请求进入 `requestQueue` 排队
-- 请求完成后自动执行队列中的下一个请求
+- 维护 `activeRequests: Map<symbol, AxiosRequestConfig>` 记录进行中的网络请求
+- 当活跃请求数达到 `maxConcurrent` 时，新请求进入 `requestQueue` 排队并保存 `(resolve, reject)`
+- 活跃请求完成时自动唤醒排队队列的下一个请求
+- 当排队中的请求被 `cancelRequest` 取消时，显式 Reject `AbortError`，保证调用方 Promise 正常结束而非挂起
 
 ### Loading 防抖
 

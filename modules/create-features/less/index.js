@@ -1,3 +1,9 @@
+/**
+ * @file Less CSS 预处理器安装器
+ * @description
+ * 负责在目标工程安装 less 依赖，并配置 stylelint-config-standard-less。
+ */
+
 import fs from 'fs-extra'
 import path from 'path'
 import { getPackageVersion } from '../../../utils/packageHelpers.js'
@@ -31,4 +37,3 @@ export async function featureHandler(selected, targetDir) {
 }
 
 export default featureHandler
-

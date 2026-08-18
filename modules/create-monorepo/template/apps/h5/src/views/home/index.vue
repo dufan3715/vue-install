@@ -17,4 +17,3 @@ definePage({ meta: { title: '首页', icon: 'home' } })
   padding: 20px;
 }
 </style>
-

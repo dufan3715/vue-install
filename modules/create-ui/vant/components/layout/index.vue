@@ -35,25 +35,39 @@ onMounted(() => {
     footerHeight.value = footerRef.value?.offsetHeight ?? 0
   })
 
-  watch(headerRef, (el: HTMLElement | undefined, _: HTMLElement | undefined, onCleanup: (fn: () => void) => void) => {
-    if (el) {
-      observer.observe(el)
-      headerHeight.value = el.offsetHeight
-      onCleanup(() => observer.unobserve(el))
-    } else {
-      headerHeight.value = 0
-    }
-  })
+  watch(
+    headerRef,
+    (
+      el: HTMLElement | undefined,
+      _: HTMLElement | undefined,
+      onCleanup: (fn: () => void) => void,
+    ) => {
+      if (el) {
+        observer.observe(el)
+        headerHeight.value = el.offsetHeight
+        onCleanup(() => observer.unobserve(el))
+      } else {
+        headerHeight.value = 0
+      }
+    },
+  )
 
-  watch(footerRef, (el: HTMLElement | undefined, _: HTMLElement | undefined, onCleanup: (fn: () => void) => void) => {
-    if (el) {
-      observer.observe(el)
-      footerHeight.value = el.offsetHeight
-      onCleanup(() => observer.unobserve(el))
-    } else {
-      footerHeight.value = 0
-    }
-  })
+  watch(
+    footerRef,
+    (
+      el: HTMLElement | undefined,
+      _: HTMLElement | undefined,
+      onCleanup: (fn: () => void) => void,
+    ) => {
+      if (el) {
+        observer.observe(el)
+        footerHeight.value = el.offsetHeight
+        onCleanup(() => observer.unobserve(el))
+      } else {
+        footerHeight.value = 0
+      }
+    },
+  )
 })
 
 onUnmounted(() => observer?.disconnect())

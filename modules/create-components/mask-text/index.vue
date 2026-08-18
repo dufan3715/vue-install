@@ -1,3 +1,8 @@
+<!--
+  @component MaskText 文本敏感信息脱敏组件
+  @description
+  支持按规则 [前明文位数, 脱敏替换字符, 后明文位数] 对手机号、身份证、姓名、银行卡号等文本进行安全脱敏展示。
+-->
 <script lang="ts">
 /**
  * 脱敏规则项：
@@ -101,6 +106,8 @@ export function maskText(text: string, rules: MaskRules, priority: MaskPriority 
 </script>
 
 <script lang="ts" setup>
+import { computed } from 'vue'
+
 /**
  * MaskText 文本脱敏组件
  *

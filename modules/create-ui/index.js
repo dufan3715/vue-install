@@ -115,7 +115,7 @@ export async function loadUIComponents(libraryName) {
             value: entry.name,
           })
         }
-      } catch (err) {
+      } catch (_err) {
         // 组件没有 index.js 或 featureInfo，使用目录名作为默认信息
         components.push({
           name: entry.name,
@@ -205,4 +205,3 @@ export default async () => {
   }
   console.log(`${chalk.green('└')} ${chalk.dim('请通过 create-app 流程选择 UI 库')}`)
 }
-

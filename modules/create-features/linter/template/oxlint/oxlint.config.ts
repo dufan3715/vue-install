@@ -1,3 +1,9 @@
+/**
+ * @file Oxlint 配置文件
+ * @description
+ * Oxlint 极速代码检查配置，继承 TypeScript、Vue 及 Unicorn 规则集，自动注入 AutoImport 全局变量。
+ */
+
 import { defineConfig } from 'oxlint'
 
 import autoImports from './.eslintrc-auto-import.json'
@@ -14,7 +20,7 @@ export default defineConfig({
   globals: {
     definePage: 'readonly',
     ...Object.fromEntries(
-      Object.entries(autoImports.globals).map(([key, value]) => [key, 'readonly']),
+      Object.entries(autoImports.globals).map(([key, _value]) => [key, 'readonly']),
     ),
   },
   ignorePatterns: ['**/*.d.ts', '**/node_modules/**', '**/dist/**'],

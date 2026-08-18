@@ -115,6 +115,7 @@ export async function monorepoLinterHandler(_selected, rootDir, options = {}) {
   }
   const stylelintDeps = {
     stylelint: '^16.25.0',
+    'postcss-html': '^2.0.0',
     'stylelint-config-recess-order': '^7.4.0',
     'stylelint-config-recommended-vue': '^1.6.1',
     'stylelint-config-standard': '^39.0.1',

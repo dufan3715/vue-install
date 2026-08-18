@@ -38,13 +38,20 @@ const colorBgContainer = computed(() => token.value.colorBgContainer)
   </template>
 
   <template v-else>
-    <a-config-provider :theme="{
-      algorithm: currentTheme === 'dark' ? darkAlgorithm : defaultAlgorithm,
-    }">
+    <a-config-provider
+      :theme="{
+        algorithm: currentTheme === 'dark' ? darkAlgorithm : defaultAlgorithm,
+      }"
+    >
       <a-layout class="layout">
         <!-- 侧边栏 sider -->
-        <a-layout-sider v-if="!layoutConfig.hideLayoutSider" v-model:collapsed="collapsed" :theme="currentTheme"
-          :style="{ background: colorBgContainer }" class="layout-sider">
+        <a-layout-sider
+          v-if="!layoutConfig.hideLayoutSider"
+          v-model:collapsed="collapsed"
+          :theme="currentTheme"
+          :style="{ background: colorBgContainer }"
+          class="layout-sider"
+        >
           <slot name="sider" v-bind="{ collapsed }">
             <Sider :collapsed="collapsed" />
           </slot>
@@ -52,7 +59,10 @@ const colorBgContainer = computed(() => token.value.colorBgContainer)
 
         <a-layout>
           <!-- 顶部 header -->
-          <a-layout-header v-if="!layoutConfig.hideLayoutHeader" :style="{ background: colorBgContainer }">
+          <a-layout-header
+            v-if="!layoutConfig.hideLayoutHeader"
+            :style="{ background: colorBgContainer }"
+          >
             <slot name="header">
               <header class="layout-header" layout-header>
                 <Header :hide-breadcrumb="!!layoutConfig.hideLayoutBreadcrumb" />
@@ -66,7 +76,7 @@ const colorBgContainer = computed(() => token.value.colorBgContainer)
           </a-layout-content>
 
           <!-- 底部 footer -->
-          <a-layout-footer v-if="!layoutConfig.hideLayoutFooter" style="padding: 0;">
+          <a-layout-footer v-if="!layoutConfig.hideLayoutFooter" style="padding: 0">
             <slot name="footer">
               <footer class="layout-footer" layout-footer></footer>
             </slot>
@@ -87,7 +97,7 @@ const colorBgContainer = computed(() => token.value.colorBgContainer)
     padding: 16px;
   }
 
-  .layout-content>:first-child {
+  .layout-content > :first-child {
     height: 100%;
     padding: 16px;
     background-color: v-bind('colorBgContainer');

@@ -34,16 +34,13 @@ export async function getPackageVersion(packageName, defaultVersion) {
   try {
     // npm view "<pkg>@<range>" version 返回满足范围的所有版本
     // 当匹配多个版本时输出多行，取最后一行即为最新的
-    const { stdout } = await execAsync(
-      `npm view "${packageName}@${queryRange}" version`,
-      { encoding: 'utf-8' },
-    )
+    const { stdout } = await execAsync(`npm view "${packageName}@${queryRange}" version`, {
+      encoding: 'utf-8',
+    })
     const lines = stdout.trim().split('\n').filter(Boolean)
     const lastLine = lines[lines.length - 1]
     // npm view 输出格式：单个匹配时为纯版本号 "3.5.39"，多个匹配时为 "vue@3.5.39 '3.5.39'"
-    const version = lastLine.includes("'")
-      ? lastLine.match(/'([^']+)'/)?.[1]
-      : lastLine.trim()
+    const version = lastLine.includes("'") ? lastLine.match(/'([^']+)'/)?.[1] : lastLine.trim()
 
     if (version) {
       versionCache.set(cacheKey, version)

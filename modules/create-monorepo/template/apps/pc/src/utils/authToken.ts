@@ -11,4 +11,3 @@ export function removeToken() {
 export function setToken(token: string) {
   localStorage.setItem(TokenKey, token)
 }
-

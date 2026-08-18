@@ -1,3 +1,10 @@
+/**
+ * @file 功能模块集合入口
+ * @description
+ * 管理并调度所有可选的功能特性（Router、Pinia、i18n、Theme、Axios、JSX、CSS 预处理器等），
+ * 提供独立特性安装、已存在目录检测、冲突确认及环境校验功能。
+ */
+
 import { confirm, select } from '@inquirer/prompts'
 import chalk from 'chalk'
 import fs from 'fs-extra'
@@ -6,7 +13,7 @@ import path from 'path'
 
 /**
  * 可用的功能模块列表
- * @type {Array<{name: string, value: string, description: string, dirPath: string, hasOptions?: boolean}>}
+ * @type {Array<{name: string, value: string, description: string, dirPath: string|null, hasOptions?: boolean}>}
  */
 export const features = [
   {
@@ -56,7 +63,7 @@ export const features = [
     name: '🌐 Axios 请求封装',
     value: 'axios',
     description: '添加 Axios HTTP 请求封装',
-    dirPath: null,
+    dirPath: 'src/utils/request',
   },
   {
     name: '⚛️  JSX 支持',
@@ -99,7 +106,7 @@ export function detectVueProject(targetDir) {
         message: '当前项目不是一个 Vue 项目（未找到 vue 依赖）',
       }
     }
-  } catch (error) {
+  } catch (_error) {
     return {
       valid: false,
       message: '无法读取 package.json 文件',
@@ -110,7 +117,7 @@ export function detectVueProject(targetDir) {
 }
 
 /**
- * 检测功能目录是否已存在
+ * 检测功能目录/文件是否已存在
  * @param {string} featureValue - 功能标识
  * @param {string} targetDir - 目标目录
  * @returns {{ exists: boolean, dirPath?: string }}
@@ -121,13 +128,17 @@ export function checkFeatureDir(featureValue, targetDir) {
     return { exists: false }
   }
 
-  // 特殊处理 axios（检查 request.ts 文件）
+  // 兼容 axios 的目录与单文件形式
   if (featureValue === 'axios') {
-    const requestPath = path.join(targetDir, 'src/utils/request.ts')
-    return {
-      exists: fs.existsSync(requestPath),
-      dirPath: 'src/utils/request.ts',
+    const requestDir = path.join(targetDir, 'src/utils/request')
+    const requestFile = path.join(targetDir, 'src/utils/request.ts')
+    if (fs.existsSync(requestDir)) {
+      return { exists: true, dirPath: 'src/utils/request' }
     }
+    if (fs.existsSync(requestFile)) {
+      return { exists: true, dirPath: 'src/utils/request.ts' }
+    }
+    return { exists: false }
   }
 
   if (!feature.dirPath) {
@@ -162,10 +173,10 @@ export async function executeFeature(featureValue) {
 
   const dirCheck = checkFeatureDir(featureValue, targetDir)
   if (dirCheck.exists) {
-    console.log(`${chalk.green('│')} ${chalk.yellow(`⚠ 检测到 ${dirCheck.dirPath} 目录已存在`)}`)
+    console.log(`${chalk.green('│')} ${chalk.yellow(`⚠ 检测到 ${dirCheck.dirPath} 已存在`)}`)
 
     const shouldReplace = await confirm({
-      message: chalk.green('是否替换现有目录？'),
+      message: chalk.green('是否替换现有文件/目录？'),
       default: false,
       theme: {
         prefix: chalk.green('◆'),
@@ -178,12 +189,11 @@ export async function executeFeature(featureValue) {
       process.exit(0)
     }
 
-    // 删除现有目录
+    // 删除现有目录或文件
     fs.removeSync(path.join(targetDir, dirCheck.dirPath))
   }
 
   let options = {}
-  const selectedFeature = features.find((f) => f.value === featureValue)
 
   console.log(chalk.green('│'))
   console.log(`${chalk.green('└')} ${chalk.blue('正在安装功能模块...')}`)
@@ -234,14 +244,14 @@ export default async () => {
       },
     })
 
-    // 检查目录是否已存在
+    // 检查目录或文件是否已存在
     const dirCheck = checkFeatureDir(choice, targetDir)
     if (dirCheck.exists) {
       console.log(chalk.green('│'))
-      console.log(`${chalk.green('│')} ${chalk.yellow(`⚠ 检测到 ${dirCheck.dirPath} 目录已存在`)}`)
+      console.log(`${chalk.green('│')} ${chalk.yellow(`⚠ 检测到 ${dirCheck.dirPath} 已存在`)}`)
 
       const shouldReplace = await confirm({
-        message: chalk.green('是否替换现有目录？'),
+        message: chalk.green('是否替换现有文件/目录？'),
         default: false,
         theme: {
           prefix: chalk.green('◆'),
@@ -254,16 +264,12 @@ export default async () => {
         process.exit(0)
       }
 
-      // 特殊处理 axios（删除文件而不是目录）
-      if (choice === 'axios' && dirCheck.dirPath?.endsWith('.ts')) {
-        fs.removeSync(path.join(targetDir, dirCheck.dirPath))
-      } else if (dirCheck.dirPath) {
+      if (dirCheck.dirPath) {
         fs.removeSync(path.join(targetDir, dirCheck.dirPath))
       }
     }
 
     let options = {}
-    const selectedFeature = features.find((f) => f.value === choice)
 
     console.log(chalk.green('│'))
     console.log(`${chalk.green('└')} ${chalk.blue('正在安装功能模块...')}`)

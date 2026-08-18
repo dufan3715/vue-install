@@ -4,12 +4,28 @@ import eslintPluginPrettier from 'eslint-plugin-prettier/recommended'
 import globals from 'globals'
 
 export default [
-  { ignores: ['**/dist'] },
   {
-    extends: [eslint.configs.recommended],
+    ignores: ['**/dist/**', '**/node_modules/**', '**/template/**', '**/templates/**'],
+  },
+  eslint.configs.recommended,
+  {
+    languageOptions: {
+      globals: {
+        ...globals.node,
+        ...globals.browser,
+      },
+    },
     rules: {
-      'no-console': 'warn',
+      'no-console': 'off',
       'no-debugger': 'warn',
+      'no-unused-vars': [
+        'warn',
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+          caughtErrorsIgnorePattern: '^_',
+        },
+      ],
     },
   },
   eslintConfigPrettier,

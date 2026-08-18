@@ -1,3 +1,12 @@
+/**
+ * @file 代码规范与格式化 (Linter) 模块处理器
+ * @description
+ * 支持配置两种现代前端代码质量工具链：
+ * 1. Oxlint + Oxfmt：基于 Rust 的下一代超高速 Lint 与 Formatter 方案；
+ * 2. ESLint + Prettier + Stylelint：经典、高度成熟的规范方案。
+ * 自动配置 package.json 脚本、依赖项、lint-staged 以及 VSCode 推荐插件。
+ */
+
 import fs from 'fs-extra'
 import path from 'path'
 import { fileURLToPath } from 'url'
@@ -14,10 +23,10 @@ function getTemplateDir() {
 
 /**
  * Linter 功能处理器
- * @param {boolean} selected - 是否选择启用此功能 (系统逻辑要求，实际恒为 true，通过 options.linter 判断)
+ * @param {boolean} selected - 是否选择启用此功能
  * @param {string} targetDir - 目标项目目录
  * @param {object} options - 选项
- * @param {string} options.linter - 选择的 linter ('eslint' 或 'oxc')
+ * @param {string} [options.linter='oxc'] - 选择的 linter ('eslint' 或 'oxc')
  */
 export async function featureHandler(selected, targetDir, options = {}) {
   const { linter = 'oxc' } = options
@@ -41,6 +50,7 @@ export async function featureHandler(selected, targetDir, options = {}) {
   // 共用 stylelint 依赖
   const stylelintDeps = {
     stylelint: '^16.25.0',
+    'postcss-html': '^2.0.0',
     'stylelint-config-recess-order': '^7.4.0',
     'stylelint-config-recommended-vue': '^1.6.1',
     'stylelint-config-standard': '^39.0.1',
@@ -75,7 +85,6 @@ export async function featureHandler(selected, targetDir, options = {}) {
       'vue-eslint-parser': '^10.2.0',
     }
 
-    // 还有 lint-staged
     packageJson.devDependencies['lint-staged'] =
       `^${await getPackageVersion('lint-staged', '16.2.6')}`
 
@@ -140,7 +149,6 @@ export async function featureHandler(selected, targetDir, options = {}) {
     if (fs.existsSync(vscodeSettingsPath)) {
       const settingsJson = fs.readJsonSync(vscodeSettingsPath)
 
-      // 替换所有的 esbenp.prettier-vscode
       Object.keys(settingsJson).forEach((key) => {
         if (settingsJson[key] === 'esbenp.prettier-vscode') {
           settingsJson[key] = 'oxc.oxc-vscode'
@@ -153,7 +161,6 @@ export async function featureHandler(selected, targetDir, options = {}) {
         }
       })
 
-      // 移除 eslint、prettier 专属配置
       delete settingsJson['prettier.requireConfig']
       delete settingsJson['eslint.useFlatConfig']
       delete settingsJson['eslint.validate']

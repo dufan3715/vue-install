@@ -1,3 +1,18 @@
+/**
+ * @file 主题切换 Composable (useTheme)
+ * @description
+ * 提供响应式主题切换管理（支持 light / dark 主题），
+ * 自动同步持久化到 localStorage 并设置 DOM 根节点的 class 与 color-scheme，
+ * 完全兼容 Tailwind CSS dark mode 及原生 CSS 变量系统。
+ *
+ * @example
+ * ```ts
+ * import { useTheme } from '@/theme'
+ * const { theme, setTheme, themeOptions } = useTheme()
+ * setTheme('dark')
+ * ```
+ */
+
 import { inject, provide, ref } from 'vue'
 import type { Theme, ThemeConfig, ThemeStore } from './theme'
 
@@ -39,6 +54,7 @@ function getStoredTheme(storageKey: string): Theme | null {
  * 使用 class 模式，与 Tailwind CSS dark mode 兼容
  */
 function applyTheme(theme: Theme): void {
+  if (typeof document === 'undefined') return
   const root = document.documentElement
 
   // 移除所有主题类名
@@ -47,7 +63,6 @@ function applyTheme(theme: Theme): void {
   if (theme === 'dark') {
     root.classList.add('dark')
   } else {
-    // light 主题不需要添加 class，移除 dark 即可
     root.classList.remove('dark')
   }
 
@@ -92,17 +107,12 @@ export function createThemeStore(userConfig?: ThemeConfig): ThemeStore {
  * @param config 配置参数（传入时创建并 provide store，不传时 inject 现有 store）
  */
 export function useTheme(config?: ThemeConfig): ThemeStore {
-  // 不传参数时，inject 现有 store
   if (!config) {
     const store = inject<ThemeStore | undefined>(ThemeStoreKey, undefined)
     if (store) return store
   }
 
-  // 传入配置时，创建新 store
   const store = createThemeStore(config)
-
-  // provide store
   provide(ThemeStoreKey, store)
-
   return store
 }

@@ -1,4 +1,9 @@
-// eslint.config.ts
+/**
+ * @file ESLint 9 Flat Config 统一配置文件
+ * @description
+ * 整合 JS/TS、Vue 3 SFC、Perfectionist 属性排序、Prettier 冲突规避及自动导入声明。
+ */
+
 import js from '@eslint/js'
 import configPrettier from 'eslint-config-prettier'
 import perfectionist from 'eslint-plugin-perfectionist'

@@ -131,11 +131,15 @@ pinia.use(piniaPluginPersistedstate)
 在 Store 中启用：
 
 ```ts
-export const useUserStore = defineStore('user', () => {
-  // ...
-}, {
-  persist: true,  // 或自定义配置
-})
+export const useUserStore = defineStore(
+  'user',
+  () => {
+    // ...
+  },
+  {
+    persist: true, // 或自定义配置
+  },
+)
 ```
 
 ## 配置说明

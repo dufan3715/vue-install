@@ -22,4 +22,3 @@ definePage({ meta: { title: '404', hideLayout: true } })
   min-height: 100vh;
 }
 </style>
-

@@ -1,6 +1,19 @@
-import { createRouter, createWebHistory } from 'vue-router'
+/**
+ * @file Vue Router 路由配置
+ * @description
+ * 统一管理系统前端路由、页面导航守卫、权限拦截及 URL Token 解析注入。
+ * 在开启 unplugin-vue-router 时，底层 routes 将被自动文件路由系统接管。
+ *
+ * @example
+ * ```ts
+ * import router from '@/router'
+ * router.push('/home')
+ * ```
+ */
+
 import type { RouteRecordRaw } from 'vue-router'
-// import useUserStore from '@/store/useUserStore'
+import { createRouter, createWebHistory } from 'vue-router'
+
 import { getToken, setToken } from '@/utils/authToken'
 
 const routes: Array<RouteRecordRaw> = [
@@ -44,7 +57,7 @@ const router = createRouter({
 })
 
 router.beforeEach(async (to) => {
-  /* 清除地址栏token参数 */
+  /* 清除地址栏 token 参数并持久化 */
   if (typeof to.query.token === 'string') {
     setToken(to.query.token)
     delete to.query.token
@@ -52,7 +65,7 @@ router.beforeEach(async (to) => {
   }
 
   const token = getToken()
-  if (to.meta.authRequired && !token) {
+  if (to.meta?.authRequired && !token) {
     return {
       path: '/login',
       query: { redirect: encodeURIComponent(window.location.href) },

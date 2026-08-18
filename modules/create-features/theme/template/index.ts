@@ -1,3 +1,15 @@
+/**
+ * @file 主题切换模块入口
+ * @description
+ * 导出 useTheme Hook、ThemeProvider 组件、类型声明以及 Vue 插件安装方法。
+ *
+ * @example
+ * ```ts
+ * import themePlugin from '@/theme'
+ * app.use(themePlugin, { defaultTheme: 'dark' })
+ * ```
+ */
+
 import type { App } from 'vue'
 
 import type { ThemeConfig } from './theme.d'

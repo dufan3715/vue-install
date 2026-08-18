@@ -1,3 +1,10 @@
+/**
+ * @file 主题切换特性安装器
+ * @description
+ * 负责将 theme 模板复制到目标工程，在 main.ts 中注册 theme 插件，
+ * 并自动检测 Layout 与 Header 组件，完成 ThemeSwitcher 的 AST 注入与插槽替换。
+ */
+
 import fs from 'fs-extra'
 import path from 'path'
 import { fileURLToPath } from 'url'
@@ -6,7 +13,6 @@ import {
   addStatementBefore,
   hasSlot,
   modifyVueScriptAST,
-  modifyVueTemplateAST,
   replaceSlot,
 } from '../../../utils/tsMorphHelpers.js'
 
@@ -49,7 +55,6 @@ function detectUILibrary(targetDir) {
 
 /**
  * Theme 功能的集成点配置
- * 当 theme 安装后，检测并集成依赖 theme 的模块
  */
 const integrationPoints = {
   /**
@@ -175,11 +180,10 @@ export async function featureHandler(selected, targetDir) {
 
 /**
  * 运行 theme 功能的所有集成点
- * 供其他模块（如 layout）在安装后调用
  * @param {string} targetDir - 目标项目目录
  */
 export async function runIntegrations(targetDir) {
-  for (const [name, point] of Object.entries(integrationPoints)) {
+  for (const [, point] of Object.entries(integrationPoints)) {
     if (point.detect(targetDir)) {
       await point.integrate(targetDir)
     }

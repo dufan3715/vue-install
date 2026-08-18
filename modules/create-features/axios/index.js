@@ -1,3 +1,10 @@
+/**
+ * @file Axios 功能安装处理器
+ * @description
+ * 负责将 Axios 请求封装模板注入目标项目，并自动检测 UI 库（Ant Design Vue、Element Plus、Vant）、
+ * 路由（vue-router）与鉴权 Token（authToken）等关联模块，执行 AST 级的无缝联动集成。
+ */
+
 import fs from 'fs-extra'
 import path from 'path'
 import { fileURLToPath } from 'url'
@@ -101,13 +108,13 @@ function get401HandlerSnippet(hasRouter) {
  */
 function generateOnErrorBody(uiLibrary, hasRouter) {
   const notificationSnippet =
-    onErrorNotificationSnippets[uiLibrary] || 'console.log("error: ", error)'
+    onErrorNotificationSnippets[uiLibrary] || 'console.error("Request error:", error)'
 
   const handler401 = get401HandlerSnippet(hasRouter)
 
   return `{
     const { response, status } = error
-    const message = response?.data?.message || error.message
+    const message = response?.data?.message || error.message || '网络请求异常'
     if (status === 401 || response?.data?.code === 401) {
       cancelRequest()
       ${handler401}
@@ -117,14 +124,23 @@ function generateOnErrorBody(uiLibrary, hasRouter) {
 }
 
 /**
- * 生成 configRewrite 代码片段
+ * 生成 configRewrite 代码片段（保留调用方显式传入的 Authorization）
  * @returns {string} configRewrite 函数代码
  */
 function generateConfigRewriteSnippet() {
   return `(config) => {
     const token = getToken()
-    if (token && config.headers && !config.headers.Authorization) {
-      config.headers.setAuthorization(\`Bearer \${token}\`)
+    if (token && config.headers) {
+      const hasAuth =
+        Boolean(config.headers['Authorization']) ||
+        (typeof config.headers.get === 'function' && Boolean(config.headers.get('Authorization')))
+      if (!hasAuth) {
+        if (typeof config.headers.set === 'function') {
+          config.headers.set('Authorization', \`Bearer \${token}\`)
+        } else {
+          config.headers['Authorization'] = \`Bearer \${token}\`
+        }
+      }
     }
     return config
   }`
@@ -196,38 +212,29 @@ function updateRequestFile(targetDir) {
       const onErrorBody = generateOnErrorBody(uiLibrary, hasRouter)
 
       if (!onErrorProperty && onErrorBody) {
-        // 创建 onError 函数
         configObj.addPropertyAssignment({
           name: 'onError',
           initializer: `(error) => ${onErrorBody}`,
         })
       } else if (onErrorProperty && onErrorBody) {
-        // 检查 onError 是否为空函数或注释掉的代码
-        // 确保是 PropertyAssignment 类型
         if (onErrorProperty.getKind() === SyntaxKind.PropertyAssignment) {
           const onErrorInitializer = onErrorProperty.getInitializer()
           if (onErrorInitializer) {
             const onErrorText = onErrorInitializer.getText()
-            // 如果是空函数或只有注释，则替换
             if (
               onErrorText.includes('//') ||
               onErrorText.trim() === '() {}' ||
               onErrorText.trim() === '() => {}'
             ) {
               onErrorInitializer.replaceWithText(`(error) => ${onErrorBody}`)
-            } else {
-              // 检查是否有 uiLibrary 且需要添加 notificationSnippet
-              if (uiLibrary && onErrorNotificationSnippets[uiLibrary]) {
-                // 通过检查关键标识符来判断
-                const hasNotification =
-                  onErrorText.includes('notification.error') ||
-                  onErrorText.includes('ElNotification.error') ||
-                  onErrorText.includes('showToast')
+            } else if (uiLibrary && onErrorNotificationSnippets[uiLibrary]) {
+              const hasNotification =
+                onErrorText.includes('notification.error') ||
+                onErrorText.includes('ElNotification.error') ||
+                onErrorText.includes('showToast')
 
-                // 如果没有对应的 notification 代码，则替换整个函数体
-                if (!hasNotification) {
-                  onErrorInitializer.replaceWithText(`(error) => ${onErrorBody}`)
-                }
+              if (!hasNotification) {
+                onErrorInitializer.replaceWithText(`(error) => ${onErrorBody}`)
               }
             }
           }
@@ -242,16 +249,12 @@ function updateRequestFile(targetDir) {
             name: 'configRewrite',
             initializer: generateConfigRewriteSnippet(),
           })
-        } else {
-          // 确保是 PropertyAssignment 类型
-          if (configRewriteProperty.getKind() === SyntaxKind.PropertyAssignment) {
-            const configRewriteInitializer = configRewriteProperty.getInitializer()
-            if (configRewriteInitializer) {
-              const configRewriteText = configRewriteInitializer.getText()
-              // 如果是注释掉的，则启用
-              if (configRewriteText.includes('//')) {
-                configRewriteInitializer.replaceWithText(generateConfigRewriteSnippet())
-              }
+        } else if (configRewriteProperty.getKind() === SyntaxKind.PropertyAssignment) {
+          const configRewriteInitializer = configRewriteProperty.getInitializer()
+          if (configRewriteInitializer) {
+            const configRewriteText = configRewriteInitializer.getText()
+            if (configRewriteText.includes('//')) {
+              configRewriteInitializer.replaceWithText(generateConfigRewriteSnippet())
             }
           }
         }
@@ -269,7 +272,6 @@ function updateRequestFile(targetDir) {
  */
 export async function featureHandler(selected, targetDir) {
   if (!selected) {
-    // 如果未选择，删除 utils/request 目录（如果存在）
     const requestDir = path.join(targetDir, 'src/utils/request')
     if (fs.existsSync(requestDir)) {
       fs.removeSync(requestDir)
@@ -279,7 +281,6 @@ export async function featureHandler(selected, targetDir) {
       fs.removeSync(apiDir)
     }
 
-    // 从 utils/index.ts 中移除 request 导出
     const utilsIndexPath = path.join(targetDir, 'src/utils/index.ts')
     if (fs.existsSync(utilsIndexPath)) {
       const project = new Project()
@@ -293,7 +294,6 @@ export async function featureHandler(selected, targetDir) {
         }
       }
 
-      // 如果文件为空，删除它
       const remainingExports = sourceFile.getExportDeclarations()
       if (remainingExports.length === 0) {
         const statements = sourceFile.getStatements()
@@ -323,13 +323,12 @@ export async function featureHandler(selected, targetDir) {
   packageJson.dependencies['axios'] = `^${await getPackageVersion('axios', '1.13.2')}`
   fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
 
-  // 4. 检测并集成依赖
+  // 3. 检测并集成依赖
   updateRequestFile(targetDir)
 }
 
 /**
  * 运行 axios 功能的所有集成点
- * 供其他模块（如 UI 库、router）在安装后调用
  * @param {string} targetDir - 目标项目目录
  */
 export async function runIntegrations(targetDir) {

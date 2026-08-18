@@ -21,4 +21,3 @@ definePage({ meta: { hideLayout: true } })
   min-height: 100vh;
 }
 </style>
-

@@ -87,7 +87,13 @@ const menuClick: MenuProps['onClick'] = ({ key }) => {
     <Logo :collapsed="collapsed" style="height: 64px" />
 
     <!-- 菜单 -->
-    <a-menu v-model:selected-keys="selectedKeys" class="menu" mode="inline" :items="menuItems" @click="menuClick" />
+    <a-menu
+      v-model:selected-keys="selectedKeys"
+      class="menu"
+      mode="inline"
+      :items="menuItems"
+      @click="menuClick"
+    />
   </div>
 </template>
 

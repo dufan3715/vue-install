@@ -1,3 +1,9 @@
+/**
+ * @file Sass/SCSS 预处理器安装器
+ * @description
+ * 负责在目标项目中安装 sass 依赖，并配置 stylelint-config-standard-scss 及 Tailwind 兼容规则。
+ */
+
 import fs from 'fs-extra'
 import path from 'path'
 import { Project, SyntaxKind } from 'ts-morph'
@@ -28,18 +34,14 @@ export async function featureHandler(selected, targetDir) {
       checkDuplicate: (text) => text.includes('stylelint-config-standard-scss'),
     })
 
-    const packageJson = fs.readJsonSync(packageJsonPath)
     const hasTailwindcss =
-      packageJson.dependencies?.tailwindcss ||
-      packageJson.devDependencies?.tailwindcss
+      packageJson.dependencies?.tailwindcss || packageJson.devDependencies?.tailwindcss
 
     if (hasTailwindcss) {
       const project = new Project()
       const sourceFile = project.addSourceFileAtPath(stylelintConfigPath)
 
-      const objectLiterals = sourceFile.getDescendantsOfKind(
-        SyntaxKind.ObjectLiteralExpression,
-      )
+      const objectLiterals = sourceFile.getDescendantsOfKind(SyntaxKind.ObjectLiteralExpression)
       const configObject = objectLiterals[0]
 
       if (configObject) {
@@ -47,10 +49,7 @@ export async function featureHandler(selected, targetDir) {
 
         if (rulesProperty) {
           const rulesObject = rulesProperty.getInitializer()
-          if (
-            rulesObject &&
-            rulesObject.getKind() === SyntaxKind.ObjectLiteralExpression
-          ) {
+          if (rulesObject && rulesObject.getKind() === SyntaxKind.ObjectLiteralExpression) {
             const atRuleNoUnknownConfig = `[
     true,
     {
@@ -78,9 +77,7 @@ export async function featureHandler(selected, targetDir) {
               })
             }
 
-            const existingScssRule = rulesObject.getProperty(
-              "'scss/at-rule-no-unknown'",
-            )
+            const existingScssRule = rulesObject.getProperty("'scss/at-rule-no-unknown'")
             if (!existingScssRule) {
               rulesObject.addPropertyAssignment({
                 name: "'scss/at-rule-no-unknown'",
@@ -97,4 +94,3 @@ export async function featureHandler(selected, targetDir) {
 }
 
 export default featureHandler
-

@@ -89,7 +89,7 @@ export async function featureHandler(selected, targetDir) {
       if (axiosModule.runIntegrations) {
         await axiosModule.runIntegrations(targetDir)
       }
-    } catch (error) {
+    } catch (_error) {
       // 如果导入失败，忽略错误（axios 可能未安装）
     }
   }

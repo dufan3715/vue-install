@@ -1,3 +1,10 @@
+/**
+ * @file Tailwind CSS 特性安装器
+ * @description
+ * 负责安装 Tailwind CSS v4 及 @tailwindcss/vite 插件，
+ * 自动配置 Vite 插件链、Prettier 排序插件、Stylelint 兼容规则以及主样式文件入口。
+ */
+
 import fs from 'fs-extra'
 import path from 'path'
 import { Project, SyntaxKind } from 'ts-morph'
@@ -8,6 +15,8 @@ import { addArrayElement, addImport } from '../../../utils/tsMorphHelpers.js'
  * Tailwind CSS 功能处理器
  * @param {boolean} selected - 是否选择启用此功能
  * @param {string} targetDir - 目标项目目录
+ * @param {object} options - 选项
+ * @param {string} [options.linter='oxc'] - 选择的代码检查方案
  */
 export async function featureHandler(selected, targetDir, options = {}) {
   if (!selected) return
@@ -28,16 +37,18 @@ export async function featureHandler(selected, targetDir, options = {}) {
   fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
 
   const viteConfigPath = path.join(targetDir, 'vite.config.ts')
-  addImport(viteConfigPath, {
-    defaultImport: 'tailwindcss',
-    moduleSpecifier: '@tailwindcss/vite',
-  })
-  addArrayElement(viteConfigPath, {
-    arrayPath: 'plugins',
-    element: 'tailwindcss()',
-    position: 'end',
-    checkDuplicate: (text) => text.includes('tailwindcss()'),
-  })
+  if (fs.existsSync(viteConfigPath)) {
+    addImport(viteConfigPath, {
+      defaultImport: 'tailwindcss',
+      moduleSpecifier: '@tailwindcss/vite',
+    })
+    addArrayElement(viteConfigPath, {
+      arrayPath: 'plugins',
+      element: 'tailwindcss()',
+      position: 'end',
+      checkDuplicate: (text) => text.includes('tailwindcss()'),
+    })
+  }
 
   if (linter === 'eslint') {
     const prettierPath = path.join(targetDir, 'prettier.config.js')
@@ -118,11 +129,23 @@ export async function featureHandler(selected, targetDir, options = {}) {
     }
   }
 
-  const mainCssPath = path.join(targetDir, 'src/assets/styles/main.css')
+  // 兼容寻找主样式文件路径
+  let mainCssPath = path.join(targetDir, 'src/assets/styles/main.css')
+  let isNewlyCreated = false
+  if (!fs.existsSync(mainCssPath)) {
+    const styleCssPath = path.join(targetDir, 'src/style.css')
+    if (fs.existsSync(styleCssPath)) {
+      mainCssPath = styleCssPath
+    } else {
+      fs.ensureDirSync(path.dirname(mainCssPath))
+      fs.writeFileSync(mainCssPath, '')
+      isNewlyCreated = true
+    }
+  }
+
   let mainCss = fs.readFileSync(mainCssPath, 'utf-8')
 
   if (!mainCss.includes("@import 'tailwindcss'")) {
-    // 移除 CSS 重置，因为 Tailwind CSS 会处理这些
     mainCss = mainCss.replace(/\*,\s*\*::before,\s*\*::after\s*\{\s*[\s\S]*?\}/g, '')
 
     mainCss = `@import 'tailwindcss';
@@ -141,9 +164,19 @@ export async function featureHandler(selected, targetDir, options = {}) {
 }
 
 ${mainCss}`
+
+    fs.writeFileSync(mainCssPath, mainCss)
   }
 
-  fs.writeFileSync(mainCssPath, mainCss)
+  // 若新建了样式文件，确认 main.ts 中导入了该文件
+  if (isNewlyCreated) {
+    const mainTsPath = path.join(targetDir, 'src/main.ts')
+    if (fs.existsSync(mainTsPath)) {
+      addImport(mainTsPath, {
+        moduleSpecifier: './assets/styles/main.css',
+      })
+    }
+  }
 }
 
 export default featureHandler

@@ -1,3 +1,10 @@
+/**
+ * @file 国际化 (vue-i18n) 特性安装器
+ * @description
+ * 负责复制 i18n 模板、安装依赖、配置 vite.config.ts 自动导入、
+ * 在 main.ts 挂载插件，以及与 Layout 和 Header 进行 LocaleSwitcher 组件的自动集成。
+ */
+
 import fs from 'fs-extra'
 import path from 'path'
 import { fileURLToPath } from 'url'
@@ -50,7 +57,6 @@ function detectUILibrary(targetDir) {
 
 /**
  * i18n 功能的集成点配置
- * 当 i18n 安装后，检测并集成依赖 i18n 的模块
  */
 const integrationPoints = {
   /**
@@ -65,14 +71,12 @@ const integrationPoints = {
       // Header.vue 注入 LocaleSwitcher
       const headerPath = path.join(targetDir, 'src/components/Layout/Header.vue')
       if (fs.existsSync(headerPath) && hasSlot(headerPath, 'i18n', 'LocaleSwitcher')) {
-        // AST: 添加 LocaleSwitcher import
         modifyVueScriptAST(headerPath, (sourceFile) => {
           const hasImport = sourceFile.getImportDeclarations().some((imp) => {
             return imp.getModuleSpecifierValue() === '@/components/LocaleSwitcher/index.vue'
           })
 
           if (!hasImport) {
-            // 直接使用 ts-morph API 添加 import
             sourceFile.addImportDeclaration({
               defaultImport: 'LocaleSwitcher',
               moduleSpecifier: '@/components/LocaleSwitcher/index.vue',
@@ -96,8 +100,6 @@ const integrationPoints = {
       }
     },
   },
-
-  // 未来扩展：其他依赖 i18n 的模块
 }
 
 /**
@@ -107,7 +109,6 @@ const integrationPoints = {
  */
 export async function featureHandler(selected, targetDir) {
   if (!selected) {
-    // 如果未选择，删除 i18n 目录（如果存在）
     fs.removeSync(path.join(targetDir, 'src/i18n'))
     return
   }
@@ -125,29 +126,34 @@ export async function featureHandler(selected, targetDir) {
 
   // 3. 修改 vite.config.ts - 添加 AutoImport
   const viteConfigPath = path.join(targetDir, 'vite.config.ts')
-  addArrayElement(viteConfigPath, {
-    arrayPath: 'AutoImport.imports',
-    element: "'vue-i18n'",
-    position: 'end',
-    checkDuplicate: (text) => text.includes("'vue-i18n'"),
-  })
+  if (fs.existsSync(viteConfigPath)) {
+    addArrayElement(viteConfigPath, {
+      arrayPath: 'AutoImport.imports',
+      element: "'vue-i18n'",
+      position: 'end',
+      checkDuplicate: (text) => text.includes("'vue-i18n'"),
+    })
+  }
 
   // 4. 修改 main.ts - 添加 i18n 插件
   const mainTsPath = path.join(targetDir, 'src/main.ts')
-  addImport(mainTsPath, {
-    defaultImport: 'i18n',
-    moduleSpecifier: '@/i18n',
-  })
-  addStatementBefore(mainTsPath, {
-    targetPattern: 'app.mount(',
-    newStatement: 'app.use(i18n)',
-    targetType: 'call',
-  })
+  if (fs.existsSync(mainTsPath)) {
+    addImport(mainTsPath, {
+      defaultImport: 'i18n',
+      moduleSpecifier: '@/i18n',
+    })
+    addStatementBefore(mainTsPath, {
+      targetPattern: 'app.mount(',
+      newStatement: 'app.use(i18n)',
+      targetType: 'call',
+    })
+  }
 
   // 5. 添加 VSCode i18n-ally 扩展推荐
   const vscodeExtensionsPath = path.join(targetDir, '.vscode/extensions.json')
   if (fs.existsSync(vscodeExtensionsPath)) {
     const vscodeExtensions = fs.readJsonSync(vscodeExtensionsPath)
+    vscodeExtensions.recommendations = vscodeExtensions.recommendations || []
     if (!vscodeExtensions.recommendations.includes('lokalise.i18n-ally')) {
       vscodeExtensions.recommendations.push('lokalise.i18n-ally')
       fs.writeJsonSync(vscodeExtensionsPath, vscodeExtensions, { spaces: 2 })
@@ -160,11 +166,10 @@ export async function featureHandler(selected, targetDir) {
 
 /**
  * 运行 i18n 功能的所有集成点
- * 供其他模块（如 layout）在安装后调用
  * @param {string} targetDir - 目标项目目录
  */
 export async function runIntegrations(targetDir) {
-  for (const [name, point] of Object.entries(integrationPoints)) {
+  for (const [, point] of Object.entries(integrationPoints)) {
     if (point.detect(targetDir)) {
       await point.integrate(targetDir)
     }

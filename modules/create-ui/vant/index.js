@@ -133,10 +133,7 @@ export async function featureHandler(selected, targetDir) {
         '',
       ].join('\n')
       // 插入到 :root:root 块之后
-      vantCssContent = vantCssContent.replace(
-        /(:root:root\s*\{[^}]*\}\s*)/,
-        `$1${rootFontSizeCss}`,
-      )
+      vantCssContent = vantCssContent.replace(/(:root:root\s*\{[^}]*\}\s*)/, `$1${rootFontSizeCss}`)
     } else {
       // 移除原有的 layer 注解 import，退回普通的 Vant css 按需引入
       vantCssContent = vantCssContent.replace(
@@ -240,15 +237,16 @@ export async function featureHandler(selected, targetDir) {
 
   sourceFile.saveSync()
 
-  // 6. 检测并集成 axios（如果已安装）
-  const requestPath = path.join(targetDir, 'src/utils/request/index.ts')
-  if (fs.existsSync(requestPath)) {
+  // 6. 检测并集成 axios（兼容目录与单文件形式）
+  const requestIndexPath = path.join(targetDir, 'src/utils/request/index.ts')
+  const requestFilePath = path.join(targetDir, 'src/utils/request.ts')
+  if (fs.existsSync(requestIndexPath) || fs.existsSync(requestFilePath)) {
     try {
       const axiosModule = await import('../../create-features/axios/index.js')
       if (axiosModule.runIntegrations) {
         await axiosModule.runIntegrations(targetDir)
       }
-    } catch (error) {
+    } catch (_error) {
       // 如果导入失败，忽略错误（axios 可能未安装）
     }
   }

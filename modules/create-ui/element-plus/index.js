@@ -121,16 +121,17 @@ export async function featureHandler(selected, targetDir) {
     fs.writeFileSync(mainCssPath, mainCss)
   }
 
-  // 4. 检测并集成 axios（如果已安装）
-  const requestPath = path.join(targetDir, 'src/utils/request/index.ts')
-  if (fs.existsSync(requestPath)) {
+  // 4. 检测并集成 axios（兼容目录与单文件形式）
+  const requestIndexPath = path.join(targetDir, 'src/utils/request/index.ts')
+  const requestFilePath = path.join(targetDir, 'src/utils/request.ts')
+  if (fs.existsSync(requestIndexPath) || fs.existsSync(requestFilePath)) {
     try {
       const axiosModule = await import('../../create-features/axios/index.js')
       if (axiosModule.runIntegrations) {
         await axiosModule.runIntegrations(targetDir)
       }
-    } catch (error) {
-      // 如果导入失败，忽略错误（axios 可能未安装）
+    } catch (_error) {
+      // 忽略未安装错误
     }
   }
 }

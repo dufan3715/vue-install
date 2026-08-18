@@ -1,3 +1,8 @@
+/**
+ * @file 主题模块类型声明
+ * @description 定义主题名称、配置项及 ThemeStore 的 TypeScript 接口。
+ */
+
 import type { Ref } from 'vue'
 
 /**
@@ -36,11 +41,11 @@ export interface ThemeOption {
  */
 export interface ThemeStore {
   /**
-   * 当前主题
+   * 当前主题响应式引用
    */
   theme: Ref<Theme>
   /**
-   * 设置主题
+   * 设置主题方法
    */
   setTheme: (theme: Theme) => void
   /**

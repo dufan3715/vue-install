@@ -17,4 +17,3 @@ definePage({ meta: { title: '关于' } })
   padding: 20px;
 }
 </style>
-
