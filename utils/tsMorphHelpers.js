@@ -1,7 +1,39 @@
 import { parse as parseTemplate } from '@vue/compiler-dom'
 import { parse } from '@vue/compiler-sfc'
 import fs from 'fs-extra'
-import { Project, SyntaxKind } from 'ts-morph'
+import path from 'path'
+import { Project, QuoteKind, SyntaxKind } from 'ts-morph'
+
+/**
+ * 创建统一配置的 ts-morph Project 实例
+ * 使用单引号 + 尾逗号，与项目 prettier/oxfmt 格式化规则保持一致
+ * @param {object} [options] - 额外的 Project 配置
+ * @returns {Project}
+ */
+export function createProject(options = {}) {
+  return new Project({
+    manipulationSettings: {
+      // 单引号 + 尾逗号与项目 prettier/oxfmt 风格一致；
+      // 注：ts-morph 27 的 AST 插入固定带分号（formatCodeSettings 不透传 semicolons），
+      // 分号差异由生成项目的 lint:fix/oxfmt 归一
+      quoteKind: QuoteKind.Single,
+      useTrailingCommas: true,
+    },
+    ...options,
+  })
+}
+
+/**
+ * 原子写入：先写入同目录临时文件，再 rename 覆盖目标文件
+ * @param {string} filePath - 目标文件路径
+ * @param {string} content - 要写入的内容
+ */
+export function atomicWriteFileSync(filePath, content) {
+  const dir = path.dirname(filePath)
+  const tmpPath = path.join(dir, `.${path.basename(filePath)}.vue-install-tmp`)
+  fs.writeFileSync(tmpPath, content)
+  fs.renameSync(tmpPath, filePath)
+}
 
 /**
  * 使用ts-morph添加import语句的辅助函数
@@ -13,7 +45,7 @@ import { Project, SyntaxKind } from 'ts-morph'
  * @param {string} importDeclaration.moduleSpecifier - 模块路径
  */
 export function addImport(filePath, importDeclaration) {
-  const project = new Project()
+  const project = createProject()
   const sourceFile = project.addSourceFileAtPath(filePath)
 
   // 检查是否已经存在相同的import
@@ -23,8 +55,20 @@ export function addImport(filePath, importDeclaration) {
   })
 
   if (existingImport) {
-    // 如果存在相同的import，检查是否需要合并命名导入
-    if (importDeclaration.namedImports && existingImport.getNamedImports) {
+    // type-only import 不能合并值导入（编译报错），需新建普通 import
+    if (existingImport.isTypeOnly()) {
+      sourceFile.addImportDeclaration({
+        moduleSpecifier: importDeclaration.moduleSpecifier,
+        ...(importDeclaration.defaultImport
+          ? { defaultImport: importDeclaration.defaultImport }
+          : {}),
+        ...(importDeclaration.namedImports ? { namedImports: importDeclaration.namedImports } : {}),
+        ...(importDeclaration.namespaceImport
+          ? { namespaceImport: importDeclaration.namespaceImport }
+          : {}),
+      })
+    } else if (importDeclaration.namedImports) {
+      // 如果存在相同的import，合并命名导入
       const existingNamedImports = existingImport.getNamedImports().map((ni) => ni.getName())
       const newNamedImports = importDeclaration.namedImports.filter(
         (ni) => !existingNamedImports.includes(ni),
@@ -68,7 +112,7 @@ export function addImport(filePath, importDeclaration) {
  * @param {boolean} [importDeclaration.sideEffect] - 是否为side effect import
  */
 export function removeImport(filePath, importDeclaration) {
-  const project = new Project()
+  const project = createProject()
   const sourceFile = project.addSourceFileAtPath(filePath)
 
   const importDeclarations = sourceFile.getImportDeclarations()
@@ -101,7 +145,7 @@ export function removeImport(filePath, importDeclaration) {
           }
         }
       } else if (importDeclaration.namedImports) {
-        // 移除命名导入 - 获取所有导入名称，避免在循环中调用getName()
+        // 移除命名导入 - 批量获取当前节点下的所有导入名称
         const namedImports = imp.getNamedImports()
         const importsToRemove = importDeclaration.namedImports
 
@@ -132,10 +176,8 @@ export function removeImport(filePath, importDeclaration) {
           }
         }
       } else if (importDeclaration.namespaceImport) {
-        // 移除命名空间导入
-        if (
-          imp.getNamespaceImport()?.getText() === `import * as ${importDeclaration.namespaceImport}`
-        ) {
+        // 移除命名空间导入（getName 返回命名空间名，不含 "import * as" 前缀）
+        if (imp.getNamespaceImport()?.getName() === importDeclaration.namespaceImport) {
           if (!imp.getDefaultImport() && imp.getNamedImports().length === 0) {
             // 如果只有命名空间导入，移除整个import声明
             shouldRemoveImport = true
@@ -165,7 +207,7 @@ export function removeImport(filePath, importDeclaration) {
  * @param {string} [options.targetType] - 目标语句类型：'call'（函数调用）、'statement'（语句）
  */
 export function addStatementBefore(filePath, options) {
-  const project = new Project()
+  const project = createProject()
   const sourceFile = project.addSourceFileAtPath(filePath)
 
   const { targetPattern, newStatement, targetType = 'call' } = options
@@ -197,6 +239,13 @@ export function addStatementBefore(filePath, options) {
       const text = stmt.getText()
       return text.includes(targetPattern)
     })
+  }
+
+  // 幂等守卫：newStatement 已存在时跳过插入
+  const normalizedStatement = newStatement.trim().replace(/;$/, '')
+  const alreadyExists = sourceFile.getFullText().includes(normalizedStatement)
+  if (alreadyExists) {
+    return
   }
 
   if (targetStatement) {
@@ -303,7 +352,7 @@ function findNestedProperty(sourceFile, propertyPath) {
  * @param {string} [options.position] - 对于数组：'start' 或 'end'，用于添加元素
  */
 export function modifyObjectProperty(filePath, options) {
-  const project = new Project()
+  const project = createProject()
   const sourceFile = project.addSourceFileAtPath(filePath)
 
   const { propertyPath, value, position } = options
@@ -311,8 +360,17 @@ export function modifyObjectProperty(filePath, options) {
   const result = findNestedProperty(sourceFile, propertyPath)
 
   if (result) {
-    const { property, parent } = result
-    const initializer = property.getInitializer()
+    const { property } = result
+
+    // property 可能是 MethodDeclaration/GetAccessorDeclaration/ShorthandPropertyAssignment 等类型，
+    // 它们没有 getInitializer；仅 PropertyAssignment/ArrayLiteralExpression 可安全取值
+    const isPropertyAssignment = property.getKind() === SyntaxKind.PropertyAssignment
+    const isArrayLiteral = property.getKind() === SyntaxKind.ArrayLiteralExpression
+    if (!isPropertyAssignment && !isArrayLiteral) {
+      return // 目标属性类型不支持修改，静默跳过避免 TypeError
+    }
+
+    const initializer = isPropertyAssignment ? property.getInitializer() : property
 
     if (initializer && initializer.getKind() === SyntaxKind.ArrayLiteralExpression) {
       // 处理数组属性
@@ -359,6 +417,13 @@ export function modifyObjectProperty(filePath, options) {
   }
 
   // 如果找不到属性，尝试创建它
+  // JSON.stringify 对函数返回 undefined（会导致 ts-morph 抛错），非字符串值统一转 String
+  const fallbackInitializer = (val) => {
+    if (typeof val === 'string') return position ? `[${val}]` : val
+    const stringified = JSON.stringify(val)
+    return stringified === undefined ? String(val) : stringified
+  }
+
   const parts = propertyPath.split('.')
   if (parts.length > 1) {
     // 嵌套路径，需要在函数调用参数中创建
@@ -369,8 +434,7 @@ export function modifyObjectProperty(filePath, options) {
     if (callArgObj) {
       callArgObj.addPropertyAssignment({
         name: propertyName,
-        initializer:
-          typeof value === 'string' ? (position ? `[${value}]` : value) : JSON.stringify(value),
+        initializer: fallbackInitializer(value),
       })
       sourceFile.saveSync()
     }
@@ -381,67 +445,11 @@ export function modifyObjectProperty(filePath, options) {
     if (firstObjectLiteral) {
       firstObjectLiteral.addPropertyAssignment({
         name: propertyPath,
-        initializer:
-          typeof value === 'string' ? (position ? `[${value}]` : value) : JSON.stringify(value),
+        initializer: fallbackInitializer(value),
       })
       sourceFile.saveSync()
     }
   }
-}
-
-/**
- * 删除导出声明
- * @param {string} filePath - 文件路径
- * @param {object} options - 选项对象
- * @param {string} options.exportName - 导出名称（变量名或函数名）
- * @param {string} [options.exportType] - 导出类型：'const'、'function'、'default'
- */
-export function removeExportDeclaration(filePath, options) {
-  const project = new Project()
-  const sourceFile = project.addSourceFileAtPath(filePath)
-
-  const { exportName, exportType } = options
-
-  // 查找所有导出声明
-  const exportDeclarations = sourceFile.getExportedDeclarations()
-
-  for (const [name, declarations] of exportDeclarations.entries()) {
-    if (name === exportName) {
-      for (const declaration of declarations) {
-        // 检查导出类型
-        if (exportType) {
-          const kind = declaration.getKindName()
-          if (kind.toLowerCase().includes(exportType.toLowerCase())) {
-            declaration.remove()
-          }
-        } else {
-          declaration.remove()
-        }
-      }
-    }
-  }
-
-  // 也查找变量声明
-  const variableStatements = sourceFile.getVariableStatements()
-  for (const stmt of variableStatements) {
-    const declarations = stmt.getDeclarationList().getDeclarations()
-    for (const decl of declarations) {
-      if (decl.getName() === exportName) {
-        // 检查是否是导出
-        if (stmt.hasExportKeyword()) {
-          // 如果只有这一个声明，删除整个语句
-          if (declarations.length === 1) {
-            stmt.remove()
-          } else {
-            // 否则只删除这个声明
-            decl.remove()
-          }
-        }
-      }
-    }
-  }
-
-  sourceFile.saveSync()
 }
 
 /**
@@ -453,7 +461,7 @@ export function removeExportDeclaration(filePath, options) {
  * @param {boolean} [options.exportedOnly=false] - 是否只删除导出的
  */
 export function removeDeclaration(filePath, options) {
-  const project = new Project()
+  const project = createProject()
   const sourceFile = project.addSourceFileAtPath(filePath)
 
   const { name, type, exportedOnly = false } = options
@@ -502,7 +510,7 @@ export function removeDeclaration(filePath, options) {
  * @param {string} [options.checkDuplicate] - 检查重复的函数，接收元素文本，返回是否匹配
  */
 export function addArrayElement(filePath, options) {
-  const project = new Project()
+  const project = createProject()
   const sourceFile = project.addSourceFileAtPath(filePath)
 
   const { arrayPath, element, position = 'end', checkDuplicate } = options
@@ -541,7 +549,9 @@ export function addArrayElement(filePath, options) {
   } else if (position === 'end') {
     arrayLiteral.addElements([element])
   } else if (typeof position === 'number') {
-    arrayLiteral.insertElements(position, [element])
+    // 越界索引会让 ts-morph 抛 InvalidOperationError 中断整个安装，钳制到合法范围
+    const safeIndex = Math.max(0, Math.min(position, elements.length))
+    arrayLiteral.insertElements(safeIndex, [element])
   } else if (typeof position === 'string' && position.startsWith('before:')) {
     const targetElement = position.substring(7)
     const index = elements.findIndex((el) => el.getText().includes(targetElement))
@@ -574,7 +584,7 @@ export function addArrayElement(filePath, options) {
  * @param {boolean} [options.removeAll=false] - 是否移除所有匹配的元素
  */
 export function removeArrayElement(filePath, options) {
-  const project = new Project()
+  const project = createProject()
   const sourceFile = project.addSourceFileAtPath(filePath)
 
   const { arrayPath, element, removeAll = false } = options
@@ -605,8 +615,14 @@ export function removeArrayElement(filePath, options) {
       ? element
       : (text) => {
           if (typeof element === 'string') {
-            // 支持部分匹配（检查元素是否包含目标字符串）
-            return text.includes(element) || element.includes(text.trim())
+            // 默认精确匹配（规范化引号与空白）；
+            // 双向 includes 会把删 "'vue'" 误伤成 "'vue-router'"，故改为显式开启
+            const normalized = text.trim().replace(/^['"]|['"]$/g, '')
+            const target = element.trim().replace(/^['"]|['"]$/g, '')
+            if (options?.partialMatch) {
+              return normalized.includes(target) || target.includes(normalized)
+            }
+            return normalized === target
           }
           return text === element
         }
@@ -632,74 +648,6 @@ export function removeArrayElement(filePath, options) {
 }
 
 /**
- * 解析 Vue 文件，提取各部分
- * @param {string} filePath - Vue 文件路径
- * @returns {object} 包含 script、template、style 和 customBlocks 的对象
- */
-export function parseVueFile(filePath) {
-  const content = fs.readFileSync(filePath, 'utf-8')
-  const { descriptor } = parse(content, {
-    filename: filePath,
-  })
-
-  return {
-    script: descriptor.script || descriptor.scriptSetup,
-    scriptSetup: descriptor.scriptSetup,
-    template: descriptor.template,
-    styles: descriptor.styles,
-    customBlocks: descriptor.customBlocks,
-    originalContent: content,
-  }
-}
-
-/**
- * 修改 Vue 文件的 <script> 部分
- * @param {string} filePath - Vue 文件路径
- * @param {function} modifier - 修改函数，接收 script 内容，返回修改后的内容
- */
-export function modifyVueScript(filePath, modifier) {
-  const content = fs.readFileSync(filePath, 'utf-8')
-  const { descriptor } = parse(content, {
-    filename: filePath,
-  })
-
-  const scriptBlock = descriptor.script || descriptor.scriptSetup
-  if (!scriptBlock) {
-    throw new Error('Vue file does not have a script block')
-  }
-
-  // 获取 script 内容
-  const scriptContent = scriptBlock.content
-
-  // 应用修改
-  const modifiedContent = modifier(scriptContent)
-
-  // 重新组装文件
-  const parts = []
-  const startTag = scriptBlock.loc.start.offset
-  const endTag = scriptBlock.loc.end.offset
-
-  // 添加 script 之前的内容
-  parts.push(content.substring(0, startTag))
-
-  // 添加修改后的 script
-  const scriptTag = scriptBlock.setup
-    ? `<script setup lang="${scriptBlock.lang || ''}">`
-    : `<script lang="${scriptBlock.lang || ''}">`
-  parts.push(scriptTag)
-  parts.push('\n')
-  parts.push(modifiedContent)
-  parts.push('\n')
-  parts.push('</script>')
-
-  // 添加 script 之后的内容
-  parts.push(content.substring(endTag))
-
-  // 写回文件
-  fs.writeFileSync(filePath, parts.join(''))
-}
-
-/**
  * 修改 Vue 文件 script 中的代码（AST 方式）
  * @param {string} filePath - Vue 文件路径
  * @param {function} astModifier - AST 修改函数，接收 SourceFile 对象，直接修改
@@ -721,7 +669,7 @@ export function modifyVueScriptAST(filePath, astModifier) {
     const templateMatch = content.match(/<template/)
     if (templateMatch && templateMatch.index !== undefined) {
       const insertPos = templateMatch.index
-      const project = new Project({ useInMemoryFileSystem: true })
+      const project = createProject({ useInMemoryFileSystem: true })
       const sourceFile = project.createSourceFile('temp.ts', '')
 
       // 执行 AST 修改
@@ -735,7 +683,7 @@ export function modifyVueScriptAST(filePath, astModifier) {
         '\n</script>\n\n' +
         content.substring(insertPos)
 
-      fs.writeFileSync(filePath, newContent)
+      atomicWriteFileSync(filePath, newContent)
       return
     }
     throw new Error('Vue file does not have a script block and cannot add one')
@@ -757,8 +705,9 @@ export function modifyVueScriptAST(filePath, astModifier) {
   }
 
   // 创建 ts-morph 项目处理 script 内容
-  const project = new Project({ useInMemoryFileSystem: true })
-  const sourceFile = project.createSourceFile('temp.ts', scriptContent.trim() ? scriptContent : '')
+  const project = createProject({ useInMemoryFileSystem: true })
+  // 去掉 scriptContent 的首部换行再交给 ts-morph，保证回写时可做纯区间替换
+  const sourceFile = project.createSourceFile('temp.ts', scriptContent.replace(/^\r?\n/, ''))
 
   // 执行 AST 修改
   astModifier(sourceFile)
@@ -766,13 +715,15 @@ export function modifyVueScriptAST(filePath, astModifier) {
   // 获取修改后的内容
   const modifiedScript = sourceFile.getFullText()
 
+  // 纯区间替换：scriptContent 首部的换行在上方已剥离，这里统一以单个换行开头，
+  // 修复此前「手动补 \n + 原文自带换行」导致每次调用累积一个空行的问题（幂等性）
   const newContent =
     content.substring(0, contentStart) + // 保留原有 <script...> 标签
     '\n' +
     modifiedScript + // 替换为修改后的内容
     content.substring(contentEnd) // 保留原有 </script> 标签及之后内容
 
-  fs.writeFileSync(filePath, newContent)
+  atomicWriteFileSync(filePath, newContent)
 }
 
 /**
@@ -828,53 +779,6 @@ export function findTemplateNode(node, tagName) {
     }
   }
   return null
-}
-
-/**
- * 将修改后的 Vue 文件各部分写回文件
- * @param {string} filePath - Vue 文件路径
- * @param {object} parts - 包含 script、template、styles 的对象
- */
-export function writeVueFile(filePath, parts) {
-  const blocks = []
-
-  // 添加 script
-  if (parts.script) {
-    const { content, setup = false, lang = 'ts' } = parts.script
-    const tag = setup ? `<script setup lang="${lang}">` : `<script lang="${lang}">`
-    blocks.push(tag)
-    blocks.push('\n')
-    blocks.push(content)
-    blocks.push('\n')
-    blocks.push('</script>')
-    blocks.push('\n')
-  }
-
-  // 添加 template
-  if (parts.template) {
-    const { content, lang = '' } = parts.template
-    blocks.push(`<template${lang ? ` lang="${lang}"` : ''}>`)
-    blocks.push('\n')
-    blocks.push(content)
-    blocks.push('\n')
-    blocks.push('</template>')
-    blocks.push('\n')
-  }
-
-  // 添加 styles
-  if (parts.styles && Array.isArray(parts.styles)) {
-    for (const style of parts.styles) {
-      const { content, scoped = false, lang = 'css' } = style
-      blocks.push(`<style${scoped ? ' scoped' : ''} lang="${lang}">`)
-      blocks.push('\n')
-      blocks.push(content)
-      blocks.push('\n')
-      blocks.push('</style>')
-      blocks.push('\n')
-    }
-  }
-
-  fs.writeFileSync(filePath, blocks.join(''))
 }
 
 /**

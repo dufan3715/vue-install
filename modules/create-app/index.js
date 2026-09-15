@@ -7,6 +7,8 @@ import ora from 'ora'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { getCliInfo, getPackageVersion } from '../../utils/packageHelpers.js'
+import { generateAgentsMd, installSkillDoc } from '../../utils/agentDocs.js'
+import { rewriteAntdvImportsForAntdvNext } from '../../utils/antdvNextAdapter.js'
 import { featureHandler as axiosFeatureHandler } from '../create-features/axios/index.js'
 import { featureHandler as lessFeatureHandler } from '../create-features/less/index.js'
 import { featureHandler as piniaFeatureHandler } from '../create-features/pinia/index.js'
@@ -100,7 +102,15 @@ function generateAppReadme(projectName, answers, targetDir) {
 
   const selectedFeatureNames = baseFeatures.map((f) => featureMap[f] || f)
   const selectedStyleNames = styleTools.map((s) => styleMap[s] || s)
-  const selectedUINames = uiLibraries.length > 0 ? uiLibraries : []
+  // UI 库向导是单选（字符串），兼容旧 checkbox 数组形态
+  const selectedUIs = Array.isArray(uiLibraries) ? uiLibraries : uiLibraries ? [uiLibraries] : []
+  const uiLibNameMap = {
+    'ant-design-vue': 'Ant Design Vue',
+    'antdv-next': 'Antdv Next',
+    'element-plus': 'Element Plus',
+    vant: 'Vant',
+  }
+  const selectedUINames = selectedUIs.map((ui) => uiLibNameMap[ui] || ui)
 
   const featuresSection = [
     `- **核心框架**：Vue 3 + TypeScript + Vite`,
@@ -152,7 +162,7 @@ const createFeatureConfig = () => {
       condition: null,
       inputValidation: (value) => {
         if (!value.trim()) return '项目名称不能为空'
-        if (!/^[a-zA-Z0-9_-]+$/.test(value)) return '项目名称只能包含中英文、数字、下划线'
+        if (!/^[a-zA-Z0-9_-]+$/.test(value)) return '项目名称只能包含字母、数字、下划线和连字符'
         if (fs.existsSync(path.join(process.cwd(), value))) return '项目目录已存在，请换个项目名称'
         return true
       },
@@ -237,17 +247,23 @@ const createFeatureConfig = () => {
       ],
       defaultChecked: ['tailwindcss'],
       condition: null,
+      // Less 与 Sass 的 stylelint 预设互相冲突，不允许同时选择
+      validate: (selected) =>
+        selected.includes('less') && selected.includes('sass')
+          ? 'Less 与 Sass 的 stylelint 预设互相冲突，只能二选一'
+          : true,
       checkboxTheme: globalThemes.checkboxTheme,
     },
     {
       title: 'UI组件库',
-      description: '选择Vue UI组件库 (↑/↓切换，空格选择，a全选，回车确认)',
-      type: 'checkbox',
+      description: '选择Vue UI组件库 (上下键切换，回车确认)',
+      // 单选：多个 UI 库同时注入 resolver 会相互冲突，且 Layout 仅支持安装一个
+      type: 'select',
       field: 'uiLibraries',
       choices: [], // 动态加载
-      defaultChecked: ['ant-design-vue'],
+      defaultValue: 'ant-design-vue',
       condition: null,
-      checkboxTheme: globalThemes.checkboxTheme,
+      selectTheme: globalThemes.selectTheme,
     },
   ]
 
@@ -267,19 +283,23 @@ const createFeatureConfig = () => {
   }
 
   // 功能处理映射
+  // 注意：遍历顺序即执行顺序，必须满足以下约束：
+  // 1. linter 先于 vue-router 执行（vue-router 的 eslint 集成依赖 eslint.config.ts 已拷贝）
+  // 2. axios 先于 pinia 执行（axios 取消安装时会删除 src/api，
+  //    pinia 需在删除后检测 hasUserApi 才能正确注入 fallback import）
   const featureHandlers = {
     // vueRouter 和 unpluginVueRouter 合并处理
     vueRouter: null, // 占位，在 applyFeatures 中特殊处理
 
     linter: linterFeatureHandler,
 
+    axios: axiosFeatureHandler,
+
     pinia: piniaFeatureHandler,
 
     i18n: i18nFeatureHandler,
 
     theme: themeFeatureHandler,
-
-    axios: axiosFeatureHandler,
 
     jsx: jsxFeatureHandler,
 
@@ -295,6 +315,16 @@ const createFeatureConfig = () => {
 
     const useVueRouter = selectedFeatures.includes('vueRouter')
     const linter = answers.linter || 'oxc'
+    // UI 库向导已改为单选（字符串）；兼容旧数组和"不使用"的空值
+    const selectedUILibraries = answers.uiLibraries
+      ? Array.isArray(answers.uiLibraries)
+        ? answers.uiLibraries
+        : [answers.uiLibraries]
+      : []
+
+    // linter 必须先于 vue-router 执行：
+    // vue-router 的 eslint 模式集成（definePage globals、.prettierignore）依赖配置文件已拷贝
+    await linterFeatureHandler(true, targetDir, { linter })
 
     await vueRouterFeatureHandler(useVueRouter, targetDir, { linter })
 
@@ -313,13 +343,9 @@ const createFeatureConfig = () => {
     }
 
     // 处理其他功能（不包含 UI 库）
+    // 注意：featureHandlers 的遍历顺序即执行顺序，axios 已前移至 pinia 之前
     for (const [feature, handler] of Object.entries(featureHandlers)) {
-      if (feature === 'vueRouter' || !handler) continue
-
-      if (feature === 'linter') {
-        await handler(true, targetDir, { linter })
-        continue
-      }
+      if (feature === 'vueRouter' || feature === 'linter' || !handler) continue
 
       if (feature === 'pinia') {
         await handler(selectedFeatures.includes(feature), targetDir, { useVueRouter, linter })
@@ -329,7 +355,6 @@ const createFeatureConfig = () => {
     }
 
     // 处理 UI 库（通过 create-ui 模块动态加载处理器）
-    const selectedUILibraries = answers.uiLibraries || []
     for (const uiLib of selectedUILibraries) {
       const handler = await getUILibraryHandler(uiLib)
       if (handler) {
@@ -340,14 +365,43 @@ const createFeatureConfig = () => {
     // 处理 Layout 组件
     // 根据选择的 UI 库，从 create-ui 中获取对应的 Layout 组件处理器
     // Layout handler 会自动检测已安装的功能（theme/i18n）并触发集成
+    // antdv-next 无独立组件模板，复用 ant-design-vue 的（API 兼容），并改写包引用
     const selectedUILibrary = selectedUILibraries.find((lib) =>
-      ['ant-design-vue', 'element-plus', 'vant'].includes(lib),
+      ['ant-design-vue', 'antdv-next', 'element-plus', 'vant'].includes(lib),
     )
     if (useVueRouter && selectedUILibrary) {
-      const layoutHandler = await getComponentHandler(selectedUILibrary, 'layout')
+      const layoutLib = selectedUILibrary === 'antdv-next' ? 'ant-design-vue' : selectedUILibrary
+      const layoutHandler = await getComponentHandler(layoutLib, 'layout')
       if (layoutHandler) {
         await layoutHandler(targetDir)
+        if (selectedUILibrary === 'antdv-next') {
+          rewriteAntdvImportsForAntdvNext(path.join(targetDir, 'src/components'))
+        }
       }
+    }
+
+    // 生成根 AGENTS.md（AI 工具的结构化总览 + skills 索引）
+    const featureSkillMap = {
+      axios: 'axios',
+      pinia: 'pinia',
+      vueRouter: 'vue-router',
+      i18n: 'vue-i18n',
+      theme: 'theme',
+    }
+    const selectedFeatureSkills = selectedFeatures.map((f) => featureSkillMap[f]).filter(Boolean)
+    if (useVueRouter && selectedUILibrary) {
+      selectedFeatureSkills.push('ui-layout')
+    }
+    // skill 文件按选中功能统一落位（安装成功路径的收尾动作）
+    for (const skill of selectedFeatureSkills) {
+      installSkillDoc(targetDir, skill)
+    }
+    if (selectedFeatureSkills.length > 0) {
+      generateAgentsMd(targetDir, {
+        projectName: path.basename(targetDir),
+        features: selectedFeatureSkills,
+        cliInfo: getCliInfo(),
+      })
     }
   }
 
@@ -459,6 +513,7 @@ const createPromptSystem = async (featureConfig) => {
           result = await checkbox({
             message: `${chalk.green(step.title + '：')}${chalk.green(step.description)}`,
             choices: choices,
+            validate: step.validate,
             theme: step.checkboxTheme,
           })
         }
@@ -500,40 +555,56 @@ const createProject = (answers) => {
 
       fs.mkdirSync(targetDir)
 
-      // 复制模板文件 - 使用正确的相对路径
-      const currentDir = path.dirname(fileURLToPath(import.meta.url))
-      const templateDir = path.join(currentDir, 'template')
-      fs.copySync(templateDir, targetDir)
-
-      // 重命名 gitignore 为 .gitignore（npm 发布时会忽略 .gitignore 文件）
-      const gitignorePath = path.join(targetDir, 'gitignore')
-      if (fs.existsSync(gitignorePath)) {
-        fs.renameSync(gitignorePath, path.join(targetDir, '.gitignore'))
-      }
-
-      await initPackageJson(targetDir)
-      const featureConfig = createFeatureConfig()
-      await featureConfig.applyFeatures(answers, targetDir)
-      generateAppReadme(projectName, answers, targetDir)
-
-      // 设置 husky hooks 文件的可执行权限
-      const huskyDir = path.join(targetDir, '.husky')
-      if (fs.existsSync(huskyDir)) {
-        const hookFiles = fs.readdirSync(huskyDir)
-        hookFiles.forEach((file) => {
-          const hookPath = path.join(huskyDir, file)
-          if (fs.statSync(hookPath).isFile()) {
-            fs.chmodSync(hookPath, 0o755)
-          }
-        })
-      }
-
-      // 初始化 git 并配置 husky hooks 路径
       try {
-        execSync('git init', { cwd: targetDir, stdio: 'ignore' })
-        execSync('git config core.hooksPath .husky', { cwd: targetDir, stdio: 'ignore' })
-      } catch {
-        // git 初始化失败不影响项目创建
+        // 复制模板文件 - 使用正确的相对路径
+        const currentDir = path.dirname(fileURLToPath(import.meta.url))
+        const templateDir = path.join(currentDir, 'template')
+        fs.copySync(templateDir, targetDir)
+
+        // 替换 index.html 标题为项目名
+        const indexHtmlPath = path.join(targetDir, 'index.html')
+        if (fs.existsSync(indexHtmlPath)) {
+          const indexHtml = fs.readFileSync(indexHtmlPath, 'utf-8')
+          fs.writeFileSync(
+            indexHtmlPath,
+            indexHtml.replace(/<title>[\s\S]*?<\/title>/, `<title>${projectName}</title>`),
+          )
+        }
+
+        // 重命名 gitignore 为 .gitignore（npm 发布时会忽略 .gitignore 文件）
+        const gitignorePath = path.join(targetDir, 'gitignore')
+        if (fs.existsSync(gitignorePath)) {
+          fs.renameSync(gitignorePath, path.join(targetDir, '.gitignore'))
+        }
+
+        await initPackageJson(targetDir)
+        const featureConfig = createFeatureConfig()
+        await featureConfig.applyFeatures(answers, targetDir)
+        generateAppReadme(projectName, answers, targetDir)
+
+        // 设置 husky hooks 文件的可执行权限
+        const huskyDir = path.join(targetDir, '.husky')
+        if (fs.existsSync(huskyDir)) {
+          const hookFiles = fs.readdirSync(huskyDir)
+          hookFiles.forEach((file) => {
+            const hookPath = path.join(huskyDir, file)
+            if (fs.statSync(hookPath).isFile()) {
+              fs.chmodSync(hookPath, 0o755)
+            }
+          })
+        }
+
+        // 初始化 git 并配置 husky hooks 路径
+        try {
+          execSync('git init', { cwd: targetDir, stdio: 'ignore' })
+          execSync('git config core.hooksPath .husky', { cwd: targetDir, stdio: 'ignore' })
+        } catch {
+          // git 初始化失败不影响项目创建
+        }
+      } catch (error) {
+        // 异常中断时回滚并清理目标目录
+        fs.removeSync(targetDir)
+        throw error
       }
 
       spinner.succeed('项目结构已创建\n')

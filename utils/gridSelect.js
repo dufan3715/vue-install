@@ -2,11 +2,60 @@ import chalk from 'chalk'
 import readline from 'readline'
 
 /**
+ * 计算选项的显示宽度（去除 ANSI 转义序列后的纯文本宽度）
+ */
+export function stripAnsi(str) {
+  // eslint-disable-next-line no-control-regex
+  return str.replace(/\u001B\[[0-9;]*m/g, '')
+}
+
+/**
+ * 计算字符串的显示宽度（考虑中文等宽字符与 emoji）
+ */
+export function displayWidth(str) {
+  const plain = stripAnsi(str)
+  let width = 0
+  for (const char of plain) {
+    const code = char.codePointAt(0)
+    // 变体选择符与组合符号零宽
+    if (code === 0xfe0f || code === 0x200d || (code >= 0x0300 && code <= 0x036f)) {
+      continue
+    }
+    // 常用单宽符号（✖ ✔ ✓ ✗）在等宽终端字体中占 1 格
+    if (code === 0x2716 || code === 0x2714 || code === 0x2713 || code === 0x2717) {
+      width += 1
+      continue
+    }
+    // emoji 主区段（含符号区 emoji、补充符号区）按 2 格计
+    const isEmoji =
+      (code >= 0x1f300 && code <= 0x1faff) ||
+      (code >= 0x2600 && code <= 0x27bf) ||
+      (code >= 0x2b00 && code <= 0x2bff) ||
+      (code >= 0x1f000 && code <= 0x1f02f)
+    // CJK 统一汉字、全角字符等占 2 格
+    const isWide =
+      (code >= 0x4e00 && code <= 0x9fff) ||
+      (code >= 0x3000 && code <= 0x303f) ||
+      (code >= 0xff00 && code <= 0xffef) ||
+      (code >= 0x3400 && code <= 0x4dbf) ||
+      (code >= 0x20000 && code <= 0x2a6df) ||
+      (code >= 0xf900 && code <= 0xfaff)
+    if (isEmoji || isWide) {
+      width += 2
+    } else {
+      width += 1
+    }
+  }
+  return width
+}
+
+/**
  * 网格式选择器
  *
  * 将选项按分类分组、每行展示多列，支持方向键导航和 Enter 确认。
  *
  * @param {object} options - 配置项
+ * @param {string} [options.header] - 顶部横幅或前置标题内容
  * @param {string} options.message - 提示消息
  * @param {Array} options.groups - 分组数据，每组包含 title、subtitle(可选) 和 items
  *   - title: 分类标题（可选）
@@ -16,7 +65,7 @@ import readline from 'readline'
  * @param {object} [options.theme] - 主题配置
  * @returns {Promise<string>} 用户选择的 value
  */
-export async function gridSelect({ message, groups, columns = 3, theme = {} }) {
+export async function gridSelect({ header, message, groups, columns = 3, theme = {} }) {
   const prefix = theme.prefix || chalk.green('◆')
   const highlightFn = theme.highlight || ((text) => chalk.greenBright.bold(text))
   const descriptionFn = theme.description || ((text) => chalk.magenta.italic(text))
@@ -72,24 +121,6 @@ export async function gridSelect({ message, groups, columns = 3, theme = {} }) {
   // 当前选中索引
   let selectedIndex = 0
 
-  // 计算每个选项在网格中的行列位置（仅可选项）
-  function getGridPosition(index) {
-    let row = 0
-    let col = 0
-    let count = 0
-    for (const entry of layout) {
-      if (entry.type === 'row') {
-        for (let c = 0; c < entry.items.length; c++) {
-          if (entry.items[c]._index === index) {
-            return { row, col: c, rowItems: entry.items }
-          }
-        }
-        row++
-      }
-    }
-    return { row: 0, col: 0, rowItems: [] }
-  }
-
   // 获取所有数据行（type === 'row' 且包含可选项）
   function getSelectableRows() {
     return layout
@@ -98,36 +129,20 @@ export async function gridSelect({ message, groups, columns = 3, theme = {} }) {
   }
 
   /**
-   * 计算选项的显示宽度（去除 ANSI 转义序列后的纯文本宽度）
+   * 按显示宽度截断字符串（超宽时以 … 结尾，单行渲染）
    */
-  function stripAnsi(str) {
-    // eslint-disable-next-line no-control-regex
-    return str.replace(/\u001B\[[0-9;]*m/g, '')
-  }
-
-  /**
-   * 计算字符串的显示宽度（考虑中文等宽字符）
-   */
-  function displayWidth(str) {
+  function truncateToWidth(str, maxWidth) {
+    if (displayWidth(str) <= maxWidth) return str
     const plain = stripAnsi(str)
+    let result = ''
     let width = 0
     for (const char of plain) {
-      const code = char.codePointAt(0)
-      // CJK 统一汉字、全角字符等占 2 格
-      if (
-        (code >= 0x4e00 && code <= 0x9fff) ||
-        (code >= 0x3000 && code <= 0x303f) ||
-        (code >= 0xff00 && code <= 0xffef) ||
-        (code >= 0x3400 && code <= 0x4dbf) ||
-        (code >= 0x20000 && code <= 0x2a6df) ||
-        (code >= 0xf900 && code <= 0xfaff)
-      ) {
-        width += 2
-      } else {
-        width += 1
-      }
+      const charWidth = displayWidth(char)
+      if (width + charWidth > maxWidth - 1) break
+      result += char
+      width += charWidth
     }
-    return width
+    return `${result}…`
   }
 
   /**
@@ -154,6 +169,11 @@ export async function gridSelect({ message, groups, columns = 3, theme = {} }) {
    */
   function render() {
     const lines = []
+
+    // 顶部横幅或前置内容
+    if (header) {
+      lines.push(header)
+    }
 
     // 提示消息
     lines.push(`${prefix} ${message}`)
@@ -192,11 +212,12 @@ export async function gridSelect({ message, groups, columns = 3, theme = {} }) {
       }
     }
 
-    // 底部显示当前选中项的描述
+    // 底部显示当前选中项的描述（按终端宽度单行截断）
     const currentItem = allItems[selectedIndex]
     lines.push('')
     if (currentItem?.description) {
-      lines.push(`  ${descriptionFn(currentItem.description)}`)
+      const desc = truncateToWidth(currentItem.description, termWidth - 4)
+      lines.push(`  ${descriptionFn(desc)}`)
     } else {
       lines.push('')
     }
@@ -225,10 +246,15 @@ export async function gridSelect({ message, groups, columns = 3, theme = {} }) {
     let renderedLines = 0
 
     function clearAndRender() {
-      // 清除之前渲染的行
+      const termRows = process.stdout.rows || 24
+      // 清除之前渲染的行（先回车将光标重置到第一列）
       if (renderedLines > 0) {
-        process.stdout.write(`\x1B[${renderedLines}A`)
-        process.stdout.write('\x1B[0J')
+        // 当渲染行数超出终端可视窗口时，光标上移会撞顶截断造成重影，此时直接全屏刷新
+        if (renderedLines >= termRows - 2) {
+          console.clear()
+        } else {
+          process.stdout.write(`\r\x1B[${renderedLines}A\x1B[0J`)
+        }
       }
       const output = render()
       process.stdout.write(output)
@@ -236,26 +262,48 @@ export async function gridSelect({ message, groups, columns = 3, theme = {} }) {
     }
 
     let keypressHandler
+    let cleaned = false
 
     function cleanup() {
-      // 移除监听器，防止影响后续交互（如 @inquirer/prompts）
+      if (cleaned) return
+      cleaned = true
+      // 移除 keypress 事件监听
       if (keypressHandler) {
         process.stdin.removeListener('keypress', keypressHandler)
       }
       // 恢复光标
       process.stdout.write('\x1B[?25h')
       if (process.stdin.isTTY) {
-        process.stdin.setRawMode(false)
+        try {
+          process.stdin.setRawMode(false)
+        } catch {
+          // stdin 已被外部销毁时忽略
+        }
       }
       rl.close()
     }
 
-    // 初始渲染
-    clearAndRender()
+    // 初始渲染并捕获异常回滚终端状态
+    try {
+      clearAndRender()
+    } catch (error) {
+      cleanup()
+      reject(error)
+      return
+    }
 
     keypressHandler = (str, key) => {
       if (!key) return
 
+      try {
+        handleKey(str, key)
+      } catch (error) {
+        cleanup()
+        reject(error)
+      }
+    }
+
+    function handleKey(_str, key) {
       // Ctrl+C 退出
       if (key.ctrl && key.name === 'c') {
         cleanup()
@@ -267,9 +315,16 @@ export async function gridSelect({ message, groups, columns = 3, theme = {} }) {
       if (key.name === 'return') {
         cleanup()
         // 清除选择界面并显示最终结果
+        const termRows = process.stdout.rows || 24
         if (renderedLines > 0) {
-          process.stdout.write(`\x1B[${renderedLines}A`)
-          process.stdout.write('\x1B[0J')
+          if (renderedLines >= termRows - 2) {
+            console.clear()
+          } else {
+            process.stdout.write(`\r\x1B[${renderedLines}A\x1B[0J`)
+          }
+        }
+        if (header) {
+          console.log(header)
         }
         const chosen = allItems[selectedIndex]
         console.log(`${prefix} ${message} ${chalk.cyan(chosen.name)}`)
@@ -278,7 +333,6 @@ export async function gridSelect({ message, groups, columns = 3, theme = {} }) {
       }
 
       const selectableRows = getSelectableRows()
-      const { row: curRow, col: curCol } = getGridPosition(selectedIndex)
 
       // 在 selectableRows 中找到当前行索引
       let currentRowIdx = -1

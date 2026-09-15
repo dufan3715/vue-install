@@ -14,11 +14,13 @@ router.isReady().then(() => {
 })
 
 const layoutConfig = computed(() => {
-  const { hideLayout, hideLayoutFooter, hideLayoutHeader } = route.meta
+  const { layout } = route.meta
+  // 对象形态下省略的区块默认显示；false 字面量表示整体隐藏
+  const layoutObj = typeof layout === 'object' ? layout : undefined
   return {
-    hideLayout,
-    hideLayoutFooter,
-    hideLayoutHeader,
+    hideAll: layout === false,
+    header: layoutObj?.header !== false,
+    footer: layoutObj?.footer !== false,
   }
 })
 
@@ -30,11 +32,19 @@ const footerHeight = ref(0)
 let observer: ResizeObserver
 
 onMounted(() => {
-  observer = new ResizeObserver(() => {
-    headerHeight.value = headerRef.value?.offsetHeight ?? 0
-    footerHeight.value = footerRef.value?.offsetHeight ?? 0
+  observer = new ResizeObserver((entries) => {
+    // contentRect 为布局后尺寸，读取不触发强制回流
+    for (const entry of entries) {
+      if (entry.target === headerRef.value) {
+        headerHeight.value = entry.contentRect.height
+      } else if (entry.target === footerRef.value) {
+        footerHeight.value = entry.contentRect.height
+      }
+    }
   })
 
+  // immediate: router.isReady() 先于挂载 resolve 时（SPA 首次进入的常见时序），
+  // 已就位的 header/footer 元素同样会被观察
   watch(
     headerRef,
     (
@@ -50,6 +60,7 @@ onMounted(() => {
         headerHeight.value = 0
       }
     },
+    { immediate: true },
   )
 
   watch(
@@ -67,25 +78,26 @@ onMounted(() => {
         footerHeight.value = 0
       }
     },
+    { immediate: true },
   )
 })
 
 onUnmounted(() => observer?.disconnect())
 
 const contentStyle = computed(() => ({
-  minHeight: `calc(100dvh - ${layoutConfig.hideLayoutHeader ? 0 : headerHeight.value}px - ${layoutConfig.hideLayoutFooter ? 0 : footerHeight.value}px)`,
+  minHeight: `calc(100dvh - ${layoutConfig.value.header ? headerHeight.value : 0}px - ${layoutConfig.value.footer ? footerHeight.value : 0}px)`,
 }))
 </script>
 
 <template>
-  <template v-if="layoutConfig.hideLayout">
+  <template v-if="layoutConfig.hideAll">
     <slot />
   </template>
 
   <template v-else>
     <div class="layout">
       <!-- 顶部 header -->
-      <header ref="headerRef" v-if="isRouterReady && !layoutConfig.hideLayoutHeader" layout-header>
+      <header ref="headerRef" v-if="isRouterReady && layoutConfig.header" layout-header>
         <slot name="header">
           <Header />
         </slot>
@@ -97,7 +109,7 @@ const contentStyle = computed(() => ({
       </section>
 
       <!-- 底部 footer -->
-      <footer ref="footerRef" v-if="isRouterReady && !layoutConfig.hideLayoutFooter" layout-footer>
+      <footer ref="footerRef" v-if="isRouterReady && layoutConfig.footer" layout-footer>
         <slot name="footer">
           <Footer />
         </slot>

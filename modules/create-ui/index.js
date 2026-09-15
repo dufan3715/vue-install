@@ -1,7 +1,9 @@
 import chalk from 'chalk'
+import { select } from '@inquirer/prompts'
 import fs from 'fs-extra'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import { installSkillDoc } from '../../utils/agentDocs.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -156,13 +158,88 @@ export async function getComponentHandler(libraryName, componentName) {
 }
 
 /**
+ * 校验组件安装的前置依赖，缺失时抛出带指引的明确错误
+ * （原先静默复制会导致组件内 import 无法解析、生成项目编译失败）
+ * @param {string} targetDir - 目标项目目录
+ * @param {object} requirement - 依赖要求
+ * @param {string[]} [requirement.packagesAny] - 必需的 npm 包（安装其中任意一个即可）
+ * @param {string[]} [requirement.featureDirs] - 必需的功能目录（如 src/theme）
+ */
+export function requireComponentDeps(targetDir, { packagesAny = [], featureDirs = [] } = {}) {
+  const missing = []
+
+  if (packagesAny.length > 0) {
+    const packageJsonPath = path.join(targetDir, 'package.json')
+    if (fs.existsSync(packageJsonPath)) {
+      const packageJson = fs.readJsonSync(packageJsonPath)
+      const deps = { ...packageJson.dependencies, ...packageJson.devDependencies }
+      if (!packagesAny.some((name) => deps[name])) {
+        missing.push(`npm 包（${packagesAny.join(' 或 ')}）`)
+      }
+    }
+  }
+
+  for (const dir of featureDirs) {
+    if (!fs.existsSync(path.join(targetDir, dir))) {
+      missing.push(`功能目录 ${dir}`)
+    }
+  }
+
+  if (missing.length > 0) {
+    throw new Error(
+      `无法安装组件：缺少依赖 ${missing.join('、')}。请先通过 create-app 勾选或功能菜单安装对应功能后重试`,
+    )
+  }
+}
+
+/**
+ * 解析独立安装的目标目录（monorepo 场景提示选择具体子应用，单应用直接返回当前目录）
+ * @returns {Promise<string>} 目标项目目录
+ */
+async function resolveInstallTargetDir() {
+  const cwd = process.cwd()
+  const workspaceFile = path.join(cwd, 'pnpm-workspace.yaml')
+  const appsDir = path.join(cwd, 'apps')
+
+  if (!fs.existsSync(workspaceFile) || !fs.existsSync(appsDir)) {
+    return cwd
+  }
+
+  const apps = fs
+    .readdirSync(appsDir, { withFileTypes: true })
+    .filter(
+      (entry) =>
+        entry.isDirectory() &&
+        !entry.name.startsWith('.') &&
+        fs.existsSync(path.join(appsDir, entry.name, 'package.json')),
+    )
+    .map((entry) => entry.name)
+
+  if (apps.length === 0) {
+    return cwd
+  }
+
+  console.log(chalk.yellow('⚠ 检测到当前目录是 Monorepo 根目录，UI 库应安装到具体子应用'))
+  return select({
+    message: chalk.green('请选择要安装到的子应用：'),
+    choices: [
+      ...apps.map((app) => ({ name: `apps/${app}`, value: path.join(appsDir, app) })),
+      { name: '当前目录（不推荐）', value: cwd },
+    ],
+    theme: { prefix: chalk.green('◆') },
+  })
+}
+
+/**
  * 执行 UI 库安装
  * @param {string} libraryName - UI 库名称
+ * @param {string} [customTargetDir] - 目标项目目录
  */
-export async function executeUILibrary(libraryName) {
+export async function executeUILibrary(libraryName, customTargetDir) {
+  const targetDir = customTargetDir || (await resolveInstallTargetDir())
   const handler = await getUILibraryHandler(libraryName)
   if (handler) {
-    await handler(true, process.cwd())
+    await handler(true, targetDir)
     console.log(chalk.green(`✅ ${libraryName} 安装配置完成`))
   } else {
     console.log(chalk.red(`✖ 未找到 UI 库: ${libraryName}`))
@@ -173,19 +250,29 @@ export async function executeUILibrary(libraryName) {
  * 执行组件安装
  * @param {string} libraryName - UI 库名称
  * @param {string} componentName - 组件名称
+ * @param {string} [customTargetDir] - 目标项目目录
  */
-export async function executeComponent(libraryName, componentName) {
+export async function executeComponent(libraryName, componentName, customTargetDir) {
+  const targetDir = customTargetDir || (await resolveInstallTargetDir())
   const handler = await getComponentHandler(libraryName, componentName)
   if (handler) {
-    await handler(process.cwd())
+    await handler(targetDir)
+    // Layout 组件附带 AI 文档（.agents/skills/ui-layout/SKILL.md）
+    if (componentName === 'layout') {
+      installSkillDoc(targetDir, 'ui-layout')
+    }
     console.log(chalk.green(`✅ ${componentName} 组件安装完成`))
   } else {
     // 没有处理器，直接复制组件文件
+    // 仅复制 .vue 模板文件，排除组件自身的 index.js 处理器等 CLI 内部文件
     const componentPath = getComponentPath(libraryName, componentName)
     if (fs.existsSync(componentPath)) {
-      const targetDir = path.join(process.cwd(), 'src/components', componentName)
-      fs.ensureDirSync(targetDir)
-      fs.copySync(componentPath, targetDir)
+      const destDir = path.join(targetDir, 'src/components', componentName)
+      fs.ensureDirSync(destDir)
+      const vueFiles = fs.readdirSync(componentPath).filter((f) => f.endsWith('.vue'))
+      for (const file of vueFiles) {
+        fs.copySync(path.join(componentPath, file), path.join(destDir, file))
+      }
       console.log(chalk.green(`✅ ${componentName} 组件已复制到 src/components/${componentName}`))
     } else {
       console.log(chalk.red(`✖ 未找到组件: ${componentName}`))

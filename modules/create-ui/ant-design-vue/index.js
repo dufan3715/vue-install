@@ -51,6 +51,45 @@ export function copyComponent(componentName, targetDir, targetPath) {
 }
 
 /**
+ * 向 pnpm-workspace.yaml 的 allowBuilds 白名单追加条目（幂等）
+ * pnpm v10 默认忽略依赖的 install 脚本，已知无害的脚本需显式放行，
+ * 否则用户 pnpm install 时会看到 ERR_PNPM_IGNORED_BUILDS 警告
+ * @param {string} targetDir - 目标项目目录
+ * @param {string} packageName - 需要放行构建脚本的包名
+ */
+function allowBuildScript(targetDir, packageName) {
+  const workspacePath = path.join(targetDir, 'pnpm-workspace.yaml')
+  if (!fs.existsSync(workspacePath)) return
+
+  const lines = fs.readFileSync(workspacePath, 'utf-8').split('\n')
+  const blockStart = lines.findIndex((line) => /^allowBuilds:\s*$/.test(line))
+
+  // 已放行则跳过（幂等）
+  const alreadyAllowed = lines.some((line) =>
+    new RegExp(`^\\s+${packageName}: true\\s*$`).test(line),
+  )
+  if (alreadyAllowed) return
+
+  if (blockStart === -1) {
+    // 无 allowBuilds 块时新建
+    fs.writeFileSync(
+      workspacePath,
+      `${lines.join('\n').trimEnd()}\n\nallowBuilds:\n  ${packageName}: true\n`,
+    )
+    return
+  }
+
+  // 在 allowBuilds 块的最后一条缩进条目行后插入
+  let insertAt = blockStart
+  for (let i = blockStart + 1; i < lines.length; i++) {
+    if (/^\s+\S/.test(lines[i])) insertAt = i
+    else break
+  }
+  lines.splice(insertAt + 1, 0, `  ${packageName}: true`)
+  fs.writeFileSync(workspacePath, lines.join('\n'))
+}
+
+/**
  * Ant Design Vue 安装处理器
  * @param {boolean} selected - 是否选择
  * @param {string} targetDir - 目标项目目录
@@ -66,6 +105,10 @@ export async function featureHandler(selected, targetDir) {
   packageJson.dependencies['@ant-design/icons-vue'] =
     `^${await getPackageVersion('@ant-design/icons-vue', '7.0.1')}`
   fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
+
+  // ant-design-vue 经 @simonwep/pickr 引入 core-js，其 postinstall 会被 pnpm v10
+  // 默认忽略并警告用户；core-js 的 postinstall 只输出赞助信息，无害，直接放行
+  allowBuildScript(targetDir, 'core-js')
 
   // 2. 配置 unplugin-vue-components 自动导入
   const viteConfigPath = path.join(targetDir, 'vite.config.ts')

@@ -52,15 +52,17 @@ export async function loadFeatures() {
 /**
  * 执行功能
  * @param {string} featureValue - 功能标识
+ * @param {string} [customTargetDir] - 目标项目目录
  */
-export async function executeFeature(featureValue) {
+export async function executeFeature(featureValue, customTargetDir) {
+  const targetDir = customTargetDir || process.cwd()
   const indexPath = path.join(hooksDir, featureValue, 'index.js')
   if (fs.existsSync(indexPath)) {
     const mod = await import(`./hooks/${featureValue}/index.js`)
     if (mod.featureHandler) {
-      await mod.featureHandler(process.cwd())
+      await mod.featureHandler(targetDir)
     } else if (mod.default) {
-      await mod.default(process.cwd())
+      await mod.default(targetDir)
     } else {
       console.log()
       console.log(chalk.yellow('⚠️ 此功能正在开发中...'))

@@ -9,9 +9,9 @@ const router = useRouter()
  * 面包屑数据（基于 route.matched）
  */
 const breadcrumbItems = computed(() => {
-  const items: Array<{ title: string; path: string; index: number }> = []
+  const items: Array<{ title: string; path: string }> = []
 
-  route.matched.forEach((record, index) => {
+  route.matched.forEach((record) => {
     // 跳过没有 path 的记录
     if (!record.path || !record.name) return
 
@@ -21,7 +21,6 @@ const breadcrumbItems = computed(() => {
     items.push({
       title,
       path: record.path,
-      index: index - route.matched.length, // 负数用于 router.go()
     })
   })
 
@@ -30,14 +29,15 @@ const breadcrumbItems = computed(() => {
 
 /**
  * 面包屑点击处理
- * 使用 router.go() 进行导航，保持历史记录的正确性
+ * 直接 router.push 到对应路径：
+ * router.go() 是浏览器历史栈回退，从其他入口直达时历史深度不足会跳不动，
+ * 且 matched 被过滤后索引与历史步数并不对应
  */
-function handleBreadcrumbClick(item: { index: number }) {
+function handleBreadcrumbClick(item: { path: string }) {
   // 如果是当前页面，不做任何操作
-  if (item.index === 0) return
+  if (item.path === route.path) return
 
-  // 使用 router.go() 进行页面跳转
-  router.go(item.index)
+  router.push(item.path)
 }
 </script>
 

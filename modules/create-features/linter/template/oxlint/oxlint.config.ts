@@ -6,7 +6,9 @@
 
 import { defineConfig } from 'oxlint'
 
-import autoImports from './.eslintrc-auto-import.json'
+// with type attribute 是必需的：oxlint 通过 Node 原生加载 .ts 配置，
+// 缺少该属性时 JSON 导入会报 ERR_IMPORT_ATTRIBUTE_MISSING
+import autoImports from './.eslintrc-auto-import.json' with { type: 'json' }
 
 export default defineConfig({
   plugins: ['typescript', 'vue', 'unicorn'],

@@ -65,6 +65,11 @@ export async function featureHandler(selected, targetDir) {
     (packageJson.dependencies && packageJson.dependencies['tailwindcss']) ||
     (packageJson.devDependencies && packageJson.devDependencies['tailwindcss'])
   )
+  // importStyle: 'sass' 强依赖项目已安装 sass，未安装时回退默认（css 按需引入）
+  const hasSass = !!(
+    (packageJson.dependencies && packageJson.dependencies['sass']) ||
+    (packageJson.devDependencies && packageJson.devDependencies['sass'])
+  )
   packageJson.dependencies['element-plus'] = `^${await getPackageVersion('element-plus', '2.11.7')}`
   packageJson.dependencies['@element-plus/icons-vue'] =
     `^${await getPackageVersion('@element-plus/icons-vue', '2.3.2')}`
@@ -77,6 +82,14 @@ export async function featureHandler(selected, targetDir) {
     moduleSpecifier: 'unplugin-vue-components/resolvers',
   })
 
+  // Tailwind 模式禁用按需样式注入（由 element-plus.css 的 @layer 统一承载）；
+  // 非 Tailwind 模式按需引入，仅当项目已装 sass 时才用 sass 主题定制
+  const componentsResolver = hasTailwind
+    ? 'ElementPlusResolver({ importStyle: false })'
+    : hasSass
+      ? "ElementPlusResolver({ importStyle: 'sass' })"
+      : 'ElementPlusResolver()'
+
   // Element Plus 需要同时配置 AutoImport 和 Components 的 resolvers
   addArrayElement(viteConfigPath, {
     arrayPath: 'AutoImport.resolvers',
@@ -86,9 +99,7 @@ export async function featureHandler(selected, targetDir) {
   })
   addArrayElement(viteConfigPath, {
     arrayPath: 'Components.resolvers',
-    element: hasTailwind
-      ? 'ElementPlusResolver({ importStyle: false })'
-      : "ElementPlusResolver({ importStyle: 'sass' })",
+    element: componentsResolver,
     position: 'end',
     checkDuplicate: (text) => text.includes('ElementPlusResolver'),
   })
@@ -101,9 +112,9 @@ export async function featureHandler(selected, targetDir) {
   if (fs.existsSync(elCssSrcPath)) {
     let elCssContent = fs.readFileSync(elCssSrcPath, 'utf-8')
     if (!hasTailwind) {
-      // 移除原有的 layer 注解 import，退回普通的按需引入
+      // 移除所有 layer 注解 import（含 dark css-vars），退回普通的按需引入
       elCssContent = elCssContent.replace(
-        /@import\s+['"]element-plus\/dist\/index\.css['"]\s+layer\(components\);\s*/,
+        /@import\s+['"]element-plus\/[^'"]+['"]\s+layer\(components\);\s*/g,
         '',
       )
     }

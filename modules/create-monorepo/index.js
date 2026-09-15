@@ -7,6 +7,8 @@ import ora from 'ora'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { getCliInfo, getPackageVersion } from '../../utils/packageHelpers.js'
+import { generateAgentsMd, installSkillDoc } from '../../utils/agentDocs.js'
+import { rewriteAntdvImportsForAntdvNext } from '../../utils/antdvNextAdapter.js'
 import { monorepoLinterHandler } from '../create-features/linter/monorepo-handler.js'
 import { featureHandler as axiosFeatureHandler } from '../create-features/axios/index.js'
 import { featureHandler as jsxFeatureHandler } from '../create-features/jsx/index.js'
@@ -17,7 +19,7 @@ import { featureHandler as tailwindcssFeatureHandler } from '../create-features/
 import { featureHandler as themeFeatureHandler } from '../create-features/theme/index.js'
 import { featureHandler as i18nFeatureHandler } from '../create-features/vue-i18n/index.js'
 import { featureHandler as vueRouterFeatureHandler } from '../create-features/vue-router/index.js'
-import { getUILibraryHandler, loadUILibraries } from '../create-ui/index.js'
+import { getComponentHandler, getUILibraryHandler, loadUILibraries } from '../create-ui/index.js'
 
 // 子项目定义（name 对应 template/apps/ 下的目录名）
 const APP_CONFIGS = [
@@ -65,31 +67,34 @@ const APP_SCRIPTS_BY_LINTER = {
   },
 }
 
+/**
+ * 按依赖对象中已有的 semver range 查询范围内最新版本（与 create-app 的 updateAllDeps 同策略）
+ * 保留模板声明的前缀符号（^/~），查询并锁定版本范围内的最新版本
+ * @param {Record<string, string>} deps - 依赖对象
+ */
+async function updateDepsWithinRange(deps) {
+  for (const [name, versionRange] of Object.entries(deps)) {
+    const prefix = versionRange.match(/^([\^~>=<\s]+)/)?.[1] || ''
+    const latest = await getPackageVersion(name, versionRange)
+    deps[name] = `${prefix}${latest}`
+  }
+}
+
 async function initAppPackageJson(appDir, appName, projectName, linter) {
   const packageJsonPath = path.join(appDir, 'package.json')
   const packageJson = fs.readJsonSync(packageJsonPath)
   packageJson.name = `@${projectName}/${appName}`
 
-  // 动态更新基础依赖版本
-  const deps = packageJson.dependencies || {}
-  const devDeps = packageJson.devDependencies || {}
+  // shared 包名随项目名，与根/apps 的 @projectName/* 命名体系保持一致
+  const sharedDep = packageJson.dependencies?.['@monorepo/shared']
+  if (sharedDep) {
+    delete packageJson.dependencies['@monorepo/shared']
+    packageJson.dependencies[`@${projectName}/shared`] = sharedDep
+  }
 
-  deps['vue'] = `^${await getPackageVersion('vue', '3.5.24')}`
-  deps['lodash-es'] = `^${await getPackageVersion('lodash-es', '4.17.22')}`
-
-  devDeps['@types/lodash-es'] = `^${await getPackageVersion('@types/lodash-es', '4.17.12')}`
-  devDeps['@types/node'] = `^${await getPackageVersion('@types/node', '24.10.0')}`
-  devDeps['@vitejs/plugin-vue'] = `^${await getPackageVersion('@vitejs/plugin-vue', '6.0.1')}`
-  devDeps['@vue/tsconfig'] = `^${await getPackageVersion('@vue/tsconfig', '0.8.1')}`
-  devDeps['html-auto-reload'] = `^${await getPackageVersion('html-auto-reload', '0.1.4')}`
-  devDeps['typescript'] = `~${await getPackageVersion('typescript', '5.9.3')}`
-  devDeps['unplugin-auto-import'] = `^${await getPackageVersion('unplugin-auto-import', '20.2.0')}`
-  devDeps['unplugin-vue-components'] =
-    `^${await getPackageVersion('unplugin-vue-components', '30.0.0')}`
-  devDeps['vite'] = `^${await getPackageVersion('vite', '7.2.4')}`
-  devDeps['vite-plugin-vue-devtools'] =
-    `^${await getPackageVersion('vite-plugin-vue-devtools', '8.0.3')}`
-  devDeps['vue-tsc'] = `^${await getPackageVersion('vue-tsc', '3.1.3')}`
+  // 按模板已有的 semver range 动态查询并更新到范围内最新版本
+  await updateDepsWithinRange(packageJson.dependencies || {})
+  await updateDepsWithinRange(packageJson.devDependencies || {})
 
   // 保证子项目脚本与根目录 linter 选择一致
   const appScripts = APP_SCRIPTS_BY_LINTER[linter]
@@ -100,8 +105,6 @@ async function initAppPackageJson(appDir, appName, projectName, linter) {
     }
   }
 
-  packageJson.dependencies = deps
-  packageJson.devDependencies = devDeps
   fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
 }
 
@@ -124,7 +127,9 @@ function initRootPackageJson(rootDir, projectName) {
   // 清空 scripts（由 monorepoLinterHandler 动态注入）
   packageJson.scripts = {
     prepare: 'husky',
-    clean: 'rm -rf node_modules **/*/node_modules',
+    // node 内置 rmSync，替代 POSIX rm -rf 保证 Windows 兼容
+    clean:
+      "node -e \"require('fs').rmSync('node_modules', { recursive: true, force: true })\" && pnpm -r exec node -e \"require('fs').rmSync('node_modules', { recursive: true, force: true })\"",
   }
   fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
 }
@@ -235,25 +240,38 @@ pnpm lint
 async function applyAppFeatures(appDir, appName, { selectedFeatures, selectedStyleTools, linter }) {
   const useVueRouter = selectedFeatures.includes('vueRouter')
 
+  // axios 必须先于 pinia 执行：
+  // axios 取消安装时会删除 src/api，pinia 需在删除后检测 hasUserApi 才能正确注入 fallback import
+  await axiosFeatureHandler(selectedFeatures.includes('axios'), appDir)
+
   // 1. vue-router（含 unplugin-vue-router）
   await vueRouterFeatureHandler(useVueRouter, appDir, { useUnpluginRouter: true, linter })
+
+  // 未使用 vue-router 时，清理 views 目录与 App.vue（definePage 宏依赖路由插件支撑）
+  if (!useVueRouter) {
+    const viewsDir = path.join(appDir, 'src/views')
+    const appVuePath = path.join(appDir, 'src/App.vue')
+    if (fs.existsSync(viewsDir)) {
+      fs.removeSync(viewsDir)
+    }
+    if (fs.existsSync(appVuePath)) {
+      fs.writeFileSync(appVuePath, '<template>\n  <h1>Hello World</h1>\n</template>\n')
+    }
+  }
 
   // 2. pinia（依赖 vue-router）
   await piniaFeatureHandler(selectedFeatures.includes('pinia'), appDir, { useVueRouter, linter })
 
-  // 3. axios
-  await axiosFeatureHandler(selectedFeatures.includes('axios'), appDir)
-
-  // 4. i18n
+  // 3. i18n
   await i18nFeatureHandler(selectedFeatures.includes('i18n'), appDir, { linter })
 
-  // 5. theme
+  // 4. theme
   await themeFeatureHandler(selectedFeatures.includes('theme'), appDir, { linter })
 
-  // 6. jsx
+  // 5. jsx
   await jsxFeatureHandler(selectedFeatures.includes('jsx'), appDir, { linter })
 
-  // 7. 样式工具
+  // 6. 样式工具
   await tailwindcssFeatureHandler(selectedStyleTools.includes('tailwindcss'), appDir, { linter })
   await lessFeatureHandler(selectedStyleTools.includes('less'), appDir)
   await sassFeatureHandler(selectedStyleTools.includes('sass'), appDir)
@@ -335,6 +353,11 @@ async function promptMonorepoConfig() {
       { name: 'Less', value: 'less', checked: false, description: 'CSS 预处理器' },
       { name: 'Sass (SCSS)', value: 'sass', checked: false, description: 'CSS 预处理器' },
     ],
+    // Less 与 Sass 的 stylelint 预设互相冲突，不允许同时选择
+    validate: (selected) =>
+      selected.includes('less') && selected.includes('sass')
+        ? 'Less 与 Sass 的 stylelint 预设互相冲突，只能二选一'
+        : true,
     theme: globalThemes.checkboxTheme,
   }).catch(exitOnCancel)
   history.push({
@@ -409,84 +432,182 @@ async function createProjectStructure(answers) {
 
     // ── 1. 复制模板 ──
     fs.mkdirSync(rootDir)
-    const currentDir = path.dirname(fileURLToPath(import.meta.url))
-    const templateDir = path.join(currentDir, 'template')
-    fs.copySync(templateDir, rootDir)
 
-    // gitignore 重命名
-    const gitignorePath = path.join(rootDir, 'gitignore')
-    if (fs.existsSync(gitignorePath)) {
-      fs.renameSync(gitignorePath, path.join(rootDir, '.gitignore'))
-    }
-
-    // ── 2. 初始化根 package.json ──
-    initRootPackageJson(rootDir, projectName)
-
-    // ── 3. 初始化各子项目 package.json ──
-    spinner.text = '正在初始化子项目...'
-    for (const app of APP_CONFIGS) {
-      const appDir = path.join(rootDir, 'apps', app.name)
-      await initAppPackageJson(appDir, app.name, projectName, linter)
-    }
-
-    // ── 4. Linter（根目录配置 + 子项目继承链）──
-    spinner.text = '正在配置 Linter...'
-    await monorepoLinterHandler(true, rootDir, {
-      linter,
-      appNames: APP_CONFIGS.map((a) => a.name),
-      styleTools: globalStyleTools,
-    })
-
-    // ── 4.1 Oxc 模式：清理模板残留的 ESLint/Prettier 配置 ──
-    if (linter === 'oxc') {
-      const staleFiles = ['eslint.config.js', 'prettier.config.js', '.prettierignore']
-      for (const file of staleFiles) {
-        const filePath = path.join(rootDir, file)
-        if (fs.existsSync(filePath)) {
-          fs.removeSync(filePath)
-        }
-      }
-    }
-
-    // ── 5. 为每个子项目集成特性 ──
-    for (const app of APP_CONFIGS) {
-      const appDir = path.join(rootDir, 'apps', app.name)
-      spinner.text = `正在为 apps/${app.name} 集成功能...`
-      await applyAppFeatures(appDir, app.name, {
-        selectedFeatures: globalFeatures,
-        selectedStyleTools: globalStyleTools,
-        linter,
-      })
-
-      // ── 6. 为每个子项目安装 UI 库 ──
-      const selectedUI = appUISelections[app.name]
-      if (selectedUI && selectedUI !== 'none') {
-        spinner.text = `正在为 apps/${app.name} 集成 ${selectedUI}...`
-        const uiHandler = await getUILibraryHandler(selectedUI)
-        if (uiHandler) {
-          await uiHandler(true, appDir)
-        }
-      }
-    }
-
-    // ── 7. Husky 权限与 git 初始化 ──
-    const huskyDir = path.join(rootDir, '.husky')
-    if (fs.existsSync(huskyDir)) {
-      fs.readdirSync(huskyDir).forEach((file) => {
-        const hookPath = path.join(huskyDir, file)
-        if (fs.statSync(hookPath).isFile()) {
-          fs.chmodSync(hookPath, 0o755)
-        }
-      })
-    }
     try {
-      execSync('git init', { cwd: rootDir, stdio: 'ignore' })
-      execSync('git config core.hooksPath .husky', { cwd: rootDir, stdio: 'ignore' })
-    } catch {
-      // git 初始化失败不影响项目创建
-    }
+      const currentDir = path.dirname(fileURLToPath(import.meta.url))
+      const templateDir = path.join(currentDir, 'template')
+      fs.copySync(templateDir, rootDir)
 
-    generateMonorepoReadme(rootDir, answers)
+      // 替换各子应用 index.html 标题
+      for (const app of APP_CONFIGS) {
+        const appIndexPath = path.join(rootDir, 'apps', app.name, 'index.html')
+        if (fs.existsSync(appIndexPath)) {
+          const indexHtml = fs.readFileSync(appIndexPath, 'utf-8')
+          fs.writeFileSync(
+            appIndexPath,
+            indexHtml.replace(
+              /<title>[\s\S]*?<\/title>/,
+              `<title>@${projectName}/${app.name}</title>`,
+            ),
+          )
+        }
+      }
+
+      // shared 包名随项目名（apps 的依赖引用在 initAppPackageJson 中同步替换）
+      const sharedPackageJsonPath = path.join(rootDir, 'shared/package.json')
+      if (fs.existsSync(sharedPackageJsonPath)) {
+        const sharedPackageJson = fs.readJsonSync(sharedPackageJsonPath)
+        sharedPackageJson.name = `@${projectName}/shared`
+        fs.writeJsonSync(sharedPackageJsonPath, sharedPackageJson, { spaces: 2 })
+      }
+
+      // gitignore 重命名
+      const gitignorePath = path.join(rootDir, 'gitignore')
+      if (fs.existsSync(gitignorePath)) {
+        fs.renameSync(gitignorePath, path.join(rootDir, '.gitignore'))
+      }
+
+      // ── 2. 初始化根 package.json ──
+      initRootPackageJson(rootDir, projectName)
+
+      // ── 3. 初始化各子项目 package.json ──
+      spinner.text = '正在初始化子项目...'
+      for (const app of APP_CONFIGS) {
+        const appDir = path.join(rootDir, 'apps', app.name)
+        await initAppPackageJson(appDir, app.name, projectName, linter)
+      }
+
+      // ── 4. Linter（根目录配置 + 子项目继承链）──
+      spinner.text = '正在配置 Linter...'
+      await monorepoLinterHandler(true, rootDir, {
+        linter,
+        appNames: APP_CONFIGS.map((a) => a.name),
+        styleTools: globalStyleTools,
+      })
+
+      // ── 4.1 清理与所选项冲突的模板残留 linter 配置 ──
+      // eslint 模式：linter handler 拷入的 eslint.config.ts（含 auto-imports globals）
+      // 会被模板自带的 eslint.config.js 遮蔽成死配置，必须移除 .js
+      // oxc 模式：清理模板残留的 ESLint/Prettier 配置
+      if (linter === 'eslint') {
+        const staleFiles = ['eslint.config.js']
+        for (const file of staleFiles) {
+          const filePath = path.join(rootDir, file)
+          if (fs.existsSync(filePath)) {
+            fs.removeSync(filePath)
+          }
+        }
+      } else if (linter === 'oxc') {
+        const staleFiles = ['eslint.config.js', 'prettier.config.js', '.prettierignore']
+        for (const file of staleFiles) {
+          const filePath = path.join(rootDir, file)
+          if (fs.existsSync(filePath)) {
+            fs.removeSync(filePath)
+          }
+        }
+      }
+
+      // ── 5. 为每个子项目集成特性 ──
+      for (const app of APP_CONFIGS) {
+        const appDir = path.join(rootDir, 'apps', app.name)
+        spinner.text = `正在为 apps/${app.name} 集成功能...`
+        await applyAppFeatures(appDir, app.name, {
+          selectedFeatures: globalFeatures,
+          selectedStyleTools: globalStyleTools,
+          linter,
+        })
+
+        // ── 6. 为每个子项目安装 UI 库 ──
+        const selectedUI = appUISelections[app.name]
+        if (selectedUI && selectedUI !== 'none') {
+          spinner.text = `正在为 apps/${app.name} 集成 ${selectedUI}...`
+          const uiHandler = await getUILibraryHandler(selectedUI)
+          if (uiHandler) {
+            await uiHandler(true, appDir)
+          }
+
+          // ── 6.1 安装 Layout 组件（对齐 create-app 流程，theme/i18n 由 Layout 安装器自动回连）──
+          // antdv-next 无独立组件模板，复用 ant-design-vue 的（API 兼容），并改写包引用
+          if (globalFeatures.includes('vueRouter')) {
+            const layoutLib = selectedUI === 'antdv-next' ? 'ant-design-vue' : selectedUI
+            const layoutHandler = await getComponentHandler(layoutLib, 'layout')
+            if (layoutHandler) {
+              await layoutHandler(appDir)
+              if (selectedUI === 'antdv-next') {
+                rewriteAntdvImportsForAntdvNext(path.join(appDir, 'src/components'))
+              }
+            }
+          }
+        }
+      }
+
+      // ── 7. Husky 权限与 git 初始化 ──
+      const huskyDir = path.join(rootDir, '.husky')
+      if (fs.existsSync(huskyDir)) {
+        fs.readdirSync(huskyDir).forEach((file) => {
+          const hookPath = path.join(huskyDir, file)
+          if (fs.statSync(hookPath).isFile()) {
+            fs.chmodSync(hookPath, 0o755)
+          }
+        })
+      }
+      try {
+        execSync('git init', { cwd: rootDir, stdio: 'ignore' })
+        execSync('git config core.hooksPath .husky', { cwd: rootDir, stdio: 'ignore' })
+      } catch {
+        // git 初始化失败不影响项目创建
+      }
+
+      // ── 8. 根 AGENTS.md（AI 工具的结构化总览 + skills 索引，注明各功能归属的子应用）──
+      const featureSkillMap = {
+        vueRouter: 'vue-router',
+        axios: 'axios',
+        pinia: 'pinia',
+        i18n: 'vue-i18n',
+        theme: 'theme',
+      }
+      // 全局功能对所有子 app 生效，handler 已按 appDir 各自落 skill；
+      // 索引表按"实际选中的功能"渲染（featureSkillMap 的 key 全集用于生成器内过滤）
+      const selectedFeatureSkills = Object.entries(featureSkillMap)
+        .filter(([featureKey]) => globalFeatures.includes(featureKey))
+        .map(([, skillKey]) => skillKey)
+      const layoutApps = APP_CONFIGS.filter(
+        (app) =>
+          globalFeatures.includes('vueRouter') &&
+          appUISelections[app.name] &&
+          appUISelections[app.name] !== 'none',
+      )
+      if (selectedFeatureSkills.length > 0 || layoutApps.length > 0) {
+        // 各 app 的 skill 文件统一落位（feature 与 ui-layout）
+        for (const app of APP_CONFIGS) {
+          const appDir = path.join(rootDir, 'apps', app.name)
+          for (const skill of selectedFeatureSkills) {
+            installSkillDoc(appDir, skill)
+          }
+        }
+        for (const app of layoutApps) {
+          installSkillDoc(path.join(rootDir, 'apps', app.name), 'ui-layout')
+        }
+        generateAgentsMd(rootDir, {
+          projectName,
+          // ui-layout 仅按实际安装了 UI 库的 app 归属，其余为全局功能
+          features: [
+            ...selectedFeatureSkills,
+            ...(layoutApps.length > 0
+              ? [{ key: 'ui-layout', apps: layoutApps.map((a) => a.name) }]
+              : []),
+          ],
+          cliInfo: getCliInfo(),
+          apps: APP_CONFIGS.map((app) => ({ name: app.name, dir: `apps/${app.name}` })),
+        })
+      }
+
+      generateMonorepoReadme(rootDir, answers)
+    } catch (error) {
+      // 异常中断时回滚并清理目标目录
+      fs.removeSync(rootDir)
+      throw error
+    }
 
     spinner.succeed('Monorepo 项目结构已创建\n')
   } catch (error) {

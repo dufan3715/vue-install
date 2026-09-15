@@ -5,15 +5,15 @@
  * 以及获取当前脚手架自身的名称与版本号。
  */
 
-import { exec } from 'child_process'
+import { execFile } from 'child_process'
 import fs from 'fs-extra'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { promisify } from 'util'
 
-const execAsync = promisify(exec)
+const execFileAsync = promisify(execFile)
 
-// 内存缓存，避免在同一个脚手架进程中反复查询同一个包
+// 进程级包版本内存缓存
 const versionCache = new Map()
 
 /**
@@ -28,7 +28,7 @@ export function getCliInfo() {
       const pkg = fs.readJsonSync(pkgPath)
       return {
         name: pkg.name || '@qin-ui/vue-install',
-        version: pkg.version || '0.3.0',
+        version: pkg.version || '0.3.1',
       }
     }
   } catch {
@@ -36,7 +36,7 @@ export function getCliInfo() {
   }
   return {
     name: '@qin-ui/vue-install',
-    version: '0.3.0',
+    version: '0.3.1',
   }
 }
 
@@ -66,11 +66,17 @@ export async function getPackageVersion(packageName, defaultVersion) {
   const fallbackVersion = defaultVersion?.replace(/^[\^~>=<\s]+/, '')
 
   try {
-    // npm view "<pkg>@<range>" version 返回满足范围的所有版本
-    // 当匹配多个版本时输出多行，取最后一行即为最新的
-    const { stdout } = await execAsync(`npm view "${packageName}@${queryRange}" version`, {
-      encoding: 'utf-8',
-    })
+    // execFile 直接传参执行并配置 15 秒超时时间（Windows 下需调用 npm.cmd）
+    const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm'
+    const { stdout } = await execFileAsync(
+      npmCmd,
+      ['view', `${packageName}@${queryRange}`, 'version'],
+      {
+        encoding: 'utf-8',
+        timeout: 15_000,
+        windowsHide: true,
+      },
+    )
     const lines = stdout.trim().split('\n').filter(Boolean)
     const lastLine = lines[lines.length - 1]
     // npm view 输出格式：单个匹配时为纯版本号 "3.5.39"，多个匹配时为 "vue@3.5.39 '3.5.39'"
@@ -90,6 +96,7 @@ export async function getPackageVersion(packageName, defaultVersion) {
   } catch (error) {
     console.warn(`Failed to get version for ${packageName}@${queryRange}:`, error.message)
     if (fallbackVersion) {
+      // 失败时写入 fallback 缓存，后续请求直接复用
       versionCache.set(cacheKey, fallbackVersion)
       return fallbackVersion
     }

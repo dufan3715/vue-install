@@ -14,42 +14,41 @@ const route = useRoute()
 const collapsed = ref(false)
 
 const layoutConfig = computed(() => {
-  const { hideLayout, hideLayoutBreadcrumb, hideLayoutFooter, hideLayoutHeader, hideLayoutSider } =
-    route.meta
+  const { layout } = route.meta
+  // 对象形态下省略的区块默认显示；false 字面量表示整体隐藏
+  const layoutObj = typeof layout === 'object' ? layout : undefined
   return {
-    hideLayout,
-    hideLayoutBreadcrumb,
-    hideLayoutFooter,
-    hideLayoutHeader,
-    hideLayoutSider,
+    hideAll: layout === false,
+    header: layoutObj?.header !== false,
+    sider: layoutObj?.sider !== false,
+    breadcrumb: layoutObj?.breadcrumb !== false,
+    footer: layoutObj?.footer !== false,
   }
 })
 
-const currentTheme = ref('light')
+const currentTheme = ref<'light' | 'dark'>('light')
 
-const { darkAlgorithm, defaultAlgorithm, useToken } = theme
-const { token } = useToken()
-const colorBgContainer = computed(() => token.value.colorBgContainer)
+const { darkAlgorithm, defaultAlgorithm } = theme
 </script>
 
 <template>
-  <template v-if="layoutConfig.hideLayout">
-    <slot />
-  </template>
+  <!-- provider 提升到最外层：layout: false 分支（如登录页）保持统一主题算法配置 -->
+  <a-config-provider
+    :theme="{
+      algorithm: currentTheme === 'dark' ? darkAlgorithm : defaultAlgorithm,
+    }"
+  >
+    <template v-if="layoutConfig.hideAll">
+      <slot />
+    </template>
 
-  <template v-else>
-    <a-config-provider
-      :theme="{
-        algorithm: currentTheme === 'dark' ? darkAlgorithm : defaultAlgorithm,
-      }"
-    >
+    <template v-else>
       <a-layout class="layout">
-        <!-- 侧边栏 sider -->
+        <!-- 侧边栏 sider：背景色由 antd 的 colorBgHeader/colorBgLayout token 随 algorithm 自动切换 -->
         <a-layout-sider
-          v-if="!layoutConfig.hideLayoutSider"
+          v-if="layoutConfig.sider"
           v-model:collapsed="collapsed"
           :theme="currentTheme"
-          :style="{ background: colorBgContainer }"
           class="layout-sider"
         >
           <slot name="sider" v-bind="{ collapsed }">
@@ -59,13 +58,10 @@ const colorBgContainer = computed(() => token.value.colorBgContainer)
 
         <a-layout>
           <!-- 顶部 header -->
-          <a-layout-header
-            v-if="!layoutConfig.hideLayoutHeader"
-            :style="{ background: colorBgContainer }"
-          >
+          <a-layout-header v-if="layoutConfig.header">
             <slot name="header">
               <header class="layout-header" layout-header>
-                <Header :hide-breadcrumb="!!layoutConfig.hideLayoutBreadcrumb" />
+                <Header :hide-breadcrumb="!layoutConfig.breadcrumb" />
               </header>
             </slot>
           </a-layout-header>
@@ -76,15 +72,15 @@ const colorBgContainer = computed(() => token.value.colorBgContainer)
           </a-layout-content>
 
           <!-- 底部 footer -->
-          <a-layout-footer v-if="!layoutConfig.hideLayoutFooter" style="padding: 0">
+          <a-layout-footer v-if="layoutConfig.footer" style="padding: 0">
             <slot name="footer">
               <footer class="layout-footer" layout-footer></footer>
             </slot>
           </a-layout-footer>
         </a-layout>
       </a-layout>
-    </a-config-provider>
-  </template>
+    </template>
+  </a-config-provider>
 </template>
 
 <style scoped lang="css">
@@ -100,7 +96,6 @@ const colorBgContainer = computed(() => token.value.colorBgContainer)
   .layout-content > :first-child {
     height: 100%;
     padding: 16px;
-    background-color: v-bind('colorBgContainer');
   }
 
   .layout-sider {

@@ -20,25 +20,34 @@ declare module 'vue-router' {
      */
     hideInMenu?: boolean
     /**
-     * 隐藏布局（header & side & breadcrumb & footer）
+     * 菜单排序权重（升序，默认 999）
      */
-    hideLayout?: boolean
+    order?: number
     /**
-     * 隐藏header
+     * 布局配置
+     *
+     * - 不设置（undefined）：布局完整显示（默认）
+     * - `false`：隐藏整个布局（header & sider & breadcrumb & footer）
+     * - 对象形式：按区块控制，省略的区块默认显示，置 `false` 的区块隐藏
      */
-    hideLayoutHeader?: boolean
-    /**
-     * 隐藏sider
-     */
-    hideLayoutSider?: boolean
-    /**
-     * 隐藏面板屑
-     */
-    hideLayoutBreadcrumb?: boolean
-    /**
-     * 隐藏footer
-     */
-    hideLayoutFooter?: boolean
+    layout?: false | {
+      /**
+       * 隐藏顶部 header
+       */
+      header?: false
+      /**
+       * 隐藏侧边栏 sider
+       */
+      sider?: false
+      /**
+       * 隐藏面包屑 breadcrumb
+       */
+      breadcrumb?: false
+      /**
+       * 隐藏底部 footer
+       */
+      footer?: false
+    }
     /**
      * 是否需要登录token鉴权
      */

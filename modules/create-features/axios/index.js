@@ -9,6 +9,8 @@ import fs from 'fs-extra'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { Project, SyntaxKind } from 'ts-morph'
+import { authTokenExports } from '../../../utils/authTokenHelpers.js'
+import { uninstallSkillDoc } from '../../../utils/agentDocs.js'
 import { getPackageVersion } from '../../../utils/packageHelpers.js'
 import { addImport } from '../../../utils/tsMorphHelpers.js'
 
@@ -34,6 +36,7 @@ function detectUILibrary(targetDir) {
   const deps = { ...packageJson.dependencies, ...packageJson.devDependencies }
 
   if (deps['ant-design-vue']) return 'ant-design-vue'
+  if (deps['antdv-next']) return 'antdv-next'
   if (deps['element-plus']) return 'element-plus'
   if (deps['vant']) return 'vant'
   return null
@@ -54,17 +57,12 @@ function hasVueRouter(targetDir) {
 }
 
 /**
- * 检测是否存在 getToken 方法
+ * 检测是否存在 getToken 导出（支持 ts/tsx/js 多后缀，且校验真实导出语句）
  * @param {string} targetDir - 目标项目目录
  * @returns {boolean}
  */
 function hasGetToken(targetDir) {
-  const authTokenPath = path.join(targetDir, 'src/utils/authToken.ts')
-  if (fs.existsSync(authTokenPath)) {
-    const content = fs.readFileSync(authTokenPath, 'utf-8')
-    return content.includes('getToken') || content.includes('export function getToken')
-  }
-  return false
+  return authTokenExports(targetDir, ['getToken'])
 }
 
 /**
@@ -74,6 +72,11 @@ const onErrorNotificationSnippets = {
   'ant-design-vue': `notification.error({
       description: message,
       message: 'Error',
+    })`,
+  // antdv-next 的 notification ArgsProps 用 title 字段（antd v4 是 message）
+  'antdv-next': `notification.error({
+      description: message,
+      title: 'Error',
     })`,
   'element-plus': `ElNotification.error({
       title: 'Error',
@@ -94,9 +97,10 @@ function get401HandlerSnippet(hasRouter) {
   if (!hasRouter) {
     return '// router not available'
   }
+  // redirect 保存原始地址，router 序列化 query 时自动编码，登录页直接读取跳转
   return `router.replace({
         path: '/login',
-        query: { redirect: encodeURIComponent(window.location.href) },
+        query: { redirect: window.location.href },
       })`
 }
 
@@ -107,15 +111,17 @@ function get401HandlerSnippet(hasRouter) {
  * @returns {string} onError 函数体代码
  */
 function generateOnErrorBody(uiLibrary, hasRouter) {
-  const notificationSnippet =
-    onErrorNotificationSnippets[uiLibrary] || 'console.error("Request error:", error)'
+  const hasNotification = Boolean(onErrorNotificationSnippets[uiLibrary])
+  const notificationSnippet = onErrorNotificationSnippets[uiLibrary] || ''
 
   const handler401 = get401HandlerSnippet(hasRouter)
 
+  // message 变量仅在需要 UI 提示时按需声明；无 UI 库时不输出 console.error（错误直接 reject 到调用方）
   return `{
-    const { response, status } = error
-    const message = response?.data?.message || error.message || '网络请求异常'
-    if (status === 401 || response?.data?.code === 401) {
+    // AxiosError 无顶层 status 属性，需从 response 上取 HTTP 状态码
+    const status = error.status ?? error.response?.status
+    ${hasNotification ? `const message = error.response?.data?.message || error.message || '网络请求异常'` : ''}
+    if (status === 401 || error.response?.data?.code === 401) {
       cancelRequest()
       ${handler401}
     }
@@ -131,8 +137,10 @@ function generateConfigRewriteSnippet() {
   return `(config) => {
     const token = getToken()
     if (token && config.headers) {
+      // headers 兼容 AxiosHeaders 实例与普通对象，大小写形态均做存在性判断
       const hasAuth =
         Boolean(config.headers['Authorization']) ||
+        Boolean(config.headers['authorization']) ||
         (typeof config.headers.get === 'function' && Boolean(config.headers.get('Authorization')))
       if (!hasAuth) {
         if (typeof config.headers.set === 'function') {
@@ -147,22 +155,40 @@ function generateConfigRewriteSnippet() {
 }
 
 /**
- * 更新 request/index.ts 文件，集成检测到的依赖
+ * 解析目标项目的 request 封装文件路径（兼容目录与单文件两种形态）
+ * @param {string} targetDir - 目标项目目录
+ * @returns {string|null} request 文件路径，不存在时返回 null
+ */
+function resolveRequestPath(targetDir) {
+  const dirIndexPath = path.join(targetDir, 'src/utils/request/index.ts')
+  if (fs.existsSync(dirIndexPath)) return dirIndexPath
+  const singleFilePath = path.join(targetDir, 'src/utils/request.ts')
+  if (fs.existsSync(singleFilePath)) return singleFilePath
+  return null
+}
+
+/**
+ * 更新 request 文件，集成检测到的依赖
+ * 仅处理带 `vue-install:managed` 标记的文件，未标记的文件保持原样
  * @param {string} targetDir - 目标项目目录
  */
 function updateRequestFile(targetDir) {
-  const requestPath = path.join(targetDir, 'src/utils/request/index.ts')
-  if (!fs.existsSync(requestPath)) return
+  const requestPath = resolveRequestPath(targetDir)
+  if (!requestPath) return
+
+  // managed 标记校验：非脚手架托管的文件不做 AST 改写
+  const content = fs.readFileSync(requestPath, 'utf-8')
+  if (!content.includes('vue-install:managed')) return
 
   const uiLibrary = detectUILibrary(targetDir)
   const hasRouter = hasVueRouter(targetDir)
   const hasToken = hasGetToken(targetDir)
 
   // 1. 处理 UI 库的 notification/toast 导入
-  if (uiLibrary === 'ant-design-vue') {
+  if (uiLibrary === 'ant-design-vue' || uiLibrary === 'antdv-next') {
     addImport(requestPath, {
       namedImports: ['notification'],
-      moduleSpecifier: 'ant-design-vue',
+      moduleSpecifier: uiLibrary,
     })
   } else if (uiLibrary === 'element-plus') {
     addImport(requestPath, {
@@ -280,6 +306,7 @@ export async function featureHandler(selected, targetDir) {
     if (fs.existsSync(apiDir)) {
       fs.removeSync(apiDir)
     }
+    uninstallSkillDoc(targetDir, 'axios')
 
     const utilsIndexPath = path.join(targetDir, 'src/utils/index.ts')
     if (fs.existsSync(utilsIndexPath)) {
@@ -316,6 +343,8 @@ export async function featureHandler(selected, targetDir) {
   const utilsTargetDir = path.join(targetDir, 'src/utils')
   fs.ensureDirSync(utilsTargetDir)
   fs.copySync(requestTemplateDir, path.join(utilsTargetDir, 'request'))
+  // 覆盖安装时清理旧版随模板分发的 README（文档现统一收敛到 .agents/skills/）
+  fs.removeSync(path.join(utilsTargetDir, 'request', 'README.md'))
 
   // 2. 添加 axios 依赖
   const packageJsonPath = path.join(targetDir, 'package.json')
@@ -332,8 +361,8 @@ export async function featureHandler(selected, targetDir) {
  * @param {string} targetDir - 目标项目目录
  */
 export async function runIntegrations(targetDir) {
-  const requestPath = path.join(targetDir, 'src/utils/request/index.ts')
-  if (fs.existsSync(requestPath)) {
+  const requestPath = resolveRequestPath(targetDir)
+  if (requestPath) {
     updateRequestFile(targetDir)
   }
 }

@@ -2,7 +2,7 @@
 /**
  * 403 无权限页面
  */
-definePage({ meta: { title: '403', hideLayout: true } })
+definePage({ meta: { title: '403', layout: false } })
 </script>
 
 <template>

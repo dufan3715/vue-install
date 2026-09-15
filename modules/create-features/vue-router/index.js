@@ -9,6 +9,8 @@
 import fs from 'fs-extra'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import { resolveAuthTokenModule } from '../../../utils/authTokenHelpers.js'
+import { uninstallSkillDoc } from '../../../utils/agentDocs.js'
 import { getPackageVersion } from '../../../utils/packageHelpers.js'
 import {
   addArrayElement,
@@ -41,6 +43,7 @@ export async function featureHandler(selected, targetDir, options = {}) {
 
   if (!selected) {
     fs.removeSync(path.join(targetDir, 'src/router'))
+    uninstallSkillDoc(targetDir, 'vue-router')
     return
   }
 
@@ -48,9 +51,11 @@ export async function featureHandler(selected, targetDir, options = {}) {
   const templateDir = getTemplateDir()
   const routerTargetDir = path.join(targetDir, 'src/router')
   fs.copySync(templateDir, routerTargetDir)
+  // 覆盖安装时清理旧版随模板分发的 README（文档现统一收敛到 .agents/skills/）
+  fs.removeSync(path.join(routerTargetDir, 'README.md'))
 
-  // 检查目标项目中是否有 authToken.ts，若无则自动注入安全 fallback
-  const hasAuthToken = fs.existsSync(path.join(targetDir, 'src/utils/authToken.ts'))
+  // 检查目标项目中是否有 authToken 模块（支持 ts/tsx/js 多后缀），若无则自动注入安全 fallback
+  const hasAuthToken = Boolean(resolveAuthTokenModule(targetDir))
   const routerIndexPath = path.join(routerTargetDir, 'index.ts')
   if (fs.existsSync(routerIndexPath) && !hasAuthToken) {
     let content = fs.readFileSync(routerIndexPath, 'utf-8')
@@ -174,6 +179,20 @@ export async function featureHandler(selected, targetDir, options = {}) {
       }
     } catch (_error) {
       // 忽略未安装错误
+    }
+  }
+
+  // 9. 反向集成：若 useUserStore 此前因 router 未安装被注入了 null fallback，恢复为真实 import
+  // （先装 pinia 后装 router 的独立安装顺序下，登出跳转依赖此恢复，否则永久失效）
+  const userStorePath = path.join(targetDir, 'src/stores/useUserStore.ts')
+  if (fs.existsSync(userStorePath)) {
+    let storeContent = fs.readFileSync(userStorePath, 'utf-8')
+    if (storeContent.includes('const router: any = null')) {
+      storeContent = storeContent.replace(
+        /const router: any = null/g,
+        "import router from '@/router'",
+      )
+      fs.writeFileSync(userStorePath, storeContent)
     }
   }
 }

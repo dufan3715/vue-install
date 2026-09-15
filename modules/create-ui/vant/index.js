@@ -97,9 +97,10 @@ export async function featureHandler(selected, targetDir) {
   // 3. 修改 html 模板
   const indexHtmlPath = path.join(targetDir, 'index.html')
   let indexHtml = fs.readFileSync(indexHtmlPath, 'utf-8')
+  // 不设置 maximum/minimum-scale：禁止缩放违反 WCAG 1.4.4 可访问性要求，
+  // viewport-fit=cover 保留以适配刘海屏
+  const viewportMetaContent = 'width=device-width, initial-scale=1.0, viewport-fit=cover'
   const viewportMetaRegex = /<meta\s+name=["']viewport["'][^>]*>/i
-  const viewportMetaContent =
-    'width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, viewport-fit=cover'
   if (viewportMetaRegex.test(indexHtml)) {
     indexHtml = indexHtml.replace(
       viewportMetaRegex,
@@ -111,8 +112,12 @@ export async function featureHandler(selected, targetDir) {
       `<head><meta name="viewport" content="${viewportMetaContent}">`,
     )
   }
-  // 在 body 标签上添加一个空的 ontouchstart 属性
-  indexHtml = indexHtml.replace('<body>', `<body ontouchstart="">`)
+  // body 标签可能带有既有属性，用正则兼容（仅当尚未设置 ontouchstart 时追加）
+  if (!/ontouchstart/.test(indexHtml)) {
+    indexHtml = indexHtml.replace(/<body(\s[^>]*)?>/i, (match, attrs = '') => {
+      return `<body${attrs} ontouchstart="">`
+    })
+  }
   fs.writeFileSync(indexHtmlPath, indexHtml)
 
   // 4. 配置 vant.css 并修改 main.css 中 body 的 min-height 或 height 为 dvh

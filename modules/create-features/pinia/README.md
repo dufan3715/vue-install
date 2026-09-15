@@ -7,7 +7,7 @@
 - Composition API 风格的 Store 定义
 - 完整的 TypeScript 支持
 - Vue DevTools 集成
-- 支持 SSR
+- 提供 SSR 场景所需的 `typeof window` 防御式访问示例（模板默认面向 SPA，直用 localStorage）
 - 轻量且高性能
 - 自动导入配置（无需手动 import）
 

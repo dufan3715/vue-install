@@ -1,0 +1,8 @@
+/**
+ * Element Plus 全局样式入口（配合 Tailwind CSS 使用）
+ * 说明：Tailwind 模式下 resolver 配置 importStyle: false（组件样式不按需注入），
+ * 通过 @layer components 统一引入完整样式，避免与 Tailwind 的 @layer 顺序冲突。
+ * 深色模式依赖 html.dark 类，引入官方 dark css-vars 变量表。
+ */
+@import 'element-plus/dist/index.css' layer(components);
+@import 'element-plus/theme-chalk/dark/css-vars.css' layer(components);

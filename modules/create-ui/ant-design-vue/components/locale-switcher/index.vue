@@ -13,7 +13,7 @@ import { GlobalOutlined } from '@ant-design/icons-vue'
         }}</span>
       </a-button>
       <template #overlay>
-        <a-menu @click="({ key }) => setLocale(key as string)">
+        <a-menu @click="({ key }: { key: string | number }) => setLocale(String(key))">
           <a-menu-item
             v-for="option in localeOptions"
             :key="option.value"

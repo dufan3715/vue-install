@@ -2,7 +2,7 @@
  * @file 用户状态管理 Store (Pinia)
  * @description
  * 管理当前登录用户的基本信息、权限状态、登录/登出及 Token 生命周期。
- * 配合 customRef 与 Promise 缓存机制，自动请求用户信息，并且防止多次并发请求。
+ * 配合 customRef 与 Promise 缓存机制：读取时按需自动请求用户信息，并发调用共享同一请求。
  *
  * @example
  * ```ts
@@ -18,7 +18,7 @@
  */
 
 import { defineStore } from 'pinia'
-import { customRef } from 'vue'
+import { customRef, reactive } from 'vue'
 
 import { fetchUserInfo, httpLogout } from '@/api/user'
 import router from '@/router'
@@ -37,18 +37,20 @@ export type UserInfo = {
 export const useUserStore = defineStore('user', () => {
   let _value: UserInfo | undefined
   let _fetchPromise: Promise<any> | null = null
+  // 用户信息请求序号，force 刷新时递增以丢弃在途旧响应
+  let _fetchSeq = 0
 
   // 使用 customRef 封装，当未获取到用户信息且存在 Token 时自动触发获取
   const userInfo = customRef<UserInfo | undefined>((track, trigger) => ({
     get() {
       track()
-      if (!_value && typeof getToken === 'function' && getToken()) {
+      if (!_value && getToken()) {
         getUserInfo()
       }
       return _value
     },
     set(val) {
-      _value = val
+      _value = val ? reactive(val) : undefined
       trigger()
     },
   }))
@@ -59,22 +61,28 @@ export const useUserStore = defineStore('user', () => {
 
   const getUserInfo = async (options?: { force?: boolean }) => {
     if (options?.force) {
-      _value = undefined
+      // 递增序号后，在途旧请求返回时序号不匹配，其结果不写入
+      _fetchSeq += 1
       _fetchPromise = null
+    } else if (_value) {
+      return _value
     }
-    if (_value) return _value
 
     if (!_fetchPromise) {
+      const seq = _fetchSeq
       _fetchPromise = (async () => {
         try {
-          if (typeof fetchUserInfo === 'function') {
-            const res = await fetchUserInfo()
+          const res = await fetchUserInfo()
+          // 仅当期间未发生新的 force 刷新时才写入
+          if (seq === _fetchSeq) {
             userInfo.value = res.data
           }
         } catch {
-          // 401/网络错误通常由 Axios 拦截器统一处理
+          // 401/网络错误由 request 拦截器统一处理
         } finally {
-          _fetchPromise = null
+          if (seq === _fetchSeq) {
+            _fetchPromise = null
+          }
         }
       })()
     }
@@ -84,6 +92,8 @@ export const useUserStore = defineStore('user', () => {
   }
 
   const logout = async (to = '/login', isRedirect = false) => {
+    // 在清空 userInfo 前快照 mobile，供登录页回显手机号
+    const mobile = _value?.mobile
     try {
       if (typeof httpLogout === 'function') {
         await httpLogout()
@@ -95,8 +105,8 @@ export const useUserStore = defineStore('user', () => {
       removeUserInfo()
       if (router && typeof router.replace === 'function') {
         if (to === '/login' && window.location.pathname !== '/login') {
-          const redirect = encodeURIComponent(window.location.href)
-          const mobile = _value?.mobile
+          // redirect 保存原始地址，router 序列化 query 时自动编码，登录页直接读取跳转
+          const redirect = window.location.href
           router.replace({ path: '/login', query: isRedirect ? { redirect, mobile } : undefined })
         } else {
           router.replace({ path: to })

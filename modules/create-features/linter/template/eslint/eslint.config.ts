@@ -13,7 +13,7 @@ import { defineConfig } from 'eslint/config'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 import vueEslintParser from 'vue-eslint-parser'
-import autoImports from './.eslintrc-auto-import.json'
+import autoImports from './.eslintrc-auto-import.json' with { type: 'json' }
 
 export default defineConfig([
   { ignores: ['**/*.d.ts', '**/node_modules/**', '**/dist/**'] },

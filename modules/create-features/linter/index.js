@@ -11,6 +11,13 @@ import fs from 'fs-extra'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { getPackageVersion } from '../../../utils/packageHelpers.js'
+import {
+  ESLINT_DEPS,
+  OXC_DEPS,
+  STYLELINT_DEPS,
+  applyDeps,
+  applyVscodeOxcConfig,
+} from './shared-deps.js'
 
 /**
  * 获取模板目录路径
@@ -47,18 +54,8 @@ export async function featureHandler(selected, targetDir, options = {}) {
     fs.copySync(stylelintTemplateDir, targetDir)
   }
 
-  // 共用 stylelint 依赖
-  const stylelintDeps = {
-    stylelint: '^16.25.0',
-    'postcss-html': '^2.0.0',
-    'stylelint-config-recess-order': '^7.4.0',
-    'stylelint-config-recommended-vue': '^1.6.1',
-    'stylelint-config-standard': '^39.0.1',
-    'stylelint-order': '^7.0.0',
-  }
-  for (const [dep, version] of Object.entries(stylelintDeps)) {
-    packageJson.devDependencies[dep] = `^${await getPackageVersion(dep, version.replace('^', ''))}`
-  }
+  // 共用 stylelint 依赖（版本表见 shared-deps.js）
+  await applyDeps(packageJson, STYLELINT_DEPS)
 
   packageJson.scripts['lint:style'] = 'stylelint "**/*.{css,scss,less,vue}"'
 
@@ -70,28 +67,10 @@ export async function featureHandler(selected, targetDir, options = {}) {
     fs.copySync(prettierTemplateDir, targetDir)
 
     // 2. 添加相关依赖
-    const eslintDeps = {
-      '@eslint/js': '^9.39.1',
-      '@typescript-eslint/eslint-plugin': '^8.46.3',
-      '@typescript-eslint/parser': '^8.46.3',
-      eslint: '^9.39.1',
-      'eslint-config-prettier': '^10.1.8',
-      'eslint-plugin-perfectionist': '^4.15.1',
-      'eslint-plugin-prettier': '^5.5.4',
-      'eslint-plugin-vue': '^10.5.1',
-      globals: '^16.5.0',
-      prettier: '^3.6.2',
-      'typescript-eslint': '^8.46.3',
-      'vue-eslint-parser': '^10.2.0',
-    }
+    await applyDeps(packageJson, ESLINT_DEPS)
 
     packageJson.devDependencies['lint-staged'] =
       `^${await getPackageVersion('lint-staged', '16.2.6')}`
-
-    for (const [dep, version] of Object.entries(eslintDeps)) {
-      packageJson.devDependencies[dep] =
-        `^${await getPackageVersion(dep, version.replace('^', ''))}`
-    }
 
     // 3. 配置 scripts
     packageJson.scripts['lint'] = 'eslint .'
@@ -113,15 +92,14 @@ export async function featureHandler(selected, targetDir, options = {}) {
     fs.copySync(oxfmtTemplateDir, targetDir)
 
     // 2. 添加 oxlint 等相关依赖
-    packageJson.devDependencies['oxlint'] = `^${await getPackageVersion('oxlint', '1.51.0')}`
-    packageJson.devDependencies['oxfmt'] = `^${await getPackageVersion('oxfmt', '0.57.0')}`
+    // 注：oxlint >= 1.x 原生支持加载 .ts 配置（自动探测并编译），无需 NODE_OPTIONS/tsx
+    await applyDeps(packageJson, OXC_DEPS)
     packageJson.devDependencies['lint-staged'] =
       `^${await getPackageVersion('lint-staged', '16.2.6')}`
-    packageJson.devDependencies['tsx'] = `^${await getPackageVersion('tsx', '4.21.0')}`
 
-    // 2. 配置 scripts
-    packageJson.scripts['lint'] = `NODE_OPTIONS='--import tsx' oxlint`
-    packageJson.scripts['lint:fix'] = `NODE_OPTIONS='--import tsx' oxlint --fix`
+    // 2. 配置 scripts（不使用 NODE_OPTIONS 前缀，保证 Windows 兼容）
+    packageJson.scripts['lint'] = 'oxlint'
+    packageJson.scripts['lint:fix'] = 'oxlint --fix'
     packageJson.scripts['format'] = 'oxfmt --check'
     packageJson.scripts['format:fix'] = 'oxfmt'
 
@@ -133,43 +111,7 @@ export async function featureHandler(selected, targetDir, options = {}) {
     }
 
     // 4. 修改 .vscode 配置使用 Oxc 插件
-    const vscodeExtensionsPath = path.join(targetDir, '.vscode/extensions.json')
-    if (fs.existsSync(vscodeExtensionsPath)) {
-      const extensionsJson = fs.readJsonSync(vscodeExtensionsPath)
-      if (extensionsJson.recommendations) {
-        extensionsJson.recommendations = extensionsJson.recommendations.filter(
-          (ext) => ext !== 'dbaeumer.vscode-eslint' && ext !== 'esbenp.prettier-vscode',
-        )
-        extensionsJson.recommendations.push('oxc.oxc-vscode')
-        fs.writeJsonSync(vscodeExtensionsPath, extensionsJson, { spaces: 2 })
-      }
-    }
-
-    const vscodeSettingsPath = path.join(targetDir, '.vscode/settings.json')
-    if (fs.existsSync(vscodeSettingsPath)) {
-      const settingsJson = fs.readJsonSync(vscodeSettingsPath)
-
-      Object.keys(settingsJson).forEach((key) => {
-        if (settingsJson[key] === 'esbenp.prettier-vscode') {
-          settingsJson[key] = 'oxc.oxc-vscode'
-        } else if (typeof settingsJson[key] === 'object' && settingsJson[key] !== null) {
-          Object.keys(settingsJson[key]).forEach((subKey) => {
-            if (settingsJson[key][subKey] === 'esbenp.prettier-vscode') {
-              settingsJson[key][subKey] = 'oxc.oxc-vscode'
-            }
-          })
-        }
-      })
-
-      delete settingsJson['prettier.requireConfig']
-      delete settingsJson['eslint.useFlatConfig']
-      delete settingsJson['eslint.validate']
-      if (settingsJson['editor.codeActionsOnSave']) {
-        delete settingsJson['editor.codeActionsOnSave']['source.fixAll.eslint']
-      }
-
-      fs.writeJsonSync(vscodeSettingsPath, settingsJson, { spaces: 2 })
-    }
+    applyVscodeOxcConfig(targetDir)
   }
 
   // 写入 package.json

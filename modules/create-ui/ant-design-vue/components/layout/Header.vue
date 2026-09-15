@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import Breadcrumb from '@/components/Breadcrumb/index.vue'
-import { LogoutOutlined, SettingOutlined, UserOutlined } from '@ant-design/icons-vue'
+import { LogoutOutlined, UserOutlined } from '@ant-design/icons-vue'
 import type { MenuProps } from 'ant-design-vue'
 import { h } from 'vue'
 import { useRouter } from 'vue-router'
@@ -17,18 +17,9 @@ const router = useRouter()
 
 /**
  * 用户下拉菜单
+ * 仅保留可用的「退出登录」；新增页面后可在此扩展个人中心/设置等菜单项
  */
 const userMenuItems: MenuProps['items'] = [
-  {
-    key: 'profile',
-    icon: () => h(UserOutlined),
-    label: '个人中心',
-  },
-  {
-    key: 'settings',
-    icon: () => h(SettingOutlined),
-    label: '设置',
-  },
   {
     type: 'divider',
   },
@@ -42,14 +33,17 @@ const userMenuItems: MenuProps['items'] = [
 /**
  * 用户菜单点击处理
  */
-const handleUserMenuClick: MenuProps['onClick'] = ({ key }) => {
+const handleUserMenuClick: MenuProps['onClick'] = async ({ key }) => {
   if (key === 'logout') {
-    // TODO: 退出登录逻辑
-    router.push('/login')
-  } else if (key === 'profile') {
-    // TODO: 个人中心
-  } else if (key === 'settings') {
-    // TODO: 设置页面
+    // 项目装有 Pinia 时走 useUserStore().logout()（清理用户信息并回登录页），
+    // 未安装时降级为直接跳转
+    try {
+      const { useUserStore } = await import('@/stores/useUserStore')
+      const userStore = useUserStore()
+      await userStore.logout()
+    } catch {
+      router.replace('/login')
+    }
   }
 }
 </script>

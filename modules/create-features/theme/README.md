@@ -1,12 +1,12 @@
 # Theme 主题切换
 
-提供 dark/light 两种主题模式切换功能，支持与 Tailwind CSS 集成。
+提供 light / dark / system（跟随系统）三种主题偏好切换功能，支持与 Tailwind CSS 集成。
 
 ## 功能特性
 
-- 支持浅色 (light)、深色 (dark) 两种主题模式
-- 支持两种 CSS 应用方式：class 类名 或 data-theme 属性
-- 自动持久化用户偏好到 localStorage
+- 支持浅色 (light)、深色 (dark)、跟随系统 (system) 三种主题偏好
+- system 模式基于 `prefers-color-scheme` 实时监听系统主题变化
+- CSS 应用方式为 class 类名（`html.dark`），自动持久化用户偏好到 localStorage
 - CSS 变量直接定义在 main.css 中，开箱即用
 - 与 Tailwind CSS 兼容（使用 class 模式切换 dark class）
 - 提供无渲染组件 `ThemeProvider`，方便与 UI 集成
@@ -62,9 +62,10 @@ setTheme('dark')
 
 ```typescript
 const {
-  theme, // Ref<Theme> - 当前主题设置 ('light' | 'dark')
-  setTheme, // (theme: Theme) => void - 设置主题方法
-  themeOptions, // ThemeOption[] - 主题选项列表
+  theme, // Ref<Theme> - 解析后的当前主题（'light' | 'dark'，system 时跟随系统）
+  preference, // Ref<ThemePreference> - 当前主题偏好（'light' | 'dark' | 'system'）
+  setTheme, // (theme: ThemePreference) => void - 设置主题偏好
+  themeOptions, // ThemeOption[] - 主题选项列表（含 system）
 } = useTheme()
 ```
 
@@ -147,14 +148,15 @@ import ThemeProvider from '@/theme/ThemeProvider.vue'
 
 | 选项           | 类型                | 默认值        | 说明                  |
 | -------------- | ------------------- | ------------- | --------------------- |
-| `defaultTheme` | `'light' \| 'dark'` | `'light'`     | 默认主题              |
+| `defaultTheme` | `'light' \| 'dark' \| 'system'` | `'light'`     | 默认主题偏好          |
 | `storageKey`   | `string`            | `'__theme__'` | localStorage 存储键名 |
 
 ## 与 Tailwind CSS 集成
 
 Theme 功能与 Tailwind CSS 完全兼容：
 
-- 使用 `class` 模式在根元素上切换 `dark` class（默认模式）
+- 使用 `class` 模式在根元素上切换 `dark` class
+- 安装时会在 `index.html` 注入同步主题脚本，避免深色用户刷新时闪现亮色（FOUC）
 - CSS 变量定义在 `main.css` 中，可以独立使用
 - 如果安装了 Tailwind，可以使用 Tailwind 的 `dark:` 前缀类名
 - Layout 组件使用 `ThemeProvider` 和 Ant Design Vue 的 `useToken()`，自动适配主题，不依赖 CSS 变量

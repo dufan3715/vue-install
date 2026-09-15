@@ -1,6 +1,7 @@
 import fs from 'fs-extra'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import { requireComponentDeps } from '../../../index.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -18,6 +19,12 @@ export const featureInfo = {
  * @param {string} targetDir - 目标项目目录
  */
 export async function featureHandler(targetDir) {
+  // 组件依赖 antdv 系按钮与 @/theme 模块，缺失时明确报错而非静默复制
+  requireComponentDeps(targetDir, {
+    packagesAny: ['ant-design-vue', 'antdv-next'],
+    featureDirs: ['src/theme'],
+  })
+
   const targetComponentDir = path.join(targetDir, 'src/components/ThemeSwitcher')
 
   // 复制当前目录下的 .vue 文件

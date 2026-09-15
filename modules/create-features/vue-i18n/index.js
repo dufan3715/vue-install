@@ -9,6 +9,8 @@ import fs from 'fs-extra'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { getPackageVersion } from '../../../utils/packageHelpers.js'
+import { uninstallSkillDoc } from '../../../utils/agentDocs.js'
+import { rewriteAntdvImportsForAntdvNext } from '../../../utils/antdvNextAdapter.js'
 import {
   addArrayElement,
   addImport,
@@ -29,13 +31,15 @@ function getTemplateDir() {
 
 /**
  * 获取 LocaleSwitcher 组件模板目录
+ * antdv-next 的组件 API 与 antd v4 兼容，复用 ant-design-vue 的模板
  * @param {string} uiLibrary - UI 库名称
  * @returns {string} 模板目录路径
  */
 function getLocaleSwitcherTemplateDir(uiLibrary) {
   const currentDir = path.dirname(fileURLToPath(import.meta.url))
   const uiDir = path.join(currentDir, '../../create-ui')
-  return path.join(uiDir, uiLibrary, 'components', 'locale-switcher')
+  const libDir = uiLibrary === 'antdv-next' ? 'ant-design-vue' : uiLibrary
+  return path.join(uiDir, libDir, 'components', 'locale-switcher')
 }
 
 /**
@@ -51,7 +55,10 @@ function detectUILibrary(targetDir) {
   const deps = { ...packageJson.dependencies, ...packageJson.devDependencies }
 
   if (deps['ant-design-vue']) return 'ant-design-vue'
+  // antdv-next API 兼容 antd v4，可复用 antdv 的 locale-switcher 组件模板
+  if (deps['antdv-next']) return 'antdv-next'
   if (deps['element-plus']) return 'element-plus'
+  if (deps['vant']) return 'vant'
   return null
 }
 
@@ -95,6 +102,11 @@ const integrationPoints = {
           if (fs.existsSync(localeSwitcherTemplateDir)) {
             fs.ensureDirSync(localeSwitcherTargetDir)
             fs.copySync(localeSwitcherTemplateDir, localeSwitcherTargetDir)
+
+            // antdv-next 项目安装的是 @antdv-next/icons，需改写组件内的图标 import
+            if (uiLibrary === 'antdv-next') {
+              rewriteAntdvImportsForAntdvNext(localeSwitcherTargetDir)
+            }
           }
         }
       }
@@ -110,6 +122,7 @@ const integrationPoints = {
 export async function featureHandler(selected, targetDir) {
   if (!selected) {
     fs.removeSync(path.join(targetDir, 'src/i18n'))
+    uninstallSkillDoc(targetDir, 'vue-i18n')
     return
   }
 
@@ -117,6 +130,8 @@ export async function featureHandler(selected, targetDir) {
   const templateDir = getTemplateDir()
   const i18nTargetDir = path.join(targetDir, 'src/i18n')
   fs.copySync(templateDir, i18nTargetDir)
+  // 覆盖安装时清理旧版随模板分发的 README（文档现统一收敛到 .agents/skills/）
+  fs.removeSync(path.join(i18nTargetDir, 'README.md'))
 
   // 2. 添加 vue-i18n 依赖
   const packageJsonPath = path.join(targetDir, 'package.json')

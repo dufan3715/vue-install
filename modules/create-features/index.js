@@ -10,6 +10,7 @@ import chalk from 'chalk'
 import fs from 'fs-extra'
 import { pastel } from 'gradient-string'
 import path from 'path'
+import { appendSkillIndex, installSkillDoc } from '../../utils/agentDocs.js'
 
 /**
  * 可用的功能模块列表
@@ -153,27 +154,57 @@ export function checkFeatureDir(featureValue, targetDir) {
 }
 
 /**
- * 执行功能模块（供 install.js 直接调用）
- * @param {string} featureValue - 功能标识
+ * 检测目标项目当前使用的 Linter 方案
+ * vue-router 等功能在 eslint 项目中需要注入 definePage globals 等 lint 集成，
+ * 独立安装路径此前 options 恒为空导致这些集成永远失效
+ * @param {string} targetDir - 目标目录
+ * @returns {'eslint'|'oxc'}
  */
-export async function executeFeature(featureValue) {
-  const targetDir = process.cwd()
+export function detectProjectLinter(targetDir) {
+  const packageJsonPath = path.join(targetDir, 'package.json')
+  if (fs.existsSync(packageJsonPath)) {
+    try {
+      const packageJson = fs.readJsonSync(packageJsonPath)
+      const devDeps = packageJson.devDependencies || {}
+      if (devDeps.eslint) return 'eslint'
+      if (devDeps.oxlint) return 'oxc'
+    } catch {
+      // 读取失败按默认处理
+    }
+  }
+  // 退而求其次：探测配置文件（依赖可能尚未安装）
+  if (fs.existsSync(path.join(targetDir, 'eslint.config.ts'))) return 'eslint'
+  if (fs.existsSync(path.join(targetDir, 'eslint.config.js'))) return 'eslint'
+  return 'oxc'
+}
+
+/**
+ * 安装功能模块的共享执行流程（检测 → 冲突确认 → 删除 → 执行 → 提示）
+ * 统一的功能执行入口，供独立调用与批量调度共用
+ * @param {string} featureValue - 功能标识
+ * @param {string} targetDir - 目标项目目录
+ * @param {object} [ui] - chalk 实例（调用方已具备）
+ */
+async function runFeatureInstall(featureValue, targetDir, { log } = {}) {
+  const say = log || console.log
 
   const detection = detectVueProject(targetDir)
   if (!detection.valid) {
-    console.log(chalk.green('│'))
-    console.log(`${chalk.green('└')} ${chalk.red(`✖ ${detection.message}`)}`)
-    console.log()
-    console.log(chalk.yellow('  请在 Vue 项目根目录下运行此命令'))
+    say(chalk.green('│'))
+    say(`${chalk.green('└')} ${chalk.red(`✖ ${detection.message}`)}`)
+    say()
+    say(chalk.yellow('  请在 Vue 项目根目录下运行此命令'))
     process.exit(1)
   }
 
-  console.log(chalk.green('◇'), chalk.green('检测到 Vue 项目'))
-  console.log(chalk.green('│'))
+  say(chalk.green('◇'), chalk.green('检测到 Vue 项目'))
+  say(chalk.green('│'))
 
   const dirCheck = checkFeatureDir(featureValue, targetDir)
+  let backupPath = null
+
   if (dirCheck.exists) {
-    console.log(`${chalk.green('│')} ${chalk.yellow(`⚠ 检测到 ${dirCheck.dirPath} 已存在`)}`)
+    say(`${chalk.green('│')} ${chalk.yellow(`⚠ 检测到 ${dirCheck.dirPath} 已存在`)}`)
 
     const shouldReplace = await confirm({
       message: chalk.green('是否替换现有文件/目录？'),
@@ -184,30 +215,65 @@ export async function executeFeature(featureValue) {
     })
 
     if (!shouldReplace) {
-      console.log(chalk.green('│'))
-      console.log(`${chalk.green('└')} ${chalk.blue('操作已取消')}`)
+      say(chalk.green('│'))
+      say(`${chalk.green('└')} ${chalk.blue('操作已取消')}`)
       process.exit(0)
     }
 
-    // 删除现有目录或文件
-    fs.removeSync(path.join(targetDir, dirCheck.dirPath))
+    if (dirCheck.dirPath) {
+      // 替换前备份到临时目录：安装失败时回滚恢复原文件
+      const originPath = path.join(targetDir, dirCheck.dirPath)
+      backupPath = path.join(
+        targetDir,
+        `.vue-install-backup-${dirCheck.dirPath.replace(/[\\/]/g, '-')}-${Date.now()}`,
+      )
+      fs.moveSync(originPath, backupPath)
+    }
   }
 
-  let options = {}
+  // 探测项目 linter，恢复独立安装路径的 eslint 集成能力
+  const options = { linter: detectProjectLinter(targetDir) }
 
-  console.log(chalk.green('│'))
-  console.log(`${chalk.green('└')} ${chalk.blue('正在安装功能模块...')}`)
-  console.log()
+  say(chalk.green('│'))
+  say(`${chalk.green('└')} ${chalk.blue('正在安装功能模块...')}`)
+  say()
 
-  const featureModule = await import(`./${featureValue}/index.js`)
-  await featureModule.featureHandler(true, targetDir, options)
+  try {
+    const featureModule = await import(`./${featureValue}/index.js`)
+    await featureModule.featureHandler(true, targetDir, options)
+  } catch (error) {
+    // 安装失败：清理 handler 已复制的半成品文件后恢复用户原有文件
+    if (backupPath && dirCheck.dirPath) {
+      fs.removeSync(path.join(targetDir, dirCheck.dirPath))
+      fs.moveSync(backupPath, path.join(targetDir, dirCheck.dirPath))
+    }
+    throw error
+  }
 
-  console.log()
-  console.log(chalk.green('✅ 功能模块安装完成！'))
-  console.log()
-  console.log(chalk.yellow('请运行以下命令安装新依赖：'))
-  console.log(chalk.whiteBright('   pnpm install'))
-  console.log()
+  // 安装成功后清理备份
+  if (backupPath) {
+    fs.removeSync(backupPath)
+  }
+
+  // 安装成功后落 AI 文档（.agents/skills/<feature>/SKILL.md）并追加已有 AGENTS.md 的索引
+  installSkillDoc(targetDir, featureValue)
+  appendSkillIndex(targetDir, featureValue)
+
+  say()
+  say(chalk.green('✅ 功能模块安装完成！'))
+  say()
+  say(chalk.yellow('请运行以下命令安装新依赖：'))
+  say(chalk.whiteBright('   pnpm install'))
+  say()
+}
+
+/**
+ * 执行功能模块（供 install.js 直接调用）
+ * @param {string} featureValue - 功能标识
+ * @param {string} [customTargetDir] - 目标项目目录
+ */
+export async function executeFeature(featureValue, customTargetDir) {
+  await runFeatureInstall(featureValue, customTargetDir || process.cwd())
 }
 
 export default async () => {
@@ -216,19 +282,6 @@ export default async () => {
   // 显示界面
   console.clear()
   console.log(chalk.green('┌ ') + pastel('添加Vue功能模块'))
-  console.log(chalk.green('│'))
-
-  // 检测是否为 Vue 项目
-  const detection = detectVueProject(targetDir)
-  if (!detection.valid) {
-    console.log(chalk.green('│'))
-    console.log(`${chalk.green('└')} ${chalk.red(`✖ ${detection.message}`)}`)
-    console.log()
-    console.log(chalk.yellow('  请在 Vue 项目根目录下运行此命令'))
-    process.exit(1)
-  }
-
-  console.log(chalk.green('◇'), chalk.green('检测到 Vue 项目'))
   console.log(chalk.green('│'))
 
   try {
@@ -244,46 +297,7 @@ export default async () => {
       },
     })
 
-    // 检查目录或文件是否已存在
-    const dirCheck = checkFeatureDir(choice, targetDir)
-    if (dirCheck.exists) {
-      console.log(chalk.green('│'))
-      console.log(`${chalk.green('│')} ${chalk.yellow(`⚠ 检测到 ${dirCheck.dirPath} 已存在`)}`)
-
-      const shouldReplace = await confirm({
-        message: chalk.green('是否替换现有文件/目录？'),
-        default: false,
-        theme: {
-          prefix: chalk.green('◆'),
-        },
-      })
-
-      if (!shouldReplace) {
-        console.log(chalk.green('│'))
-        console.log(`${chalk.green('└')} ${chalk.blue('操作已取消')}`)
-        process.exit(0)
-      }
-
-      if (dirCheck.dirPath) {
-        fs.removeSync(path.join(targetDir, dirCheck.dirPath))
-      }
-    }
-
-    let options = {}
-
-    console.log(chalk.green('│'))
-    console.log(`${chalk.green('└')} ${chalk.blue('正在安装功能模块...')}`)
-    console.log()
-
-    const featureModule = await import(`./${choice}/index.js`)
-    await featureModule.featureHandler(true, targetDir, options)
-
-    console.log()
-    console.log(chalk.green('✅ 功能模块安装完成！'))
-    console.log()
-    console.log(chalk.yellow('请运行以下命令安装新依赖：'))
-    console.log(chalk.whiteBright('   pnpm install'))
-    console.log()
+    await runFeatureInstall(choice, targetDir)
   } catch (error) {
     console.log(chalk.green('│'))
     if (error.message?.includes('User force closed')) {

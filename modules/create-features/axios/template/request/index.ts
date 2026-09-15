@@ -1,12 +1,17 @@
+/* vue-install:managed */
 /**
  * @file Axios HTTP 请求封装模块
  * @description
  * 提供企业级 Axios 请求封装，支持：
  * - 响应式全局 Loading 与防抖优化
- * - 最大并发数控制与请求队列调度机制（排队请求取消时安全 Reject，避免 Promise 永久挂起）
+ * - 最大并发数控制与请求队列调度机制（排队请求被取消时 reject CanceledError，Promise 不会挂起）
  * - 重复/同路由请求自动取消 (abortPrevious)
  * - 统一响应拦截与业务状态码统一处理（默认 code === 0 || code === 200 视为业务成功）
  * - 错误拦截与 UI 消息提示解耦
+ *
+ * 注意：文件头部的 `vue-install:managed` 标记用于标识本文件由脚手架生成并托管，
+ * 脚手架的后续集成（UI 提示/401 跳转/Token 注入）只修改带此标记的文件。
+ * 若自行重写请求封装，请移除该标记，脚手架将不再改写此文件。
  */
 
 import type {
@@ -42,8 +47,7 @@ declare module 'axios' {
      */
     requestId?: symbol
     /**
-     * 是否在发起新请求时自动取消上一个相同 URL + Method 的 pending 请求
-     * 用于解决竞态问题（如频繁切换 Tab 或筛选条件）
+     * 发起新请求时自动取消同 URL + Method 的在途请求
      */
     abortPrevious?: boolean
   }
@@ -131,14 +135,20 @@ export function createRequest(options: CreateRequestOptions = {}) {
   }
 
   /**
-   * 创建 AbortError 对象
+   * 创建取消错误对象
+   * 统一使用 axios 的 CanceledError（携带 __CANCEL__ 标记，code 为 ERR_CANCELED），
+   * 保证主动取消（排队取消/取消全部）与 AbortController 取消可以被
+   * 同一个 API `axios.isCancel(err)` 识别；环境不支持时退化为手工标记
    */
-  function createAbortError() {
-    if (typeof DOMException !== 'undefined') {
-      return new DOMException('Request aborted', 'AbortError')
+  function createAbortError(): Error {
+    const CanceledError = (axios as unknown as { CanceledError?: new (m?: string) => Error })
+      .CanceledError
+    if (typeof CanceledError === 'function') {
+      return new CanceledError('Request aborted')
     }
-    const err = new Error('Request aborted')
-    err.name = 'AbortError'
+    const err = new Error('Request aborted') as Error & { __CANCEL__?: boolean }
+    err.name = 'CanceledError'
+    err.__CANCEL__ = true
     return err
   }
 
@@ -185,9 +195,11 @@ export function createRequest(options: CreateRequestOptions = {}) {
       const queueIndex = requestQueue.findIndex((item) => item.requestId === requestId)
       if (queueIndex !== -1) {
         const queuedItem = requestQueue[queueIndex]
-        queuedItem.config.cancel?.()
-        queuedItem.reject(createAbortError())
-        requestQueue.splice(queueIndex, 1)
+        if (queuedItem) {
+          queuedItem.config.cancel?.()
+          queuedItem.reject(createAbortError())
+          requestQueue.splice(queueIndex, 1)
+        }
       }
       runNext()
       updateLoading()
@@ -224,6 +236,7 @@ export function createRequest(options: CreateRequestOptions = {}) {
     // 检查排队请求
     for (let i = requestQueue.length - 1; i >= 0; i--) {
       const item = requestQueue[i]
+      if (!item) continue
       const pendingMethod = (item.config.method || 'get').toLowerCase()
       if (item.config.url === url && pendingMethod === targetMethod) {
         item.config.cancel?.()

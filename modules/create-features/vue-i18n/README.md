@@ -86,6 +86,20 @@ import LocaleProvider from '@/i18n/LocaleProvider.vue'
 </template>
 ```
 
+## ⚠️ 类型提示说明
+
+`LocaleMessageType` 基于 `zh-CN/common.json` 推导键名。新增命名空间（如 `auth.json`）时，
+需在 `src/i18n/index.ts` 的 `LocaleMessageType` 中同步添加一行映射：
+
+```ts
+export type LocaleMessageType = {
+  common: typeof import('@/i18n/locales/zh-CN/common.json')
+  auth: typeof import('@/i18n/locales/zh-CN/auth.json')
+}
+```
+
+否则 `t('auth.xxx')` 无法获得键名补全。
+
 ## 最佳实践
 
 ### 1. 语言包组织
@@ -143,5 +157,5 @@ t('common.items', 5) // 5 个项目
 
 | 配置项                 | 说明                                   |
 | ---------------------- | -------------------------------------- |
-| `fallbackLocale`       | 回退语言，默认 `en-US`                 |
+| `fallbackLocale`       | 回退语言，默认 `zh-CN`                 |
 | `LANGUAGE_STORAGE_KEY` | localStorage 键名，默认 `__language__` |

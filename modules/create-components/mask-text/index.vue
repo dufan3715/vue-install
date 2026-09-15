@@ -73,11 +73,9 @@ export function maskText(text: string, rules: MaskRules, priority: MaskPriority 
   }
 
   // 步骤 2：处理文本长度不足的情况
-  // 当前后明文位数之和 ≥ 文本长度时，需要缩减以腾出至少 1 位给脱敏
-  const hasStringRule =
-    typeof rules[0] === 'string' || typeof rules[1] === 'string' || typeof rules[2] === 'string'
-
-  if (hasStringRule && frontLen + backLen >= len) {
+  // 当前后明文位数之和 ≥ 文本长度时，无论规则是否含字符串项都需要收缩，
+  // 否则前后切片重叠会导致输出字符重复（如 maskText('12345', [3, 4, 4]) 输出 '1232345'）
+  if (frontLen + backLen >= len) {
     if (priority === 'start') {
       // 优先保留前面：先确保 frontLen 不超限，再缩减 backLen
       frontLen = Math.min(frontLen, Math.max(0, len - 1))
@@ -114,29 +112,28 @@ import { computed } from 'vue'
  * 将原始文本拆成前、中、后三部分，根据规则配置进行脱敏替换。
  * 支持两种使用方式：
  * - 默认直接渲染脱敏后的文本
- * - 通过默认插槽自定义渲染内容（接收 { maskText } 参数）
+ * - 通过默认插槽自定义渲染内容（接收 { maskedText } 参数）
  *
  * @example 基础用法（默认渲染）
  * <MaskText text="13455667890" :rules="[3, '*', 4]" />
  * // 输出: 134****7890
  *
  * @example 自定义插槽渲染
- * <MaskText text="13455667890" :rules="[3, '*', 4]" v-slot="{ maskText }">
- *   <span class="masked">{{ maskText }}</span>
+ * <MaskText text="13455667890" :rules="[3, '*', 4]" v-slot="{ maskedText }">
+ *   <span class="masked">{{ maskedText }}</span>
  * </MaskText>
  *
  * @example 短文本 + priority
- * <MaskText text="马云" :rules="[1, '*', 1]" priority="start" v-slot="{ maskText }">
- *   {{ maskText }}
+ * <MaskText text="马云" :rules="[1, '*', 1]" priority="start" v-slot="{ maskedText }">
+ *   {{ maskedText }}
  * </MaskText>
  * // 输出: 马*
  *
- * <MaskText text="马云" :rules="[1, '*', 1]" priority="end" v-slot="{ maskText }">
- *   {{ maskText }}
+ * <MaskText text="马云" :rules="[1, '*', 1]" priority="end" v-slot="{ maskedText }">
+ *   {{ maskedText }}
  * </MaskText>
  * // 输出: *云
  */
-
 interface Props {
   /** 原始文本 */
   text?: string

@@ -8,6 +8,8 @@
 import fs from 'fs-extra'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import { resolveAuthTokenModule } from '../../../utils/authTokenHelpers.js'
+import { uninstallSkillDoc } from '../../../utils/agentDocs.js'
 import { getPackageVersion } from '../../../utils/packageHelpers.js'
 import { addArrayElement, addImport, addStatementBefore } from '../../../utils/tsMorphHelpers.js'
 
@@ -30,6 +32,7 @@ function getTemplateDir() {
 export async function featureHandler(selected, targetDir, options = {}) {
   if (!selected) {
     fs.removeSync(path.join(targetDir, 'src/stores'))
+    uninstallSkillDoc(targetDir, 'pinia')
     return
   }
 
@@ -37,13 +40,15 @@ export async function featureHandler(selected, targetDir, options = {}) {
   const packageJson = fs.readJsonSync(packageJsonPath)
   const deps = { ...packageJson.dependencies, ...packageJson.devDependencies }
   const hasRouter = options.useVueRouter ?? !!deps['vue-router']
-  const hasAuthToken = fs.existsSync(path.join(targetDir, 'src/utils/authToken.ts'))
+  const hasAuthToken = Boolean(resolveAuthTokenModule(targetDir))
   const hasUserApi = fs.existsSync(path.join(targetDir, 'src/api/user.ts'))
 
   // 1. 复制模板文件到目标项目
   const templateDir = getTemplateDir()
   const storesTargetDir = path.join(targetDir, 'src/stores')
   fs.copySync(templateDir, storesTargetDir)
+  // 覆盖安装时清理旧版随模板分发的 README（文档现统一收敛到 .agents/skills/）
+  fs.removeSync(path.join(storesTargetDir, 'README.md'))
 
   // 动态清理不匹配的 import 依赖，提供类型安全的 fallback 声明
   const userStorePath = path.join(storesTargetDir, 'useUserStore.ts')

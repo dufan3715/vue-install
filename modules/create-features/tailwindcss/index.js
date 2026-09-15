@@ -8,8 +8,8 @@
 import fs from 'fs-extra'
 import path from 'path'
 import { Project, SyntaxKind } from 'ts-morph'
+import { atomicWriteFileSync, addArrayElement, addImport } from '../../../utils/tsMorphHelpers.js'
 import { getPackageVersion } from '../../../utils/packageHelpers.js'
-import { addArrayElement, addImport } from '../../../utils/tsMorphHelpers.js'
 
 /**
  * Tailwind CSS 功能处理器
@@ -148,9 +148,20 @@ export async function featureHandler(selected, targetDir, options = {}) {
   if (!mainCss.includes("@import 'tailwindcss'")) {
     mainCss = mainCss.replace(/\*,\s*\*::before,\s*\*::after\s*\{\s*[\s\S]*?\}/g, '')
 
-    mainCss = `@import 'tailwindcss';
+    // CSS 规范要求 @import 必须位于其他语句之前：若直接把 tailwind 的
+    // @custom-variant/@layer 插在已有前置 @import 之后，会切断后续 @import（浏览器直接忽略）。
+    // 因此先剥离既有的前置 @import 块，重组为：tailwind @import → 既有 @import → tailwind 其余语句 → 原内容
+    const leadingImportRegex = /^\s*@import\s+[^;]+;\s*/
+    const leadingImports = []
+    let rest = mainCss
+    let matched
+    while ((matched = rest.match(leadingImportRegex)) !== null) {
+      leadingImports.push(matched[0].trim())
+      rest = rest.slice(matched[0].length)
+    }
 
-@custom-variant dark (&:where(.dark, .dark *));
+    const tailwindImport = "@import 'tailwindcss';"
+    const tailwindRest = `@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   * {
@@ -161,11 +172,13 @@ export async function featureHandler(selected, targetDir, options = {}) {
   ::-webkit-scrollbar {
     display: none;
   }
-}
+}`
 
-${mainCss}`
+    mainCss = [tailwindImport, ...leadingImports, tailwindRest, rest]
+      .filter((part) => part.trim().length > 0)
+      .join('\n\n')
 
-    fs.writeFileSync(mainCssPath, mainCss)
+    atomicWriteFileSync(mainCssPath, `${mainCss}\n`)
   }
 
   // 若新建了样式文件，确认 main.ts 中导入了该文件

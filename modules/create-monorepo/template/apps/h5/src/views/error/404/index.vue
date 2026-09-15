@@ -2,7 +2,7 @@
 /**
  * 404 页面不存在
  */
-definePage({ meta: { title: '404', hideLayout: true } })
+definePage({ meta: { title: '404', layout: false } })
 </script>
 
 <template>

@@ -1,10 +1,14 @@
 <script lang="ts" setup>
+import { useRouter } from 'vue-router'
+
 defineProps<{ collapsed: boolean }>()
+
+const router = useRouter()
 </script>
 
 <template>
   <h1 class="logo">
-    <a href="/">
+    <a @click.prevent="router.push('/')">
       <span v-if="collapsed">L</span>
       <span v-else>Logo</span>
     </a>
@@ -16,5 +20,9 @@ defineProps<{ collapsed: boolean }>()
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+a {
+  cursor: pointer;
 }
 </style>

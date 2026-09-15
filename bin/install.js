@@ -8,7 +8,6 @@ import path from 'path'
 import { fileURLToPath } from 'url'
 
 import * as componentsModule from '../modules/create-components/index.js'
-import * as examplesModule from '../modules/create-examples/index.js'
 import {
   executeFeature,
   features as featuresModuleFeatures,
@@ -20,8 +19,8 @@ import {
   loadUIComponents,
   loadUILibraries,
 } from '../modules/create-ui/index.js'
-import * as utilsModule from '../modules/create-utils/index.js'
-import { gridSelect } from '../utils/gridSelect.js'
+import { displayWidth, gridSelect } from '../utils/gridSelect.js'
+import { runPreflightAndConfirm } from '../utils/preflightConfirm.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const pkg = fs.readJsonSync(path.join(__dirname, '../package.json'))
@@ -30,7 +29,23 @@ const program = new Command()
 
 const titleGradient = gradient(['#42d392', '#647eff'])
 
-const codeGenModules = [hooksModule, utilsModule, examplesModule, componentsModule]
+/**
+ * 按真实终端显示宽度（等宽汉字占 2 格）居中填充文本
+ * @param {string} text - 内容文本
+ * @param {number} innerWidth - 边框净宽
+ * @returns {string} 居中后的字符串
+ */
+function centerText(text, innerWidth = 39) {
+  const width = displayWidth(text)
+  const padding = Math.max(0, innerWidth - width)
+  const left = ' '.repeat(Math.floor(padding / 2))
+  const right = ' '.repeat(padding - left.length)
+  return left + text + right
+}
+
+// 注：create-utils / create-examples 为空壳模块（templates 目录为空），已移除注册；
+// 恢复时在 git 历史中可找到原实现
+const codeGenModules = [hooksModule, componentsModule]
 
 program
   .name('@qin-ui/vue-install')
@@ -39,27 +54,18 @@ program
   .action(async () => {
     try {
       console.clear()
-      console.log()
-      console.log(
+
+      const versionStr = `v${pkg.version}`
+      // 统一构建精准对齐的横幅边框（内宽 39，总宽 43）
+      const banner = [
         chalk.green('  ┌───────') +
           titleGradient('   @qin-ui/vue-install   ') +
           chalk.green('───────┐'),
-      )
-      console.log(
-        chalk.green('  │') +
-          chalk.dim('多功能Vue开发工具集'.padStart(21)).padEnd(40) +
-          chalk.green('│'),
-      )
-      const versionStr = `v${pkg.version}`
-      const paddingLeftStr = ' '.repeat((39 - versionStr.length) / 2)
-      const paddingRightStr = ' '.repeat(39 - versionStr.length - paddingLeftStr.length)
-      console.log(
-        chalk.green('  │') +
-          chalk.dim(paddingLeftStr + versionStr + paddingRightStr) +
-          chalk.green('│'),
-      )
-      console.log(chalk.green('  └───────────────────────────────────────┘'))
-      console.log()
+        chalk.green('  │') + chalk.dim(centerText('多功能Vue开发工具集', 39)) + chalk.green('│'),
+        chalk.green('  │') + chalk.dim(centerText(versionStr, 39)) + chalk.green('│'),
+        chalk.green('  └───────────────────────────────────────┘'),
+        '',
+      ].join('\n')
 
       // ═══════════════════════════════════════════
       // 构建分组数据
@@ -149,6 +155,7 @@ program
 
       // 使用网格选择器
       const choice = await gridSelect({
+        header: banner,
         message: chalk.green('请选择要使用的功能'),
         groups,
         columns: 3,
@@ -161,28 +168,44 @@ program
 
       console.log(chalk.green('│'))
 
-      if (choice.startsWith('feature:')) {
-        const featureValue = choice.replace('feature:', '')
-        console.log(`${chalk.green('└')} ${chalk.blue('正在添加功能模块...')}`)
-        console.log()
-        await executeFeature(featureValue)
-      } else if (choice.startsWith('ui-lib:')) {
-        const libraryName = choice.replace('ui-lib:', '')
-        console.log(`${chalk.green('└')} ${chalk.blue('正在安装 UI 库...')}`)
-        console.log()
-        await executeUILibrary(libraryName)
-      } else if (choice.startsWith('ui-comp:')) {
-        const [, libraryName, componentName] = choice.split(':')
-        console.log(`${chalk.green('└')} ${chalk.blue('正在安装组件...')}`)
-        console.log()
-        await executeComponent(libraryName, componentName)
-      } else if (choice.includes(':')) {
-        const [modulePath, featureValue] = choice.split(':')
-        console.log(`${chalk.green('└')} ${chalk.blue('正在执行...')}`)
-        console.log()
-        const mod = codeGenModules.find((m) => m.moduleInfo.value === modulePath)
-        if (mod) {
-          await mod.executeFeature(featureValue)
+      // 单独功能选择前置校验与确认（非项目创建模块）
+      const isStandaloneFeature =
+        choice.startsWith('feature:') ||
+        choice.startsWith('ui-lib:') ||
+        choice.startsWith('ui-comp:') ||
+        choice.includes(':')
+
+      if (isStandaloneFeature) {
+        const preflight = await runPreflightAndConfirm(choice)
+        if (!preflight.ok) {
+          process.exit(preflight.reason === 'user_cancelled' ? 0 : 1)
+        }
+
+        const targetDir = preflight.targetDir
+
+        if (choice.startsWith('feature:')) {
+          const featureValue = choice.replace('feature:', '')
+          console.log(`${chalk.green('└')} ${chalk.blue('正在添加功能模块...')}`)
+          console.log()
+          await executeFeature(featureValue, targetDir)
+        } else if (choice.startsWith('ui-lib:')) {
+          const libraryName = choice.replace('ui-lib:', '')
+          console.log(`${chalk.green('└')} ${chalk.blue('正在安装 UI 库...')}`)
+          console.log()
+          await executeUILibrary(libraryName, targetDir)
+        } else if (choice.startsWith('ui-comp:')) {
+          const [, libraryName, componentName] = choice.split(':')
+          console.log(`${chalk.green('└')} ${chalk.blue('正在安装组件...')}`)
+          console.log()
+          await executeComponent(libraryName, componentName, targetDir)
+        } else if (choice.includes(':')) {
+          const [modulePath, featureValue] = choice.split(':')
+          console.log(`${chalk.green('└')} ${chalk.blue('正在执行...')}`)
+          console.log()
+          const mod = codeGenModules.find((m) => m.moduleInfo.value === modulePath)
+          if (mod) {
+            await mod.executeFeature(featureValue, targetDir)
+          }
         }
       } else {
         console.log(`${chalk.green('└')} ${chalk.blue('正在加载模块...')}`)
@@ -191,10 +214,12 @@ program
       }
     } catch (error) {
       console.log(chalk.green('│'))
-      if (error.message?.includes('User force closed')) {
+      if (error?.message?.includes('User force closed')) {
         console.log(`${chalk.green('└')} ${chalk.red('✖ 操作取消')}`)
       } else {
-        console.log(`${chalk.green('└')} ${chalk.red(error.message)}`)
+        // 非 Error 抛出物（字符串等）与空 message 兜底，保留堆栈便于排查
+        const detail = error?.stack || error?.message || String(error)
+        console.log(`${chalk.green('└')} ${chalk.red(detail)}`)
       }
       process.exit(1)
     }

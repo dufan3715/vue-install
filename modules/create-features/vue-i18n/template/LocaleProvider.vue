@@ -11,17 +11,15 @@ const i18n = useI18n()
 const { availableLocales, locale } = i18n
 
 /**
- * 语言选项候选列表
+ * 语言选项候选列表（按字母排序展示）
+ * 仅保留模板自带的语言包；新增语言时：
+ * 1. 在 src/i18n/locales/<locale>/ 下添加语言包
+ * 2. 在此列表补充对应条目（选项按 availableLocales 动态过滤，漏配语言包时不会出现）
  */
 const allLocaleOptions = [
   { value: 'zh-CN', label: '简体中文' },
   { value: 'zh-TW', label: '繁體中文' },
   { value: 'en-US', label: 'English' },
-  { value: 'es', label: 'Español' },
-  { value: 'ar', label: 'العربية' },
-  { value: 'pt', label: 'Português' },
-  { value: 'ru', label: 'Русский' },
-  { value: 'ja', label: '日本語' },
 ]
 
 /**

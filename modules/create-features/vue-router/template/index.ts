@@ -57,18 +57,19 @@ const router = createRouter({
 })
 
 router.beforeEach(async (to) => {
-  /* 清除地址栏 token 参数并持久化 */
+  /* 清除地址栏 token 参数并持久化（不直接变异 to，通过返回新定位 replace） */
   if (typeof to.query.token === 'string') {
     setToken(to.query.token)
-    delete to.query.token
-    return { ...to, query: to.query, replace: true }
+    return { ...to, query: { ...to.query, token: undefined }, replace: true }
   }
 
   const token = getToken()
   if (to.meta?.authRequired && !token) {
     return {
       path: '/login',
-      query: { redirect: encodeURIComponent(window.location.href) },
+      // 保存原始地址即可：router 序列化 query 时会自动编码，
+      // 登录页读取 route.query.redirect 得到的已是解码后的地址，直接跳转即可
+      query: { redirect: window.location.href },
     }
   }
 
