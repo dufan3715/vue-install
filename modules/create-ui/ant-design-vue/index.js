@@ -2,6 +2,7 @@ import fs from 'fs-extra'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { getPackageVersion } from '../../../utils/packageHelpers.js'
+import { hasFeatureMarker } from '../../../utils/templateMarkers.js'
 import { addArrayElement, addImport } from '../../../utils/tsMorphHelpers.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -58,8 +59,20 @@ export function copyComponent(componentName, targetDir, targetPath) {
  * @param {string} packageName - 需要放行构建脚本的包名
  */
 function allowBuildScript(targetDir, packageName) {
-  const workspacePath = path.join(targetDir, 'pnpm-workspace.yaml')
-  if (!fs.existsSync(workspacePath)) return
+  // Monorepo 中 targetDir 是 apps/pc，需要向上找到仓库根的 pnpm-workspace.yaml
+  let workspacePath = null
+  let currentDir = path.resolve(targetDir)
+  while (true) {
+    const candidate = path.join(currentDir, 'pnpm-workspace.yaml')
+    if (fs.existsSync(candidate)) {
+      workspacePath = candidate
+      break
+    }
+    const parentDir = path.dirname(currentDir)
+    if (parentDir === currentDir) break
+    currentDir = parentDir
+  }
+  if (!workspacePath) return
 
   const lines = fs.readFileSync(workspacePath, 'utf-8').split('\n')
   const blockStart = lines.findIndex((line) => /^allowBuilds:\s*$/.test(line))
@@ -112,16 +125,18 @@ export async function featureHandler(selected, targetDir) {
 
   // 2. 配置 unplugin-vue-components 自动导入
   const viteConfigPath = path.join(targetDir, 'vite.config.ts')
-  addImport(viteConfigPath, {
-    namedImports: ['AntDesignVueResolver'],
-    moduleSpecifier: 'unplugin-vue-components/resolvers',
-  })
-  addArrayElement(viteConfigPath, {
-    arrayPath: 'Components.resolvers',
-    element: 'AntDesignVueResolver({ importStyle: false })',
-    position: 'end',
-    checkDuplicate: (text) => text.includes('AntDesignVueResolver'),
-  })
+  if (!hasFeatureMarker(viteConfigPath)) {
+    addImport(viteConfigPath, {
+      namedImports: ['AntDesignVueResolver'],
+      moduleSpecifier: 'unplugin-vue-components/resolvers',
+    })
+    addArrayElement(viteConfigPath, {
+      arrayPath: 'Components.resolvers',
+      element: 'AntDesignVueResolver({ importStyle: false })',
+      position: 'end',
+      checkDuplicate: (text) => text.includes('AntDesignVueResolver'),
+    })
+  }
 
   // 3. 检测并集成 axios（如果已安装）
   const requestIndexPath = path.join(targetDir, 'src/utils/request/index.ts')

@@ -2,6 +2,7 @@ import fs from 'fs-extra'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { getPackageVersion } from '../../../utils/packageHelpers.js'
+import { hasFeatureMarker } from '../../../utils/templateMarkers.js'
 import { addArrayElement, addImport } from '../../../utils/tsMorphHelpers.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -70,39 +71,43 @@ export async function featureHandler(selected, targetDir) {
     (packageJson.dependencies && packageJson.dependencies['sass']) ||
     (packageJson.devDependencies && packageJson.devDependencies['sass'])
   )
-  packageJson.dependencies['element-plus'] = `^${await getPackageVersion('element-plus', '2.11.7')}`
+  packageJson.dependencies['element-plus'] = `^${await getPackageVersion('element-plus', '2.14.8')}`
   packageJson.dependencies['@element-plus/icons-vue'] =
     `^${await getPackageVersion('@element-plus/icons-vue', '2.3.2')}`
   fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
 
   // 2. 配置 unplugin-auto-import 和 unplugin-vue-components 自动导入
   const viteConfigPath = path.join(targetDir, 'vite.config.ts')
-  addImport(viteConfigPath, {
-    namedImports: ['ElementPlusResolver'],
-    moduleSpecifier: 'unplugin-vue-components/resolvers',
-  })
+  if (!hasFeatureMarker(viteConfigPath)) {
+    addImport(viteConfigPath, {
+      namedImports: ['ElementPlusResolver'],
+      moduleSpecifier: 'unplugin-vue-components/resolvers',
+    })
 
-  // Tailwind 模式禁用按需样式注入（由 element-plus.css 的 @layer 统一承载）；
-  // 非 Tailwind 模式按需引入，仅当项目已装 sass 时才用 sass 主题定制
-  const componentsResolver = hasTailwind
-    ? 'ElementPlusResolver({ importStyle: false })'
-    : hasSass
-      ? "ElementPlusResolver({ importStyle: 'sass' })"
-      : 'ElementPlusResolver()'
+    // Tailwind 模式禁用按需样式注入（由 element-plus.css 的 @layer 统一承载）；
+    // 非 Tailwind 模式按需引入，仅当项目已装 sass 时才用 sass 主题定制
+    const componentsResolver = hasTailwind
+      ? 'ElementPlusResolver({ importStyle: false })'
+      : hasSass
+        ? "ElementPlusResolver({ importStyle: 'sass' })"
+        : 'ElementPlusResolver()'
 
-  // Element Plus 需要同时配置 AutoImport 和 Components 的 resolvers
-  addArrayElement(viteConfigPath, {
-    arrayPath: 'AutoImport.resolvers',
-    element: hasTailwind ? 'ElementPlusResolver({ importStyle: false })' : 'ElementPlusResolver()',
-    position: 'end',
-    checkDuplicate: (text) => text.includes('ElementPlusResolver'),
-  })
-  addArrayElement(viteConfigPath, {
-    arrayPath: 'Components.resolvers',
-    element: componentsResolver,
-    position: 'end',
-    checkDuplicate: (text) => text.includes('ElementPlusResolver'),
-  })
+    // Element Plus 需要同时配置 AutoImport 和 Components 的 resolvers
+    addArrayElement(viteConfigPath, {
+      arrayPath: 'AutoImport.resolvers',
+      element: hasTailwind
+        ? 'ElementPlusResolver({ importStyle: false })'
+        : 'ElementPlusResolver()',
+      position: 'end',
+      checkDuplicate: (text) => text.includes('ElementPlusResolver'),
+    })
+    addArrayElement(viteConfigPath, {
+      arrayPath: 'Components.resolvers',
+      element: componentsResolver,
+      position: 'end',
+      checkDuplicate: (text) => text.includes('ElementPlusResolver'),
+    })
+  }
 
   // 3. 配置全局样式引用
   const mainCssPath = path.join(targetDir, 'src/assets/styles/main.css')

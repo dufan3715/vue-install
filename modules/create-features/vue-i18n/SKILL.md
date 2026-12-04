@@ -7,13 +7,13 @@ description: 本项目国际化（src/i18n）速查：语言包组织与嵌套�
 
 ## API 速查
 
-| 导出 | 类型 | 说明 |
-|---|---|---|
-| `i18n`（default） | I18n 实例 | `legacy: false`，注册于 main.ts |
-| `setGlobalLocale(locale)` | `(locale: string) => void` | 设置全局语言（持久化 + 同步 HTML lang） |
-| `getGlobalLocale()` | `() => string` | 读取当前全局语言 |
-| `getInitLocale()` | `() => string` | 初始语言解析（安装时已执行一次） |
-| `LocaleProvider` | Component | scoped slot 透传 `locale` / `localeOptions` / `setLocale` |
+| 导出                      | 类型                       | 说明                                                      |
+| ------------------------- | -------------------------- | --------------------------------------------------------- |
+| `i18n`（default）         | I18n 实例                  | `legacy: false`，注册于 main.ts                           |
+| `setGlobalLocale(locale)` | `(locale: string) => void` | 设置全局语言（持久化 + 同步 HTML lang）                   |
+| `getGlobalLocale()`       | `() => string`             | 读取当前全局语言                                          |
+| `getInitLocale()`         | `() => string`             | 初始语言解析（安装时已执行一次）                          |
+| `LocaleProvider`          | Component                  | scoped slot 透传 `locale` / `localeOptions` / `setLocale` |
 
 ## 语言包组织
 
@@ -34,6 +34,8 @@ locales/
 - **初始语言探测链**：localStorage（`__language__`，仅接受已有语言包）→ 浏览器语言精确匹配 → 基础语言匹配（`zh` → `zh-CN`）→ `zh-CN` → 首个可用语言；
 - **持久化与 DOM 同步**：`setGlobalLocale` 写 localStorage 并同步 `document.documentElement.lang`；
 - **fallbackLocale**：固定 `zh-CN`（缺失键回退到简体中文语言包）；
+- **UI 库内置文案**：antd / antdv-next 同步到 App.vue 的 `a-config-provider :locale`；antdv-next-mobile 同步到 Layout 的 `am-config-provider :locale`，`zh-TW` 无语言包时回退 `zh-CN`；
+- **dayjs 默认语言**：未启用 i18n 时 App.vue 固定 `dayjs.locale('zh-cn')`；启用后 `antdLocale` 使用 `ref`，由 `watchEffect` 同步 `antdLocale.value` 与 dayjs locale；
 - **选项过滤**：LocaleProvider 的语言候选按 `availableLocales` 动态过滤——只列出实际存在语言包的选项，漏配语言包时该项不出现；
 - **t() 类型提示**：`i18n.d.ts` 将 `LocaleMessageType` 扩展进 vue-i18n 的 `DefineLocaleMessage`，键名智能提示基于 zh-CN schema。
 
@@ -44,7 +46,7 @@ locales/
 ```ts
 export type LocaleMessageType = {
   common: typeof import('@/i18n/locales/zh-CN/common.json')
-  auth: typeof import('@/i18n/locales/zh-CN/auth.json')  // ← 新增时补此行
+  auth: typeof import('@/i18n/locales/zh-CN/auth.json') // ← 新增时补此行
 }
 ```
 

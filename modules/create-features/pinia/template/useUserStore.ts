@@ -24,6 +24,10 @@ import { fetchUserInfo, httpLogout } from '@/api/user'
 import router from '@/router'
 import { getToken, removeToken } from '@/utils/authToken'
 
+/**
+ * 用户信息
+ * @description 用户中心展示与权限判断所需字段
+ */
 export type UserInfo = {
   id?: string | number
   name?: string
@@ -34,6 +38,10 @@ export type UserInfo = {
   [x: string]: any
 }
 
+/**
+ * 用户状态 Store
+ * @description 管理登录用户信息、Token 生命周期及登出流程
+ */
 export const useUserStore = defineStore('user', () => {
   let _value: UserInfo | undefined
   let _fetchPromise: Promise<any> | null = null
@@ -105,8 +113,8 @@ export const useUserStore = defineStore('user', () => {
       removeUserInfo()
       if (router && typeof router.replace === 'function') {
         if (to === '/login' && window.location.pathname !== '/login') {
-          // redirect 保存原始地址，router 序列化 query 时自动编码，登录页直接读取跳转
-          const redirect = window.location.href
+          // redirect 保存站内相对地址，登录页直接读取跳转
+          const redirect = window.location.pathname + window.location.search
           router.replace({ path: '/login', query: isRedirect ? { redirect, mobile } : undefined })
         } else {
           router.replace({ path: to })

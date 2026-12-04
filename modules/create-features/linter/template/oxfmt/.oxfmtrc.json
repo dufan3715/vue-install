@@ -24,6 +24,11 @@
     "yarn.lock",
     "*.min.js",
     "*.min.css",
-    "src/router/route-map.d.ts"
+    "src/router/route-map.d.ts",
+    ".agents",
+    "AGENTS.md",
+    "auto-imports.d.ts",
+    "components.d.ts",
+    ".eslintrc-auto-import.json"
   ]
 }

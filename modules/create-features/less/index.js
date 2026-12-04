@@ -19,9 +19,9 @@ export async function featureHandler(selected, targetDir) {
 
   const packageJsonPath = path.join(targetDir, 'package.json')
   const packageJson = fs.readJsonSync(packageJsonPath)
-  packageJson.devDependencies['less'] = `^${await getPackageVersion('less', '4.4.2')}`
+  packageJson.devDependencies['less'] = `^${await getPackageVersion('less', '4.9.1')}`
   packageJson.devDependencies['stylelint-config-standard-less'] =
-    `^${await getPackageVersion('stylelint-config-standard-less', '3.0.1')}`
+    `^${await getPackageVersion('stylelint-config-standard-less', '5.0.0')}`
   fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
 
   // 添加 stylelint 配置

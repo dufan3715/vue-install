@@ -1,8 +1,13 @@
 /**
  * 端到端验收脚本：monorepo 生成（模拟 create-monorepo 全流程，跳过交互）
- * 用法：node scripts/e2e-monorepo.mjs
+ * 用法：
+ *   node scripts/e2e-monorepo.mjs                  # 仅生成
+ *   node scripts/e2e-monorepo.mjs --build          # 生成后安装依赖并构建 mono1/mono3 子应用（需网络 + pnpm）
+ *   E2E_BUILD=1 node scripts/e2e-monorepo.mjs      # 兼容旧环境变量写法
  */
+import { execSync } from 'child_process'
 import fs from 'fs-extra'
+import os from 'os'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
@@ -26,7 +31,8 @@ const { featureHandler: lessHandler } = await import('../modules/create-features
 const { featureHandler: sassHandler } = await import('../modules/create-features/sass/index.js')
 const { getComponentHandler, getUILibraryHandler } = await import('../modules/create-ui/index.js')
 const { rewriteAntdvImportsForAntdvNext } = await import('../utils/antdvNextAdapter.js')
-const { getPackageVersion } = await import('../utils/packageHelpers.js')
+const { getPackageVersion, isWorkspaceProtocol } = await import('../utils/packageHelpers.js')
+const { createFeatureContext, renderFeatureMarkers } = await import('../utils/templateMarkers.js')
 
 const APP_CONFIGS = [
   { name: 'pc', ui: 'antdv-next' },
@@ -35,6 +41,7 @@ const APP_CONFIGS = [
 
 async function updateDepsWithinRange(deps) {
   for (const [name, versionRange] of Object.entries(deps)) {
+    if (isWorkspaceProtocol(versionRange)) continue
     const prefix = versionRange.match(/^([\^~>=<\s]+)/)?.[1] || ''
     const latest = await getPackageVersion(name, versionRange)
     deps[name] = `${prefix}${latest}`
@@ -81,6 +88,8 @@ async function buildMonorepo(projectName, { features, styleTools, linter }) {
     '@commitlint/cli': `^${rootPkg.devDependencies?.['@commitlint/cli']?.replace('^', '') || '20.1.0'}`,
     '@commitlint/config-conventional': `^${rootPkg.devDependencies?.['@commitlint/config-conventional']?.replace('^', '') || '20.0.0'}`,
     husky: `^${rootPkg.devDependencies?.['husky']?.replace('^', '') || '9.1.7'}`,
+    // 根目录 scripts/sync-dts.mjs 需要 vite
+    vite: `^${rootPkg.devDependencies?.vite?.replace('^', '') || '8.3.8'}`,
   }
   delete rootPkg['lint-staged']
   rootPkg.scripts = {
@@ -131,6 +140,11 @@ async function buildMonorepo(projectName, { features, styleTools, linter }) {
     await lessHandler(styleTools.includes('less'), appDir)
     await sassHandler(styleTools.includes('sass'), appDir)
 
+    renderFeatureMarkers(
+      path.join(appDir, 'src/App.vue'),
+      createFeatureContext({ features, styleTools, ui: app.ui, linter }),
+    )
+
     const uiHandler = await getUILibraryHandler(app.ui)
     if (uiHandler) await uiHandler(true, appDir)
 
@@ -141,10 +155,23 @@ async function buildMonorepo(projectName, { features, styleTools, linter }) {
       if (layoutHandler) {
         await layoutHandler(appDir)
         if (app.ui === 'antdv-next') {
-          rewriteAntdvImportsForAntdvNext(path.join(appDir, 'src/components'))
+          rewriteAntdvImportsForAntdvNext(path.join(appDir, 'src'))
         }
       }
     }
+
+    // 与 create-monorepo 一致：main.ts 在全部功能安装后求值
+    const featureContext = createFeatureContext({
+      features,
+      styleTools,
+      ui: app.ui,
+      linter,
+    })
+    renderFeatureMarkers(path.join(appDir, 'src/main.ts'), featureContext)
+    renderFeatureMarkers(path.join(appDir, 'src/App.vue'), featureContext)
+    renderFeatureMarkers(path.join(appDir, 'vite.config.ts'), featureContext)
+    renderFeatureMarkers(path.join(appDir, 'index.html'), featureContext)
+    renderFeatureMarkers(path.join(appDir, 'src/assets/styles/main.css'), featureContext)
   }
 
   console.log(`✔ monorepo ${projectName} 生成完成`)
@@ -177,4 +204,66 @@ await buildMonorepo('mono3-theme-i18n', {
   styleTools: ['tailwindcss'],
 })
 
+// F7：Monorepo 根必须声明 allowBuilds，供 pnpm 11 放行已知无害的构建脚本
+for (const dir of ['mono1-default', 'mono2-no-router', 'mono3-theme-i18n']) {
+  const workspaceYaml = fs.readFileSync(path.join(outRoot, dir, 'pnpm-workspace.yaml'), 'utf-8')
+  if (
+    !workspaceYaml.includes('allowBuilds:') ||
+    !workspaceYaml.includes('esbuild: true') ||
+    !workspaceYaml.includes('core-js: true')
+  ) {
+    throw new Error(`${dir}: pnpm-workspace.yaml 缺少 allowBuilds 白名单`)
+  }
+}
+console.log('✔ Monorepo allowBuilds 配置有效')
+
+// F8：子应用 VITE_SERVICE_URL 必须是 string
+for (const dir of ['mono1-default', 'mono2-no-router', 'mono3-theme-i18n']) {
+  for (const app of ['pc', 'h5']) {
+    const viteEnv = fs.readFileSync(
+      path.join(outRoot, dir, 'apps', app, 'src/vite-env.d.ts'),
+      'utf-8',
+    )
+    if (
+      !viteEnv.includes('readonly VITE_SERVICE_URL: string') ||
+      viteEnv.includes('readonly VITE_SERVICE_URL: number')
+    ) {
+      throw new Error(`${dir}/apps/${app}: VITE_SERVICE_URL 类型声明错误`)
+    }
+  }
+}
+console.log('✔ Monorepo VITE_SERVICE_URL 类型正确')
+
+// F12：workspace 协议必须原样保留，且 shared 包名同步项目名
+for (const dir of ['mono1-default', 'mono2-no-router', 'mono3-theme-i18n']) {
+  const appPkg = fs.readJsonSync(path.join(outRoot, dir, 'apps/pc/package.json'))
+  const sharedPkg = fs.readJsonSync(path.join(outRoot, dir, 'shared/package.json'))
+  const expectedShared = `@${dir}/shared`
+  if (appPkg.dependencies?.[expectedShared] !== 'workspace:*') {
+    throw new Error(`${dir}: workspace:* 协议未被正确保留`)
+  }
+  if (sharedPkg.name !== expectedShared) {
+    throw new Error(`${dir}: shared 包名未同步`)
+  }
+}
+console.log('✔ Monorepo workspace 协议兼容')
+
 console.log('全部生成完成：', outRoot)
+
+// 可选：安装依赖并构建两个子应用（构建验收标准），E2E_BUILD=1 启用
+if (process.env.E2E_BUILD === '1' || process.argv.includes('--build')) {
+  const storeDir = path.join(os.tmpdir(), 'vue-install-e2e-pnpm-store')
+  for (const projectName of ['mono1-default', 'mono3-theme-i18n']) {
+    const monorepoDir = path.join(outRoot, projectName)
+    console.log(`\n开始构建 ${projectName} ...`)
+    execSync(`pnpm install --ignore-scripts --store-dir "${storeDir}"`, {
+      cwd: monorepoDir,
+      stdio: 'inherit',
+    })
+    for (const app of ['pc', 'h5']) {
+      console.log(`构建 ${projectName}/apps/${app} ...`)
+      execSync('pnpm build', { cwd: path.join(monorepoDir, 'apps', app), stdio: 'inherit' })
+    }
+  }
+  console.log('✔ monorepo mono1 / mono3 子应用构建通过')
+}

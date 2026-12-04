@@ -1,8 +1,5 @@
 <script lang="ts" setup>
-/**
- * 关于页面
- */
-definePage({ meta: { title: '关于' } })
+definePage({ meta: { title: '关于', order: 2 } })
 </script>
 
 <template>

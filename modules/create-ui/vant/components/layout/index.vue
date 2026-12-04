@@ -96,19 +96,16 @@ const contentStyle = computed(() => ({
 
   <template v-else>
     <div class="layout">
-      <!-- 顶部 header -->
       <header ref="headerRef" v-if="isRouterReady && layoutConfig.header" layout-header>
         <slot name="header">
           <Header />
         </slot>
       </header>
 
-      <!-- 内容区域 -->
       <section layout-content :style="contentStyle">
         <slot />
       </section>
 
-      <!-- 底部 footer -->
       <footer ref="footerRef" v-if="isRouterReady && layoutConfig.footer" layout-footer>
         <slot name="footer">
           <Footer />

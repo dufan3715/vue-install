@@ -1,9 +1,13 @@
-<!--
-  @component LocaleProvider 国际化语言提供者包装组件
-  @description
-  向子组件透传当前 locale、动态过滤的 localeOptions 以及 setLocale 方法，并自动同步全局 i18n 与 HTML lang 属性。
--->
 <script setup lang="ts">
+/**
+ * @component LocaleProvider
+ * @description
+ * 透传当前 locale、按项目已有语言包过滤的 localeOptions 与 setLocale；
+ * setLocale 会持久化到 localStorage 并同步全局 i18n 与 document.documentElement.lang。
+ *
+ * @slot default - 作用域插槽参数：{ locale, localeOptions, setLocale }
+ */
+
 import { useI18n } from 'vue-i18n'
 import { setGlobalLocale } from './index'
 

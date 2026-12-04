@@ -10,6 +10,7 @@ import path from 'path'
 import { Project, SyntaxKind } from 'ts-morph'
 import { atomicWriteFileSync, addArrayElement, addImport } from '../../../utils/tsMorphHelpers.js'
 import { getPackageVersion } from '../../../utils/packageHelpers.js'
+import { hasFeatureMarker } from '../../../utils/templateMarkers.js'
 
 /**
  * Tailwind CSS 功能处理器
@@ -25,19 +26,18 @@ export async function featureHandler(selected, targetDir, options = {}) {
 
   const packageJsonPath = path.join(targetDir, 'package.json')
   const packageJson = fs.readJsonSync(packageJsonPath)
-  packageJson.devDependencies['tailwindcss'] =
-    `^${await getPackageVersion('tailwindcss', '4.1.17')}`
+  packageJson.devDependencies['tailwindcss'] = `^${await getPackageVersion('tailwindcss', '4.3.5')}`
   packageJson.devDependencies['@tailwindcss/vite'] =
-    `^${await getPackageVersion('@tailwindcss/vite', '4.1.17')}`
+    `^${await getPackageVersion('@tailwindcss/vite', '4.3.5')}`
 
   if (linter === 'eslint') {
     packageJson.devDependencies['prettier-plugin-tailwindcss'] =
-      `^${await getPackageVersion('prettier-plugin-tailwindcss', '0.7.2')}`
+      `^${await getPackageVersion('prettier-plugin-tailwindcss', '0.8.1')}`
   }
   fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
 
   const viteConfigPath = path.join(targetDir, 'vite.config.ts')
-  if (fs.existsSync(viteConfigPath)) {
+  if (fs.existsSync(viteConfigPath) && !hasFeatureMarker(viteConfigPath)) {
     addImport(viteConfigPath, {
       defaultImport: 'tailwindcss',
       moduleSpecifier: '@tailwindcss/vite',

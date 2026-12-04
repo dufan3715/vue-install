@@ -43,6 +43,12 @@ export const features = [
     dirPath: 'src/theme',
   },
   {
+    name: '🧩 Pro 高级组件 (ProForm/ProTable)',
+    value: 'pro-components',
+    description: '按已安装 UI 库补装对应 @qin-ui/*-pro 高级组件',
+    dirPath: null,
+  },
+  {
     name: '🎨 Tailwind CSS',
     value: 'tailwindcss',
     description: '添加 Tailwind CSS 原子化 CSS 框架',

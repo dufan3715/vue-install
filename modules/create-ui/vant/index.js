@@ -3,6 +3,7 @@ import path from 'path'
 import { fileURLToPath } from 'url'
 import { Project, SyntaxKind } from 'ts-morph'
 import { getPackageVersion } from '../../../utils/packageHelpers.js'
+import { hasFeatureMarker } from '../../../utils/templateMarkers.js'
 import { addArrayElement, addImport } from '../../../utils/tsMorphHelpers.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -66,7 +67,7 @@ export async function featureHandler(selected, targetDir) {
     (packageJson.dependencies && packageJson.dependencies['tailwindcss']) ||
     (packageJson.devDependencies && packageJson.devDependencies['tailwindcss'])
   )
-  packageJson.dependencies['vant'] = `^${await getPackageVersion('vant', '4.9.21')}`
+  packageJson.dependencies['vant'] = `^${await getPackageVersion('vant', '4.10.2')}`
   packageJson.devDependencies['@vant/auto-import-resolver'] =
     `^${await getPackageVersion('@vant/auto-import-resolver', '1.3.0')}`
   packageJson.devDependencies['postcss-px-to-viewport-8-plugin'] =
@@ -75,24 +76,26 @@ export async function featureHandler(selected, targetDir) {
 
   // 2. 配置 unplugin-auto-import 和 unplugin-vue-components 自动导入
   const viteConfigPath = path.join(targetDir, 'vite.config.ts')
-  addImport(viteConfigPath, {
-    namedImports: ['VantResolver'],
-    moduleSpecifier: '@vant/auto-import-resolver',
-  })
+  if (!hasFeatureMarker(viteConfigPath)) {
+    addImport(viteConfigPath, {
+      namedImports: ['VantResolver'],
+      moduleSpecifier: '@vant/auto-import-resolver',
+    })
 
-  // Vant 需要同时配置 AutoImport 和 Components 的 resolvers
-  addArrayElement(viteConfigPath, {
-    arrayPath: 'AutoImport.resolvers',
-    element: hasTailwind ? 'VantResolver({ importStyle: false })' : 'VantResolver()',
-    position: 'end',
-    checkDuplicate: (text) => text.includes('VantResolver'),
-  })
-  addArrayElement(viteConfigPath, {
-    arrayPath: 'Components.resolvers',
-    element: hasTailwind ? 'VantResolver({ importStyle: false })' : 'VantResolver()',
-    position: 'end',
-    checkDuplicate: (text) => text.includes('VantResolver'),
-  })
+    // Vant 需要同时配置 AutoImport 和 Components 的 resolvers
+    addArrayElement(viteConfigPath, {
+      arrayPath: 'AutoImport.resolvers',
+      element: hasTailwind ? 'VantResolver({ importStyle: false })' : 'VantResolver()',
+      position: 'end',
+      checkDuplicate: (text) => text.includes('VantResolver'),
+    })
+    addArrayElement(viteConfigPath, {
+      arrayPath: 'Components.resolvers',
+      element: hasTailwind ? 'VantResolver({ importStyle: false })' : 'VantResolver()',
+      position: 'end',
+      checkDuplicate: (text) => text.includes('VantResolver'),
+    })
+  }
 
   // 3. 修改 html 模板
   const indexHtmlPath = path.join(targetDir, 'index.html')
@@ -163,84 +166,87 @@ export async function featureHandler(selected, targetDir) {
   }
 
   // 5. 配置 vite.config.js 使用 postcss-px-to-viewport-8-plugin 插件
-  addImport(viteConfigPath, {
-    defaultImport: 'pxToViewport',
-    moduleSpecifier: 'postcss-px-to-viewport-8-plugin',
-  })
+  // 新模板已内置 ui=vant 条件块，由标记处理器生成
+  if (!hasFeatureMarker(viteConfigPath)) {
+    addImport(viteConfigPath, {
+      defaultImport: 'pxToViewport',
+      moduleSpecifier: 'postcss-px-to-viewport-8-plugin',
+    })
 
-  // 配置 css.postcss.plugins
-  const project = new Project()
-  const sourceFile = project.addSourceFileAtPath(viteConfigPath)
-  const defineConfigCall = sourceFile
-    .getDescendantsOfKind(SyntaxKind.CallExpression)
-    .find((callExpr) => callExpr.getExpression().getText() === 'defineConfig')
+    // 配置 css.postcss.plugins
+    const project = new Project()
+    const sourceFile = project.addSourceFileAtPath(viteConfigPath)
+    const defineConfigCall = sourceFile
+      .getDescendantsOfKind(SyntaxKind.CallExpression)
+      .find((callExpr) => callExpr.getExpression().getText() === 'defineConfig')
 
-  if (!defineConfigCall) return
+    if (!defineConfigCall) return
 
-  const firstArg = defineConfigCall.getArguments()[0]
-  let configObj = null
+    const firstArg = defineConfigCall.getArguments()[0]
+    let configObj = null
 
-  // 检查是否是箭头函数（新的函数式 defineConfig）
-  if (firstArg && firstArg.getKind() === SyntaxKind.ArrowFunction) {
-    // 查找 return 语句中的对象字面量
-    const returnStatement = firstArg
-      .getDescendantsOfKind(SyntaxKind.ReturnStatement)
-      .find((stmt) => {
-        const returnExpr = stmt.getExpression()
-        return returnExpr && returnExpr.getKind() === SyntaxKind.ObjectLiteralExpression
-      })
-    if (returnStatement) {
-      const returnExpr = returnStatement.getExpression()
-      if (returnExpr && returnExpr.getKind() === SyntaxKind.ObjectLiteralExpression) {
-        configObj = returnExpr
+    // 检查是否是箭头函数（新的函数式 defineConfig）
+    if (firstArg && firstArg.getKind() === SyntaxKind.ArrowFunction) {
+      // 查找 return 语句中的对象字面量
+      const returnStatement = firstArg
+        .getDescendantsOfKind(SyntaxKind.ReturnStatement)
+        .find((stmt) => {
+          const returnExpr = stmt.getExpression()
+          return returnExpr && returnExpr.getKind() === SyntaxKind.ObjectLiteralExpression
+        })
+      if (returnStatement) {
+        const returnExpr = returnStatement.getExpression()
+        if (returnExpr && returnExpr.getKind() === SyntaxKind.ObjectLiteralExpression) {
+          configObj = returnExpr
+        }
       }
+    } else if (firstArg && firstArg.getKind() === SyntaxKind.ObjectLiteralExpression) {
+      // 兼容旧的对象字面量形式
+      configObj = firstArg
     }
-  } else if (firstArg && firstArg.getKind() === SyntaxKind.ObjectLiteralExpression) {
-    // 兼容旧的对象字面量形式
-    configObj = firstArg
+
+    if (!configObj) return
+
+    // 获取或创建 css 对象
+    const getOrCreateObject = (parent, name) => {
+      let property = parent.getProperty(name)
+      if (!property) {
+        property = parent.addPropertyAssignment({ name, initializer: '{}' })
+      }
+      let obj = property.getInitializer()
+      if (!obj || obj.getKind() !== SyntaxKind.ObjectLiteralExpression) {
+        property.setInitializer('{}')
+        obj = property.getInitializer()
+      }
+      return obj
+    }
+
+    // 获取或创建 plugins 数组
+    const getOrCreateArray = (parent, name) => {
+      let property = parent.getProperty(name)
+      if (!property) {
+        property = parent.addPropertyAssignment({ name, initializer: '[]' })
+      }
+      let arr = property.getInitializer()
+      if (!arr || arr.getKind() !== SyntaxKind.ArrayLiteralExpression) {
+        property.setInitializer('[]')
+        arr = property.getInitializer()
+      }
+      return arr
+    }
+
+    const cssObj = getOrCreateObject(configObj, 'css')
+    const postcssObj = getOrCreateObject(cssObj, 'postcss')
+    const pluginsArray = getOrCreateArray(postcssObj, 'plugins')
+
+    // 添加 pxToViewport 插件（如果不存在）
+    const exists = pluginsArray.getElements().some((el) => el.getText().includes('pxToViewport'))
+    if (!exists) {
+      pluginsArray.addElement('pxToViewport({ mediaQuery: true, viewportWidth: 375 })')
+    }
+
+    sourceFile.saveSync()
   }
-
-  if (!configObj) return
-
-  // 获取或创建 css 对象
-  const getOrCreateObject = (parent, name) => {
-    let property = parent.getProperty(name)
-    if (!property) {
-      property = parent.addPropertyAssignment({ name, initializer: '{}' })
-    }
-    let obj = property.getInitializer()
-    if (!obj || obj.getKind() !== SyntaxKind.ObjectLiteralExpression) {
-      property.setInitializer('{}')
-      obj = property.getInitializer()
-    }
-    return obj
-  }
-
-  // 获取或创建 plugins 数组
-  const getOrCreateArray = (parent, name) => {
-    let property = parent.getProperty(name)
-    if (!property) {
-      property = parent.addPropertyAssignment({ name, initializer: '[]' })
-    }
-    let arr = property.getInitializer()
-    if (!arr || arr.getKind() !== SyntaxKind.ArrayLiteralExpression) {
-      property.setInitializer('[]')
-      arr = property.getInitializer()
-    }
-    return arr
-  }
-
-  const cssObj = getOrCreateObject(configObj, 'css')
-  const postcssObj = getOrCreateObject(cssObj, 'postcss')
-  const pluginsArray = getOrCreateArray(postcssObj, 'plugins')
-
-  // 添加 pxToViewport 插件（如果不存在）
-  const exists = pluginsArray.getElements().some((el) => el.getText().includes('pxToViewport'))
-  if (!exists) {
-    pluginsArray.addElement('pxToViewport({ mediaQuery: true, viewportWidth: 375 })')
-  }
-
-  sourceFile.saveSync()
 
   // 6. 检测并集成 axios（兼容目录与单文件形式）
   const requestIndexPath = path.join(targetDir, 'src/utils/request/index.ts')

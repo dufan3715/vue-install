@@ -17,6 +17,10 @@ import { inject, provide, ref, type Ref } from 'vue'
 
 const key = Symbol('keepAlive')
 
+/**
+ * KeepAlive Store 结构
+ * @description 维护缓存组件名列表及增删清空方法
+ */
 export interface KeepAliveStore {
   clearKeepAlive: () => void
   include: Ref<string[]>
@@ -24,6 +28,11 @@ export interface KeepAliveStore {
   unKeepAlive: (name: string) => void
 }
 
+/**
+ * 获取 KeepAlive 缓存控制 Hook
+ * @description 首次调用创建并 provide 独立 store，后续调用复用同一实例
+ * @returns KeepAlive 缓存控制方法
+ */
 export const useKeepAlive = (): KeepAliveStore => {
   const injectStore = inject<KeepAliveStore | undefined>(key, undefined)
   if (injectStore) return injectStore

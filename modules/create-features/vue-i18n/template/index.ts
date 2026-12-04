@@ -16,9 +16,7 @@ import { createI18n } from 'vue-i18n'
 
 /**
  * 语言包类型推导（基于 zh-CN 语言包提供完整键名提示）
- *
- * ⚠️ 新增命名空间时需在此同步添加一行映射，否则 t('新命名空间.xxx') 无法获得键名推导：
- *   auth: typeof import('@/i18n/locales/zh-CN/auth.json')
+ * @description 新增命名空间时需同步添加映射，否则 t('新命名空间.xxx') 无法获得键名推导
  */
 export type LocaleMessageType = {
   common: typeof import('@/i18n/locales/zh-CN/common.json')
@@ -46,20 +44,25 @@ function loadLocaleMessages() {
   const regex = new RegExp(`locales/(.+?)/(.+)\\.(${extPattern})$`)
   for (const path in modules) {
     const matched = path.match(regex)
-    if (matched) {
-      const locale = matched[1]
-      const key = matched[2]
-      if (!locale || !key) continue
-      messages[locale] = messages[locale] || {}
-      // 嵌套目录（如 zh-CN/modules/auth.json）按 / 拆分为多层对象，调用形如 t('modules.auth.xxx')
-      const parts = key.split('/')
-      let target = messages[locale]
-      for (let i = 0; i < parts.length - 1; i++) {
-        target[parts[i]] = target[parts[i]] || {}
-        target = target[parts[i]]
-      }
-      target[parts[parts.length - 1]] = modules[path]
+    if (!matched) continue
+
+    const locale = matched[1]
+    const key = matched[2]
+    if (!locale || !key) continue
+
+    messages[locale] = messages[locale] || {}
+    // 嵌套目录（如 zh-CN/modules/auth.json）按 / 拆分为多层对象，调用形如 t('modules.auth.xxx')
+    const parts = key.split('/')
+    // 末段为文件名，其余为命名空间层级；空键直接跳过
+    const leaf = parts.pop()
+    if (!leaf) continue
+
+    let target: Record<string, any> = messages[locale] ?? {}
+    for (const part of parts) {
+      target[part] = target[part] ?? {}
+      target = target[part]
     }
+    target[leaf] = modules[path]
   }
   return messages
 }
@@ -73,7 +76,7 @@ const LANGUAGE_STORAGE_KEY = '__language__'
 
 /**
  * 解析初始语言
- * 优先级：localStorage 持久化记录 → 浏览器语言精确匹配 → 基础语言匹配（zh → zh-CN）→ zh-CN → 首个可用语言
+ * @description 优先级：localStorage → 浏览器精确匹配 → 基础语言匹配 → zh-CN → 首个可用语言
  * @returns 语言标识
  */
 export const getInitLocale = (): string => {
@@ -91,8 +94,8 @@ export const getInitLocale = (): string => {
     if (availableLocales.includes(browserLocale)) {
       return browserLocale
     }
-    // 匹配如 zh 对应 zh-CN
-    const baseLang = browserLocale.split('-')[0]
+    // 匹配如 zh 对应 zh-CN（split 结果在 noUncheckedIndexedAccess 下可能为 undefined）
+    const baseLang = browserLocale.split('-')[0] ?? browserLocale
     const matched = availableLocales.find((l) => l.startsWith(baseLang))
     if (matched) return matched
   }
@@ -107,8 +110,8 @@ if (typeof document !== 'undefined') {
 }
 
 /**
- * 全局 vue-i18n 实例（legacy: false，fallbackLocale 固定 zh-CN）
- * 注册于 main.ts，组件内经 useI18n() 使用
+ * 全局 vue-i18n 实例
+ * @description legacy: false，fallbackLocale 固定 zh-CN；注册于 main.ts 供组件 useI18n() 使用
  */
 export const i18n = createI18n({
   legacy: false,
@@ -119,6 +122,7 @@ export const i18n = createI18n({
 
 /**
  * 获取全局语言
+ * @description 读取 vue-i18n 当前 locale
  * @returns 当前全局语言
  */
 export const getGlobalLocale = (): string => {
@@ -126,7 +130,8 @@ export const getGlobalLocale = (): string => {
 }
 
 /**
- * 设置全局语言（持久化到 localStorage 并同步 HTML lang 属性）
+ * 设置全局语言
+ * @description 切换 locale，并持久化到 localStorage、同步 HTML lang
  * @param locale - 语言标识（须为 locales 目录下已有语言包的标识）
  */
 export const setGlobalLocale = (locale: string) => {
@@ -139,6 +144,10 @@ export const setGlobalLocale = (locale: string) => {
   }
 }
 
+/**
+ * 语言上下文 Provider 组件
+ * @description 向子组件提供 locale、localeOptions 与 setLocale
+ */
 export { default as LocaleProvider } from './LocaleProvider.vue'
 
 export default i18n

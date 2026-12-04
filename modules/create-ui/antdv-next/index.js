@@ -2,6 +2,7 @@ import fs from 'fs-extra'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { getPackageVersion } from '../../../utils/packageHelpers.js'
+import { hasFeatureMarker } from '../../../utils/templateMarkers.js'
 import { addArrayElement, addImport } from '../../../utils/tsMorphHelpers.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -61,27 +62,29 @@ export async function featureHandler(selected, targetDir) {
   // 1. 添加依赖
   const packageJsonPath = path.join(targetDir, 'package.json')
   const packageJson = fs.readJsonSync(packageJsonPath)
-  packageJson.dependencies['antdv-next'] = `^${await getPackageVersion('antdv-next', '1.1.0')}`
+  packageJson.dependencies['antdv-next'] = `^${await getPackageVersion('antdv-next', '1.8.3')}`
   packageJson.dependencies['@antdv-next/icons'] =
-    `^${await getPackageVersion('@antdv-next/icons', '1.0.1')}`
+    `^${await getPackageVersion('@antdv-next/icons', '1.1.2')}`
   packageJson.devDependencies['@antdv-next/auto-import-resolver'] =
-    `^${await getPackageVersion('@antdv-next/auto-import-resolver', '1.0.5')}`
+    `^${await getPackageVersion('@antdv-next/auto-import-resolver', '1.2.0')}`
   fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
 
   // 2. 配置 unplugin-vue-components 自动导入
   const viteConfigPath = path.join(targetDir, 'vite.config.ts')
 
-  addImport(viteConfigPath, {
-    namedImports: ['AntdvNextResolver'],
-    moduleSpecifier: '@antdv-next/auto-import-resolver',
-  })
+  if (!hasFeatureMarker(viteConfigPath)) {
+    addImport(viteConfigPath, {
+      namedImports: ['AntdvNextResolver'],
+      moduleSpecifier: '@antdv-next/auto-import-resolver',
+    })
 
-  addArrayElement(viteConfigPath, {
-    arrayPath: 'Components.resolvers',
-    element: 'AntdvNextResolver()',
-    position: 'end',
-    checkDuplicate: (text) => text.includes('AntdvNextResolver'),
-  })
+    addArrayElement(viteConfigPath, {
+      arrayPath: 'Components.resolvers',
+      element: 'AntdvNextResolver()',
+      position: 'end',
+      checkDuplicate: (text) => text.includes('AntdvNextResolver'),
+    })
+  }
 
   // 3. 检测并集成 axios（如果已安装）
   const requestIndexPath = path.join(targetDir, 'src/utils/request/index.ts')

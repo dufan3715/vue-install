@@ -5,7 +5,15 @@ import globals from 'globals'
 
 export default [
   {
-    ignores: ['**/dist/**', '**/node_modules/**', '**/template/**', '**/templates/**'],
+    ignores: [
+      '**/dist/**',
+      '**/node_modules/**',
+      '**/template/**',
+      '**/templates/**',
+      '**/.e2e-out/**',
+      'docs/.vitepress/cache/**',
+      'docs/.vitepress/dist/**',
+    ],
   },
   eslint.configs.recommended,
   {

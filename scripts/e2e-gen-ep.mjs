@@ -13,6 +13,7 @@ const { featureHandler: axios } = await import('../modules/create-features/axios
 const { featureHandler: pinia } = await import('../modules/create-features/pinia/index.js')
 const { featureHandler: tailwind } = await import('../modules/create-features/tailwindcss/index.js')
 const { featureHandler: ep } = await import('../modules/create-ui/element-plus/index.js')
+const { createFeatureContext, renderFeatureMarkers } = await import('../utils/templateMarkers.js')
 
 await linter(true, out, { linter: 'oxc' })
 await router(true, out, { linter: 'oxc' })
@@ -20,4 +21,15 @@ await axios(true, out)
 await pinia(true, out, { useVueRouter: true, linter: 'oxc' })
 await tailwind(true, out, { linter: 'oxc' })
 await ep(true, out)
+const featureContext = createFeatureContext({
+  features: ['vueRouter', 'axios', 'pinia'],
+  styleTools: ['tailwindcss'],
+  ui: 'element-plus',
+  linter: 'oxc',
+})
+renderFeatureMarkers(path.join(out, 'src/main.ts'), featureContext)
+renderFeatureMarkers(path.join(out, 'src/App.vue'), featureContext)
+renderFeatureMarkers(path.join(out, 'vite.config.ts'), featureContext)
+renderFeatureMarkers(path.join(out, 'index.html'), featureContext)
+renderFeatureMarkers(path.join(out, 'src/assets/styles/main.css'), featureContext)
 console.log('done')

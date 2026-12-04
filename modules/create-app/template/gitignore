@@ -27,5 +27,7 @@ tsconfig.node.tsbuildinfo
 auto-imports.d.ts
 .eslintrc-auto-import.json
 components.d.ts
-# route-map.d.ts
+route-map.d.ts
 
+# 脚手架一次性格式化标记
+.vue-install/

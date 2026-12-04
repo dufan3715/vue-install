@@ -1,6 +1,5 @@
 import { checkbox, input, select } from '@inquirer/prompts'
 import chalk from 'chalk'
-import { execSync } from 'child_process'
 import fs from 'fs-extra'
 import { pastel } from 'gradient-string'
 import ora from 'ora'
@@ -9,6 +8,19 @@ import { fileURLToPath } from 'url'
 import { getCliInfo, getPackageVersion } from '../../utils/packageHelpers.js'
 import { generateAgentsMd, installSkillDoc } from '../../utils/agentDocs.js'
 import { rewriteAntdvImportsForAntdvNext } from '../../utils/antdvNextAdapter.js'
+import {
+  formatBrowserBaseline,
+  injectBrowserSupport,
+  resolveBrowserBaseline,
+} from '../../utils/browserSupport.js'
+import { initGitRepository } from '../../utils/git.js'
+import {
+  assertNoFeatureMarkers,
+  createFeatureContext,
+  hasFeatureMarker,
+  renderFeatureMarkers,
+} from '../../utils/templateMarkers.js'
+import { runProInitAiForProject } from '../../utils/proInitAi.js'
 import { featureHandler as axiosFeatureHandler } from '../create-features/axios/index.js'
 import { featureHandler as lessFeatureHandler } from '../create-features/less/index.js'
 import { featureHandler as piniaFeatureHandler } from '../create-features/pinia/index.js'
@@ -20,6 +32,10 @@ import { featureHandler as vueRouterFeatureHandler } from '../create-features/vu
 import { getComponentHandler, getUILibraryHandler, loadUILibraries } from '../create-ui/index.js'
 import { featureHandler as jsxFeatureHandler } from '../create-features/jsx/index.js'
 import { featureHandler as linterFeatureHandler } from '../create-features/linter/index.js'
+import {
+  featureHandler as proComponentsFeatureHandler,
+  getProPackageInfo,
+} from '../create-features/pro-components/index.js'
 
 const globalThemes = {
   prefix: chalk.green('◆'),
@@ -74,81 +90,34 @@ async function initPackageJson(targetDir) {
 }
 
 /**
- * 生成包含脚手架版本与已选功能清单的项目 README.md
+ * 生成精简的项目 README.md（开发命令与文档入口）
  * @param {string} projectName - 项目名称
- * @param {object} answers - 用户选择的配置
+ * @param {object} _answers - 用户选择的配置（保留参数以兼容既有调用）
  * @param {string} targetDir - 项目目标目录
  */
-function generateAppReadme(projectName, answers, targetDir) {
+export function generateAppReadme(projectName, _answers, targetDir) {
   const cliInfo = getCliInfo()
-  const { linter = 'oxc', baseFeatures = [], styleTools = [], uiLibraries = [] } = answers
-
-  const linterName = linter === 'oxc' ? 'Oxlint + Oxfmt (极速模式)' : 'ESLint + Prettier'
-
-  const featureMap = {
-    vueRouter: 'Vue Router (路由管理与文件系统路由)',
-    pinia: 'Pinia (状态管理)',
-    axios: 'Axios (企业级 HTTP 请求封装)',
-    i18n: 'Vue I18n (国际化多语言支持)',
-    theme: 'Theme (深浅色与系统主题切换)',
-    jsx: 'JSX / TSX 语法支持',
-  }
-
-  const styleMap = {
-    tailwindcss: 'Tailwind CSS v4 (原子化样式)',
-    less: 'Less (CSS 预处理器)',
-    sass: 'Sass (SCSS 预处理器)',
-  }
-
-  const selectedFeatureNames = baseFeatures.map((f) => featureMap[f] || f)
-  const selectedStyleNames = styleTools.map((s) => styleMap[s] || s)
-  // UI 库向导是单选（字符串），兼容旧 checkbox 数组形态
-  const selectedUIs = Array.isArray(uiLibraries) ? uiLibraries : uiLibraries ? [uiLibraries] : []
-  const uiLibNameMap = {
-    'ant-design-vue': 'Ant Design Vue',
-    'antdv-next': 'Antdv Next',
-    'element-plus': 'Element Plus',
-    vant: 'Vant',
-  }
-  const selectedUINames = selectedUIs.map((ui) => uiLibNameMap[ui] || ui)
-
-  const featuresSection = [
-    `- **核心框架**：Vue 3 + TypeScript + Vite`,
-    `- **代码规范**：${linterName} + Stylelint + Husky + Lint-staged`,
-    selectedFeatureNames.length > 0 ? `- **基础功能**：${selectedFeatureNames.join('、')}` : '',
-    selectedStyleNames.length > 0 ? `- **样式工具**：${selectedStyleNames.join('、')}` : '',
-    selectedUINames.length > 0 ? `- **UI 组件库**：${selectedUINames.join('、')}` : '',
-  ]
-    .filter(Boolean)
-    .join('\n')
 
   const content = `# ${projectName}
 
 > 本项目由 [${cliInfo.name}](https://www.npmjs.com/package/${cliInfo.name}) \`v${cliInfo.version}\` 初始化创建。
 
-## 🛠️ 技术栈与功能集成
-
-${featuresSection}
-
-## 📦 常用命令
+## 开发
 
 \`\`\`bash
-# 安装依赖
-pnpm install
-
-# 启动本地开发服务
-pnpm dev
-
-# 构建生产产物
-pnpm build
-
-# 代码质量检查
-pnpm lint
+pnpm install   # 安装依赖
+pnpm dev       # 启动本地开发服务
+pnpm build     # 类型检查 + 构建生产产物
+pnpm lint      # 代码检查
 \`\`\`
+
+## 文档
+
+- 项目结构、编码规范与协作约束：见 [\`AGENTS.md\`](./AGENTS.md)
+- 功能 API 与行为边界：见源码 JSDoc；启用 AI skills 时另见 \`.agents/skills/\`
 `
 
-  const readmePath = path.join(targetDir, 'README.md')
-  fs.writeFileSync(readmePath, content)
+  fs.writeFileSync(path.join(targetDir, 'README.md'), content)
 }
 
 const createFeatureConfig = () => {
@@ -240,7 +209,7 @@ const createFeatureConfig = () => {
         {
           name: 'Tailwind CSS',
           value: 'tailwindcss',
-          description: '原子化CSS框架，提供丰富的工具类',
+          description: '原子化CSS框架；要求 Chrome 111+ / Safari 16.4+ / Firefox 128+',
         },
         { name: 'Less', value: 'less', description: '动态样式语言，支持变量和嵌套' },
         { name: 'Sass (SCSS)', value: 'sass', description: '强大的CSS预处理器，提供高级特性' },
@@ -261,8 +230,29 @@ const createFeatureConfig = () => {
       type: 'select',
       field: 'uiLibraries',
       choices: [], // 动态加载
-      defaultValue: 'ant-design-vue',
+      defaultValue: 'antdv-next',
       condition: null,
+      selectTheme: globalThemes.selectTheme,
+    },
+    {
+      title: 'Pro 高级组件',
+      description: (state) => {
+        const info = getProPackageInfo(state.uiLibraries)
+        if (!info) return '当前 UI 库暂无对应的 Pro 高级组件'
+        return `是否安装 ${info.package} 高级组件（${info.hasTable ? 'ProForm / ProTable' : 'ProForm'}）`
+      },
+      type: 'select',
+      field: 'proComponents',
+      choices: [
+        {
+          name: '集成（推荐）',
+          value: 'yes',
+          description: '安装对应 @qin-ui/*-pro，提供 Schema 驱动的表单/表格',
+        },
+        { name: '不集成', value: 'no', description: '跳过 Pro 高级组件' },
+      ],
+      defaultValue: 'yes',
+      condition: (state) => Boolean(getProPackageInfo(state.uiLibraries)),
       selectTheme: globalThemes.selectTheme,
     },
   ]
@@ -337,7 +327,7 @@ const createFeatureConfig = () => {
       if (fs.existsSync(viewsDir)) {
         fs.removeSync(viewsDir)
       }
-      if (fs.existsSync(appVuePath)) {
+      if (fs.existsSync(appVuePath) && !hasFeatureMarker(appVuePath)) {
         fs.writeFileSync(appVuePath, '<template>\n  <h1>Hello World</h1>\n</template>\n')
       }
     }
@@ -354,6 +344,19 @@ const createFeatureConfig = () => {
       }
     }
 
+    // App.vue 条件块必须在 UI/Layout/Pro 之前求值：
+    // 这些 handler 会按最终模板结构包裹节点，若先包裹到未选中的 UI 分支，标记清理时会一起删掉
+    renderFeatureMarkers(
+      appVuePath,
+      createFeatureContext({
+        features: answers.baseFeatures,
+        styleTools: answers.styleTools,
+        ui: selectedUILibraries[0],
+        linter,
+        pro: answers.proComponents === 'yes',
+      }),
+    )
+
     // 处理 UI 库（通过 create-ui 模块动态加载处理器）
     for (const uiLib of selectedUILibraries) {
       const handler = await getUILibraryHandler(uiLib)
@@ -367,17 +370,24 @@ const createFeatureConfig = () => {
     // Layout handler 会自动检测已安装的功能（theme/i18n）并触发集成
     // antdv-next 无独立组件模板，复用 ant-design-vue 的（API 兼容），并改写包引用
     const selectedUILibrary = selectedUILibraries.find((lib) =>
-      ['ant-design-vue', 'antdv-next', 'element-plus', 'vant'].includes(lib),
+      ['ant-design-vue', 'antdv-next', 'antdv-next-mobile', 'element-plus', 'vant'].includes(lib),
     )
+    let layoutInstalled = false
     if (useVueRouter && selectedUILibrary) {
       const layoutLib = selectedUILibrary === 'antdv-next' ? 'ant-design-vue' : selectedUILibrary
       const layoutHandler = await getComponentHandler(layoutLib, 'layout')
       if (layoutHandler) {
         await layoutHandler(targetDir)
+        layoutInstalled = true
         if (selectedUILibrary === 'antdv-next') {
-          rewriteAntdvImportsForAntdvNext(path.join(targetDir, 'src/components'))
+          rewriteAntdvImportsForAntdvNext(path.join(targetDir, 'src'))
         }
       }
+    }
+
+    // Pro 高级组件（跟随所选 UI 库安装）
+    if (answers.proComponents === 'yes' && selectedUILibrary) {
+      await proComponentsFeatureHandler(true, targetDir, { uiLibrary: selectedUILibrary })
     }
 
     // 生成根 AGENTS.md（AI 工具的结构化总览 + skills 索引）
@@ -389,20 +399,23 @@ const createFeatureConfig = () => {
       theme: 'theme',
     }
     const selectedFeatureSkills = selectedFeatures.map((f) => featureSkillMap[f]).filter(Boolean)
-    if (useVueRouter && selectedUILibrary) {
+    if (layoutInstalled) {
       selectedFeatureSkills.push('ui-layout')
     }
     // skill 文件按选中功能统一落位（安装成功路径的收尾动作）
     for (const skill of selectedFeatureSkills) {
       installSkillDoc(targetDir, skill)
     }
-    if (selectedFeatureSkills.length > 0) {
-      generateAgentsMd(targetDir, {
-        projectName: path.basename(targetDir),
-        features: selectedFeatureSkills,
-        cliInfo: getCliInfo(),
-      })
-    }
+    generateAgentsMd(targetDir, {
+      projectName: path.basename(targetDir),
+      features: selectedFeatureSkills,
+      cliInfo: getCliInfo(),
+      linter: answers.linter || 'oxc',
+      uiLibrary: selectedUILibrary,
+      styleTools: answers.styleTools || [],
+      jsx: selectedFeatures.includes('jsx'),
+      pro: answers.proComponents === 'yes' && Boolean(selectedUILibrary),
+    })
   }
 
   return {
@@ -438,7 +451,7 @@ const createPromptSystem = async (featureConfig) => {
     }
   }
 
-  const renderInterface = () => {
+  const renderInterface = (state = {}) => {
     console.clear()
     console.log(chalk.green('┌ ') + pastel('Create Vue App - Vue项目创建工具'))
     console.log(chalk.green('│'))
@@ -463,6 +476,19 @@ const createPromptSystem = async (featureConfig) => {
       )
       console.log(chalk.green('│'))
     })
+
+    const { baseline, reasons } = resolveBrowserBaseline({
+      features: state.baseFeatures,
+      styleTools: state.styleTools,
+      uiLibrary: state.uiLibraries,
+    })
+    console.log(
+      `${chalk.green('│')}  浏览器基线- ${chalk.blueBright(formatBrowserBaseline(baseline))}`,
+    )
+    if (reasons.length) {
+      console.log(`${chalk.green('│')}  基线来源- ${chalk.blueBright(reasons.join('、'))}`)
+    }
+    console.log(chalk.green('│'))
   }
 
   const promptUser = async () => {
@@ -485,18 +511,22 @@ const createPromptSystem = async (featureConfig) => {
         }
 
         let result
-        renderInterface()
+        renderInterface(state)
+
+        const stepTitle = typeof step.title === 'function' ? step.title(state) : step.title
+        const stepDescription =
+          typeof step.description === 'function' ? step.description(state) : step.description
 
         if (step.type === 'input') {
           result = await input({
-            message: `${chalk.green(step.title + '：')}${chalk.green(step.description)}\n${chalk.green('│')}`,
+            message: `${chalk.green(stepTitle + '：')}${chalk.green(stepDescription)}\n${chalk.green('│')}`,
             validate: step.inputValidation,
             default: step.defaultValue,
             theme: step.inputTheme,
           })
         } else if (step.type === 'select') {
           result = await select({
-            message: `${chalk.green(step.title + '：')}${chalk.green(step.description)}\n${chalk.green('│')}`,
+            message: `${chalk.green(stepTitle + '：')}${chalk.green(stepDescription)}\n${chalk.green('│')}`,
             choices: step.choices,
             default: step.defaultValue,
             theme: step.selectTheme,
@@ -511,7 +541,7 @@ const createPromptSystem = async (featureConfig) => {
             description: choice.description ? chalk.magenta.italic(choice.description) : undefined,
           }))
           result = await checkbox({
-            message: `${chalk.green(step.title + '：')}${chalk.green(step.description)}`,
+            message: `${chalk.green(stepTitle + '：')}${chalk.green(stepDescription)}`,
             choices: choices,
             validate: step.validate,
             theme: step.checkboxTheme,
@@ -523,7 +553,7 @@ const createPromptSystem = async (featureConfig) => {
         currentStep++
       }
 
-      renderInterface()
+      renderInterface(state)
       console.log(chalk.green('└'), chalk.green('Done!'))
       return state
     } catch (error) {
@@ -541,7 +571,7 @@ const createPromptSystem = async (featureConfig) => {
 }
 
 // 项目创建系统
-const createProject = (answers) => {
+export const createProject = (answers) => {
   const projectName = answers.projectName
   const projectPath = path.join(process.cwd(), projectName)
 
@@ -570,6 +600,12 @@ const createProject = (answers) => {
             indexHtml.replace(/<title>[\s\S]*?<\/title>/, `<title>${projectName}</title>`),
           )
         }
+        const { baseline } = resolveBrowserBaseline({
+          features: answers.baseFeatures,
+          styleTools: answers.styleTools,
+          uiLibrary: answers.uiLibraries,
+        })
+        injectBrowserSupport(indexHtmlPath, baseline)
 
         // 重命名 gitignore 为 .gitignore（npm 发布时会忽略 .gitignore 文件）
         const gitignorePath = path.join(targetDir, 'gitignore')
@@ -580,6 +616,26 @@ const createProject = (answers) => {
         await initPackageJson(targetDir)
         const featureConfig = createFeatureConfig()
         await featureConfig.applyFeatures(answers, targetDir)
+
+        const featureContext = createFeatureContext({
+          features: answers.baseFeatures,
+          styleTools: answers.styleTools,
+          ui: answers.uiLibraries,
+          linter: answers.linter,
+          pro: answers.proComponents === 'yes',
+        })
+        renderFeatureMarkers(path.join(targetDir, 'src/main.ts'), featureContext)
+        renderFeatureMarkers(path.join(targetDir, 'src/App.vue'), featureContext)
+        renderFeatureMarkers(path.join(targetDir, 'vite.config.ts'), featureContext)
+        renderFeatureMarkers(path.join(targetDir, 'index.html'), featureContext)
+        renderFeatureMarkers(path.join(targetDir, 'src/assets/styles/main.css'), featureContext)
+        assertNoFeatureMarkers(path.join(targetDir, 'src/main.ts'))
+        assertNoFeatureMarkers(path.join(targetDir, 'src/App.vue'))
+        assertNoFeatureMarkers(path.join(targetDir, 'vite.config.ts'))
+        assertNoFeatureMarkers(path.join(targetDir, 'index.html'))
+        assertNoFeatureMarkers(path.join(targetDir, 'src/assets/styles/main.css'))
+        assertNoFeatureMarkers(path.join(targetDir, 'src/components/Layout/Header.vue'))
+        assertNoFeatureMarkers(path.join(targetDir, 'src/components/Layout/index.vue'))
         generateAppReadme(projectName, answers, targetDir)
 
         // 设置 husky hooks 文件的可执行权限
@@ -592,14 +648,6 @@ const createProject = (answers) => {
               fs.chmodSync(hookPath, 0o755)
             }
           })
-        }
-
-        // 初始化 git 并配置 husky hooks 路径
-        try {
-          execSync('git init', { cwd: targetDir, stdio: 'ignore' })
-          execSync('git config core.hooksPath .husky', { cwd: targetDir, stdio: 'ignore' })
-        } catch {
-          // git 初始化失败不影响项目创建
         }
       } catch (error) {
         // 异常中断时回滚并清理目标目录
@@ -619,7 +667,14 @@ const createProject = (answers) => {
 
     try {
       await createProjectStructure(projectPath)
+      runProInitAiForProject(projectPath)
+      const gitInitialized = initGitRepository(projectPath)
       console.log(chalk.green('✅ 项目配置完成！\n'))
+      if (gitInitialized) {
+        console.log(chalk.green('✅ 已初始化本地 Git 仓库，请安装依赖后自行提交\n'))
+      } else {
+        console.log(chalk.yellow('⚠ 本地 Git 初始化失败，请检查 git 配置\n'))
+      }
       console.log(chalk.yellow('📦 请执行以下命令安装依赖：\n'))
       console.log(chalk.whiteBright(`   cd ${projectName} && pnpm install\n`))
     } catch (error) {

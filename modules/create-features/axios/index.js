@@ -23,6 +23,10 @@ function getTemplateDir() {
   return path.join(currentDir, 'template')
 }
 
+/** Pinia 在缺少 @/api/user 时写入的 fallback 声明 */
+const PINIA_USER_API_FALLBACK =
+  'const fetchUserInfo = async () => ({ data: {} })\nconst httpLogout = async () => {}'
+
 /**
  * 检测 UI 库类型
  * @param {string} targetDir - 目标项目目录
@@ -37,6 +41,8 @@ function detectUILibrary(targetDir) {
 
   if (deps['ant-design-vue']) return 'ant-design-vue'
   if (deps['antdv-next']) return 'antdv-next'
+  // 移动端组件库的包名是 @antdv-next/mobile，与 antdv-next 是两个独立依赖
+  if (deps['@antdv-next/mobile']) return 'antdv-next-mobile'
   if (deps['element-plus']) return 'element-plus'
   if (deps['vant']) return 'vant'
   return null
@@ -78,6 +84,12 @@ const onErrorNotificationSnippets = {
       description: message,
       title: 'Error',
     })`,
+  // 移动端 notification 与 antdv-next 对齐（title + description），
+  // 使用 notification 而非 message：错误处理块内的局部变量名为 message
+  'antdv-next-mobile': `notification.error({
+      description: message,
+      title: 'Error',
+    })`,
   'element-plus': `ElNotification.error({
       title: 'Error',
       message,
@@ -97,10 +109,10 @@ function get401HandlerSnippet(hasRouter) {
   if (!hasRouter) {
     return '// router not available'
   }
-  // redirect 保存原始地址，router 序列化 query 时自动编码，登录页直接读取跳转
+  // redirect 保存站内相对地址，登录页直接读取跳转
   return `router.replace({
         path: '/login',
-        query: { redirect: window.location.href },
+        query: { redirect: window.location.pathname + window.location.search },
       })`
 }
 
@@ -184,11 +196,34 @@ function updateRequestFile(targetDir) {
   const hasRouter = hasVueRouter(targetDir)
   const hasToken = hasGetToken(targetDir)
 
-  // 1. 处理 UI 库的 notification/toast 导入
+  // 1. 处理 router 导入
+  if (hasRouter) {
+    addImport(requestPath, {
+      defaultImport: 'router',
+      moduleSpecifier: '@/router',
+    })
+  }
+
+  // 2. 处理 getToken 导入
+  if (hasToken) {
+    addImport(requestPath, {
+      namedImports: ['getToken'],
+      moduleSpecifier: '@/utils/authToken',
+    })
+  }
+
+  // 3. 处理 UI 库的 notification/toast 导入
+  // 固定放在最后追加：UI 库可能在后续 UI 安装器里触发二次集成（runIntegrations），
+  // 只有追加顺序稳定才能保证重复安装产物字节一致
   if (uiLibrary === 'ant-design-vue' || uiLibrary === 'antdv-next') {
     addImport(requestPath, {
       namedImports: ['notification'],
       moduleSpecifier: uiLibrary,
+    })
+  } else if (uiLibrary === 'antdv-next-mobile') {
+    addImport(requestPath, {
+      namedImports: ['notification'],
+      moduleSpecifier: '@antdv-next/mobile',
     })
   } else if (uiLibrary === 'element-plus') {
     addImport(requestPath, {
@@ -199,22 +234,6 @@ function updateRequestFile(targetDir) {
     addImport(requestPath, {
       namedImports: ['showToast'],
       moduleSpecifier: 'vant',
-    })
-  }
-
-  // 2. 处理 router 导入
-  if (hasRouter) {
-    addImport(requestPath, {
-      defaultImport: 'router',
-      moduleSpecifier: '@/router',
-    })
-  }
-
-  // 3. 处理 getToken 导入
-  if (hasToken) {
-    addImport(requestPath, {
-      namedImports: ['getToken'],
-      moduleSpecifier: '@/utils/authToken',
     })
   }
 
@@ -292,12 +311,66 @@ function updateRequestFile(targetDir) {
 }
 
 /**
+ * 反向恢复 Pinia 在无用户 API 时注入的 fallback。
+ * 仅当 store 仍包含 fallback、且 @/api/user 可提供所需导出时恢复；
+ * API 文件缺失时从 create-app 模板补齐，自定义 API 缺少导出则保持 fallback。
+ * @param {string} targetDir - 目标项目目录
+ */
+function restorePiniaUserApi(targetDir) {
+  const userStorePath = path.join(targetDir, 'src/stores/useUserStore.ts')
+  if (!fs.existsSync(userStorePath)) return
+
+  const fallbackPattern =
+    /const fetchUserInfo = async \(\) => \(\{ data: \{\} \}\);?\r?\nconst httpLogout = async \(\) => \{\};?/
+  let storeContent = fs.readFileSync(userStorePath, 'utf-8')
+  if (!fallbackPattern.test(storeContent)) return
+
+  const apiPath = path.join(targetDir, 'src/api/user.ts')
+  if (!fs.existsSync(apiPath)) {
+    const apiTemplatePath = path.join(
+      path.dirname(fileURLToPath(import.meta.url)),
+      '../../create-app/template/src/api/user.ts',
+    )
+    if (!fs.existsSync(apiTemplatePath)) return
+    fs.ensureDirSync(path.dirname(apiPath))
+    fs.copySync(apiTemplatePath, apiPath)
+  }
+
+  const apiContent = fs.readFileSync(apiPath, 'utf-8')
+  const hasFetchUserInfo = /\bexport\s+(?:const|function)\s+fetchUserInfo\b/.test(apiContent)
+  const hasHttpLogout = /\bexport\s+(?:const|function)\s+httpLogout\b/.test(apiContent)
+  if (!hasFetchUserInfo || !hasHttpLogout) return
+
+  storeContent = storeContent.replace(
+    fallbackPattern,
+    "import { fetchUserInfo, httpLogout } from '@/api/user'",
+  )
+  fs.writeFileSync(userStorePath, storeContent)
+}
+
+/**
+ * Axios 卸载时把真实用户 API 导入退回 Pinia fallback。
+ * @param {string} targetDir - 目标项目目录
+ */
+function applyPiniaUserApiFallback(targetDir) {
+  const userStorePath = path.join(targetDir, 'src/stores/useUserStore.ts')
+  if (!fs.existsSync(userStorePath)) return
+
+  const apiImportPattern =
+    /import\s*\{\s*fetchUserInfo,\s*httpLogout\s*\}\s*from\s*['"]@\/api\/user['"];?/
+  const storeContent = fs.readFileSync(userStorePath, 'utf-8')
+  if (!apiImportPattern.test(storeContent)) return
+  fs.writeFileSync(userStorePath, storeContent.replace(apiImportPattern, PINIA_USER_API_FALLBACK))
+}
+
+/**
  * Axios 功能处理器
  * @param {boolean} selected - 是否选择启用此功能
  * @param {string} targetDir - 目标项目目录
  */
 export async function featureHandler(selected, targetDir) {
   if (!selected) {
+    applyPiniaUserApiFallback(targetDir)
     const requestDir = path.join(targetDir, 'src/utils/request')
     if (fs.existsSync(requestDir)) {
       fs.removeSync(requestDir)
@@ -343,17 +416,25 @@ export async function featureHandler(selected, targetDir) {
   const utilsTargetDir = path.join(targetDir, 'src/utils')
   fs.ensureDirSync(utilsTargetDir)
   fs.copySync(requestTemplateDir, path.join(utilsTargetDir, 'request'))
-  // 覆盖安装时清理旧版随模板分发的 README（文档现统一收敛到 .agents/skills/）
+  // 覆盖安装时清理旧版随模板分发的 README（文档现统一收敛到源码 JSDoc 与 .agents/skills/）
   fs.removeSync(path.join(utilsTargetDir, 'request', 'README.md'))
+  // 兼容旧项目：API.d.ts 已从 src/api 迁移到 request 目录，删除旧声明避免重复定义
+  const legacyApiDts = path.join(targetDir, 'src/api/API.d.ts')
+  if (fs.existsSync(legacyApiDts)) {
+    fs.removeSync(legacyApiDts)
+  }
 
   // 2. 添加 axios 依赖
   const packageJsonPath = path.join(targetDir, 'package.json')
   const packageJson = fs.readJsonSync(packageJsonPath)
-  packageJson.dependencies['axios'] = `^${await getPackageVersion('axios', '1.13.2')}`
+  packageJson.dependencies['axios'] = `^${await getPackageVersion('axios', '1.21.1')}`
   fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
 
   // 3. 检测并集成依赖
   updateRequestFile(targetDir)
+
+  // 4. 反向恢复 Pinia 的 API fallback（先 Pinia 后 Axios）
+  restorePiniaUserApi(targetDir)
 }
 
 /**
@@ -365,6 +446,7 @@ export async function runIntegrations(targetDir) {
   if (requestPath) {
     updateRequestFile(targetDir)
   }
+  restorePiniaUserApi(targetDir)
 }
 
 export default featureHandler

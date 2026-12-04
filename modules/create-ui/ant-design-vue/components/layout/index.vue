@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { theme } from 'ant-design-vue'
 import { computed, ref } from 'vue'
+// #theme:if
+import { useTheme } from '@/theme'
+// #theme:end
 import { useRoute } from 'vue-router'
 
 import Header from './Header.vue'
@@ -26,61 +29,67 @@ const layoutConfig = computed(() => {
   }
 })
 
+/**
+ * 当前主题
+ */
+// #theme:if
+const currentTheme = useTheme().theme
+// #theme:else
 const currentTheme = ref<'light' | 'dark'>('light')
+// #theme:end
 
-const { darkAlgorithm, defaultAlgorithm } = theme
+const { useToken } = theme
+const { token } = useToken()
+
+/**
+ * Header 背景使用主题 token：antd Layout 的 colorBgHeader 默认为固定深色 #001529，
+ * 不会跟随 algorithm 切换，需要显式绑定 colorBgContainer / colorText。
+ */
+const headerStyle = computed(() => ({
+  background: token.value.colorBgContainer,
+  color: token.value.colorText,
+}))
 </script>
 
 <template>
-  <!-- provider 提升到最外层：layout: false 分支（如登录页）保持统一主题算法配置 -->
-  <a-config-provider
-    :theme="{
-      algorithm: currentTheme === 'dark' ? darkAlgorithm : defaultAlgorithm,
-    }"
-  >
-    <template v-if="layoutConfig.hideAll">
-      <slot />
-    </template>
+  <template v-if="layoutConfig.hideAll">
+    <slot />
+  </template>
 
-    <template v-else>
-      <a-layout class="layout">
-        <!-- 侧边栏 sider：背景色由 antd 的 colorBgHeader/colorBgLayout token 随 algorithm 自动切换 -->
-        <a-layout-sider
-          v-if="layoutConfig.sider"
-          v-model:collapsed="collapsed"
-          :theme="currentTheme"
-          class="layout-sider"
-        >
-          <slot name="sider" v-bind="{ collapsed }">
-            <Sider :collapsed="collapsed" />
+  <template v-else>
+    <a-layout class="layout">
+      <a-layout-sider
+        v-if="layoutConfig.sider"
+        v-model:collapsed="collapsed"
+        :theme="currentTheme"
+        class="layout-sider"
+      >
+        <slot name="sider" v-bind="{ collapsed }">
+          <Sider :collapsed="collapsed" />
+        </slot>
+      </a-layout-sider>
+
+      <a-layout>
+        <a-layout-header v-if="layoutConfig.header" :style="headerStyle">
+          <slot name="header">
+            <header class="layout-header" layout-header>
+              <Header :hide-breadcrumb="!layoutConfig.breadcrumb" />
+            </header>
           </slot>
-        </a-layout-sider>
+        </a-layout-header>
 
-        <a-layout>
-          <!-- 顶部 header -->
-          <a-layout-header v-if="layoutConfig.header">
-            <slot name="header">
-              <header class="layout-header" layout-header>
-                <Header :hide-breadcrumb="!layoutConfig.breadcrumb" />
-              </header>
-            </slot>
-          </a-layout-header>
+        <a-layout-content class="layout-content">
+          <slot />
+        </a-layout-content>
 
-          <!-- 内容区域 -->
-          <a-layout-content class="layout-content">
-            <slot />
-          </a-layout-content>
-
-          <!-- 底部 footer -->
-          <a-layout-footer v-if="layoutConfig.footer" style="padding: 0">
-            <slot name="footer">
-              <footer class="layout-footer" layout-footer></footer>
-            </slot>
-          </a-layout-footer>
-        </a-layout>
+        <a-layout-footer v-if="layoutConfig.footer" style="padding: 0">
+          <slot name="footer">
+            <footer class="layout-footer" layout-footer></footer>
+          </slot>
+        </a-layout-footer>
       </a-layout>
-    </template>
-  </a-config-provider>
+    </a-layout>
+  </template>
 </template>
 
 <style scoped lang="css">
@@ -93,7 +102,8 @@ const { darkAlgorithm, defaultAlgorithm } = theme
     padding: 16px;
   }
 
-  .layout-content > :first-child {
+  /* :where() 权重为 0，页面根节点 class 可正常覆盖默认间距 */
+  :where(.layout-content > :first-child) {
     height: 100%;
     padding: 16px;
   }

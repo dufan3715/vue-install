@@ -26,24 +26,24 @@ views/
 definePage({
   name: 'UserDetail',
   meta: {
-    title: '用户详情',       // 页面标题（Sider 菜单显示，无 title 的路由不出现在菜单）
-    icon: 'home',           // 菜单图标 key
-    order: 1,               // 菜单排序权重（升序，默认 999）
-    hideInMenu: true,       // 不出现在侧边栏菜单
-    authRequired: true,     // 需要登录 Token（见下方守卫）
-    layout: false,          // 隐藏整个布局（登录页/错误页形态）
+    title: '用户详情', // 页面标题（Sider 菜单显示，无 title 的路由不出现在菜单）
+    icon: 'home', // 菜单图标 key
+    order: 1, // 菜单排序权重（升序，默认 999）
+    hideInMenu: true, // 不出现在侧边栏菜单
+    authRequired: true, // 需要登录 Token（见下方守卫）
+    layout: false, // 隐藏整个布局（登录页/错误页形态）
   },
 })
 ```
 
 ### `meta.layout` 布局控制（配合 Layout 组件）
 
-| 写法 | 行为 |
-|---|---|
-| 不设置 | 布局完整显示（默认） |
-| `layout: false` | 隐藏整个布局（header/sider/breadcrumb/footer 全部） |
-| `layout: { header: false }` | 仅隐藏 header，省略的区块默认显示 |
-| `layout: { header: false, breadcrumb: false }` | 组合隐藏 |
+| 写法                                           | 行为                                                |
+| ---------------------------------------------- | --------------------------------------------------- |
+| 不设置                                         | 布局完整显示（默认）                                |
+| `layout: false`                                | 隐藏整个布局（header/sider/breadcrumb/footer 全部） |
+| `layout: { header: false }`                    | 仅隐藏 header，省略的区块默认显示                   |
+| `layout: { header: false, breadcrumb: false }` | 组合隐藏                                            |
 
 对象内可用区块：`header` / `sider` / `breadcrumb` / `footer`（置 `false` 隐藏，仅写需要隐藏的）。
 

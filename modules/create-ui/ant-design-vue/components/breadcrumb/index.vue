@@ -12,10 +12,8 @@ const breadcrumbItems = computed(() => {
   const items: Array<{ title: string; path: string }> = []
 
   route.matched.forEach((record) => {
-    // 跳过没有 path 的记录
     if (!record.path || !record.name) return
 
-    // 获取页面标题
     const title = (record.meta?.title as string) || record.name?.toString() || record.path
 
     items.push({
@@ -34,7 +32,6 @@ const breadcrumbItems = computed(() => {
  * 且 matched 被过滤后索引与历史步数并不对应
  */
 function handleBreadcrumbClick(item: { path: string }) {
-  // 如果是当前页面，不做任何操作
   if (item.path === route.path) return
 
   router.push(item.path)

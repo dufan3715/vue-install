@@ -11,6 +11,7 @@ import fs from 'fs-extra'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { getPackageVersion } from '../../../utils/packageHelpers.js'
+import { sortScripts } from '../../../utils/packageScripts.js'
 import {
   ESLINT_DEPS,
   OXC_DEPS,
@@ -70,18 +71,22 @@ export async function featureHandler(selected, targetDir, options = {}) {
     await applyDeps(packageJson, ESLINT_DEPS)
 
     packageJson.devDependencies['lint-staged'] =
-      `^${await getPackageVersion('lint-staged', '16.2.6')}`
+      `^${await getPackageVersion('lint-staged', '17.6.2')}`
 
     // 3. 配置 scripts
-    packageJson.scripts['lint'] = 'eslint .'
-    packageJson.scripts['lint:fix'] = 'eslint --fix .'
-    packageJson.scripts['format'] = 'prettier .'
+    // lint 前先启动一次 Vite，补齐被忽略的自动生成文件（eslintrc/dts/route-map）
+    packageJson.scripts['lint'] = 'pnpm sync:types && eslint .'
+    packageJson.scripts['lint:fix'] = 'pnpm sync:types && eslint --fix .'
+    // format 语义统一为“检查”，写入由 format:fix 负责
+    packageJson.scripts['format'] = 'prettier --check .'
     packageJson.scripts['format:fix'] = 'prettier --write .'
 
     // 4. 配置 lint-staged
+    // 按文件类型分组、组内串行：避免 .vue 同时命中 eslint 与 stylelint 任务时并发写同一文件导致修复丢失
     packageJson['lint-staged'] = {
-      '*.{js,ts,tsx,vue}': ['eslint --fix', 'prettier --write'],
-      '*.{css,less,scss,vue}': ['stylelint --fix', 'prettier --write'],
+      '*.{js,mjs,cjs,ts,tsx}': ['eslint --fix', 'prettier --write'],
+      '*.vue': ['eslint --fix', 'stylelint --fix', 'prettier --write'],
+      '*.{css,less,scss}': ['stylelint --fix', 'prettier --write'],
       '*.{json,md,html}': ['prettier --write'],
     }
   } else if (linter === 'oxc') {
@@ -95,18 +100,21 @@ export async function featureHandler(selected, targetDir, options = {}) {
     // 注：oxlint >= 1.x 原生支持加载 .ts 配置（自动探测并编译），无需 NODE_OPTIONS/tsx
     await applyDeps(packageJson, OXC_DEPS)
     packageJson.devDependencies['lint-staged'] =
-      `^${await getPackageVersion('lint-staged', '16.2.6')}`
+      `^${await getPackageVersion('lint-staged', '17.6.2')}`
 
     // 2. 配置 scripts（不使用 NODE_OPTIONS 前缀，保证 Windows 兼容）
-    packageJson.scripts['lint'] = 'oxlint'
-    packageJson.scripts['lint:fix'] = 'oxlint --fix'
+    // lint 前先启动一次 Vite，补齐被忽略的自动生成文件（eslintrc/dts/route-map）
+    packageJson.scripts['lint'] = 'pnpm sync:types && oxlint'
+    packageJson.scripts['lint:fix'] = 'pnpm sync:types && oxlint --fix'
     packageJson.scripts['format'] = 'oxfmt --check'
     packageJson.scripts['format:fix'] = 'oxfmt'
 
     // 3. 配置 lint-staged
+    // 按文件类型分组、组内串行：避免 .vue 同时命中 oxlint 与 stylelint 任务时并发写同一文件导致修复丢失
     packageJson['lint-staged'] = {
-      '*.{js,ts,tsx,vue}': ['pnpm run lint:fix', 'oxfmt --no-error-on-unmatched-pattern'],
-      '*.{css,less,scss,vue}': ['stylelint --fix', 'oxfmt --no-error-on-unmatched-pattern'],
+      '*.{js,mjs,cjs,ts,tsx}': ['pnpm run lint:fix', 'oxfmt --no-error-on-unmatched-pattern'],
+      '*.vue': ['pnpm run lint:fix', 'stylelint --fix', 'oxfmt --no-error-on-unmatched-pattern'],
+      '*.{css,less,scss}': ['stylelint --fix', 'oxfmt --no-error-on-unmatched-pattern'],
       '*.{json,md,html}': ['oxfmt --no-error-on-unmatched-pattern'],
     }
 
@@ -114,7 +122,8 @@ export async function featureHandler(selected, targetDir, options = {}) {
     applyVscodeOxcConfig(targetDir)
   }
 
-  // 写入 package.json
+  // 统一 scripts 展示顺序后写入 package.json
+  packageJson.scripts = sortScripts(packageJson.scripts)
   fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
 }
 

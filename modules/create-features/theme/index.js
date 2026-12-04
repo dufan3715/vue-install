@@ -9,6 +9,7 @@ import fs from 'fs-extra'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { uninstallSkillDoc } from '../../../utils/agentDocs.js'
+import { hasFeatureMarker } from '../../../utils/templateMarkers.js'
 import {
   addImport,
   addStatementBefore,
@@ -54,6 +55,7 @@ function detectUILibrary(targetDir) {
   if (deps['ant-design-vue']) return 'ant-design-vue'
   // antdv-next API 兼容 antd v4，可复用 antdv 的 theme-switcher 组件模板
   if (deps['antdv-next']) return 'antdv-next'
+  if (deps['@antdv-next/mobile']) return 'antdv-next-mobile'
   if (deps['element-plus']) return 'element-plus'
   if (deps['vant']) return 'vant'
   return null
@@ -73,27 +75,39 @@ const integrationPoints = {
       const uiLibrary = detectUILibrary(targetDir)
 
       const layoutIndexPath = path.join(targetDir, 'src/components/Layout/index.vue')
-      if (fs.existsSync(layoutIndexPath)) {
+      const layoutHasMarkers = hasFeatureMarker(layoutIndexPath)
+      if (fs.existsSync(layoutIndexPath) && !layoutHasMarkers) {
         modifyVueScriptAST(layoutIndexPath, (sourceFile) => {
-          const hasUseThemeImport = sourceFile.getImportDeclarations().some((imp) => {
-            const moduleSpecifier = imp.getModuleSpecifierValue()
-            return (
-              moduleSpecifier === '@/theme' &&
-              imp.getNamedImports().some((named) => named.getName() === 'useTheme')
-            )
-          })
+          const themeImport = sourceFile
+            .getImportDeclarations()
+            .find((imp) => imp.getModuleSpecifierValue() === '@/theme')
+          const varDecl = sourceFile
+            .getVariableDeclarations()
+            .find((v) => v.getName() === 'currentTheme')
 
-          if (!hasUseThemeImport) {
-            const existingThemeImport = sourceFile.getImportDeclarations().find((imp) => {
-              return imp.getModuleSpecifierValue() === '@/theme'
-            })
+          // 没有 currentTheme 时不要注入未使用的 useTheme import
+          if (!varDecl) {
+            const namedUseTheme = themeImport
+              ?.getNamedImports()
+              .find((named) => named.getName() === 'useTheme')
+            namedUseTheme?.remove()
+            if (
+              themeImport &&
+              themeImport.getNamedImports().length === 0 &&
+              !themeImport.getDefaultImport() &&
+              !themeImport.getNamespaceImport()
+            ) {
+              themeImport.remove()
+            }
+            return
+          }
 
-            if (existingThemeImport) {
-              const namedImports = existingThemeImport.getNamedImports()
-              const hasUseTheme = namedImports.some((imp) => imp.getName() === 'useTheme')
-              if (!hasUseTheme) {
-                existingThemeImport.addNamedImport('useTheme')
-              }
+          const hasUseTheme = themeImport
+            ?.getNamedImports()
+            .some((named) => named.getName() === 'useTheme')
+          if (!hasUseTheme) {
+            if (themeImport) {
+              themeImport.addNamedImport('useTheme')
             } else {
               sourceFile.addImportDeclaration({
                 namedImports: ['useTheme'],
@@ -102,26 +116,75 @@ const integrationPoints = {
             }
           }
 
-          const varDecl = sourceFile
-            .getVariableDeclarations()
-            .find((v) => v.getName() === 'currentTheme')
-
-          if (varDecl) {
-            const varText = varDecl.getText()
-            if (!varText.includes('useTheme()')) {
-              const initializer = varDecl.getInitializer()
-              if (initializer) {
-                initializer.replaceWithText('useTheme().theme')
-              } else {
-                varDecl.setInitializer('useTheme().theme')
-              }
+          if (!varDecl.getText().includes('useTheme()')) {
+            const initializer = varDecl.getInitializer()
+            if (initializer) {
+              initializer.replaceWithText('useTheme().theme')
+            } else {
+              varDecl.setInitializer('useTheme().theme')
             }
           }
         })
       }
 
+      // a-config-provider 已提升到 App.vue，主题算法同样跟随 useTheme
+      const appVuePath = path.join(targetDir, 'src/App.vue')
+      const appHasMarkers = hasFeatureMarker(appVuePath)
+      if (fs.existsSync(appVuePath) && !appHasMarkers) {
+        modifyVueScriptAST(appVuePath, (sourceFile) => {
+          const themeImport = sourceFile
+            .getImportDeclarations()
+            .find((imp) => imp.getModuleSpecifierValue() === '@/theme')
+          const varDecl = sourceFile
+            .getVariableDeclarations()
+            .find((v) => v.getName() === 'currentTheme')
+
+          // 没有 currentTheme 时不要注入未使用的 useTheme import
+          if (!varDecl) {
+            const namedUseTheme = themeImport
+              ?.getNamedImports()
+              .find((named) => named.getName() === 'useTheme')
+            namedUseTheme?.remove()
+            if (
+              themeImport &&
+              themeImport.getNamedImports().length === 0 &&
+              !themeImport.getDefaultImport() &&
+              !themeImport.getNamespaceImport()
+            ) {
+              themeImport.remove()
+            }
+            return
+          }
+
+          const hasUseTheme = themeImport
+            ?.getNamedImports()
+            .some((named) => named.getName() === 'useTheme')
+          if (!hasUseTheme) {
+            if (themeImport) {
+              themeImport.addNamedImport('useTheme')
+            } else {
+              sourceFile.addImportDeclaration({
+                namedImports: ['useTheme'],
+                moduleSpecifier: '@/theme',
+              })
+            }
+          }
+
+          if (!varDecl.getText().includes('useTheme()')) {
+            varDecl.getInitializer()?.replaceWithText('useTheme().theme')
+          }
+        })
+      }
+
       const headerPath = path.join(targetDir, 'src/components/Layout/Header.vue')
-      if (fs.existsSync(headerPath) && hasSlot(headerPath, 'theme', 'ThemeSwitcher')) {
+      const hasHeader = fs.existsSync(headerPath)
+      const headerHasMarkers = hasHeader && hasFeatureMarker(headerPath)
+      // 必须在 replaceSlot 之前计算，否则旧模板的 slot 已被替换，导致组件不复制
+      const needsThemeSwitcher =
+        hasHeader && (hasSlot(headerPath, 'theme', 'ThemeSwitcher') || headerHasMarkers)
+
+      // 旧模板使用自闭合 slot 占位；带功能标记的新模板由标记处理器负责注入
+      if (hasHeader && !headerHasMarkers && hasSlot(headerPath, 'theme', 'ThemeSwitcher')) {
         modifyVueScriptAST(headerPath, (sourceFile) => {
           const hasImport = sourceFile.getImportDeclarations().some((imp) => {
             return imp.getModuleSpecifierValue() === '@/components/ThemeSwitcher/index.vue'
@@ -136,14 +199,22 @@ const integrationPoints = {
         })
 
         replaceSlot(headerPath, 'theme', 'ThemeSwitcher', '<ThemeSwitcher />')
+      }
 
-        if (uiLibrary) {
-          const themeSwitcherTemplateDir = getThemeSwitcherTemplateDir(uiLibrary)
-          const themeSwitcherTargetDir = path.join(targetDir, 'src/components/ThemeSwitcher')
+      // 复制 ThemeSwitcher 组件（新模板由标记块引用，不能依赖旧 slot 注入路径）
+      if (needsThemeSwitcher && uiLibrary) {
+        const themeSwitcherTemplateDir = getThemeSwitcherTemplateDir(uiLibrary)
+        const themeSwitcherTargetDir = path.join(targetDir, 'src/components/ThemeSwitcher')
 
-          if (fs.existsSync(themeSwitcherTemplateDir)) {
-            fs.ensureDirSync(themeSwitcherTargetDir)
-            fs.copySync(themeSwitcherTemplateDir, themeSwitcherTargetDir)
+        if (fs.existsSync(themeSwitcherTemplateDir)) {
+          fs.ensureDirSync(themeSwitcherTargetDir)
+          // 仅复制 .vue 模板，排除组件自身的 index.js 等 CLI 内部文件
+          const switcherFiles = fs.readdirSync(themeSwitcherTemplateDir)
+          for (const file of switcherFiles.filter((f) => f.endsWith('.vue'))) {
+            fs.copySync(
+              path.join(themeSwitcherTemplateDir, file),
+              path.join(themeSwitcherTargetDir, file),
+            )
           }
         }
       }
@@ -152,7 +223,7 @@ const integrationPoints = {
 }
 
 /**
- * 主题 CSS 变量块（与 theme/README.md 的可用变量表一一对应）
+ * 主题 CSS 变量块（与 useTheme.ts JSDoc 中的变量说明一一对应）
  */
 const THEME_CSS_VARIABLES = `/* vue-install:theme variables */
 :root {
@@ -207,6 +278,8 @@ function injectThemeCssVariables(targetDir) {
 
   const mainCss = fs.readFileSync(mainCssPath, 'utf-8')
   if (mainCss.includes('--color-background')) return
+  // 新模板已内置主题变量条件块，由标记处理器按 feature 求值
+  if (hasFeatureMarker(mainCssPath)) return
 
   fs.writeFileSync(mainCssPath, `${mainCss.trimEnd()}\n\n${THEME_CSS_VARIABLES}\n`)
 }
@@ -221,6 +294,8 @@ function injectThemeInitScript(targetDir) {
 
   const indexHtml = fs.readFileSync(indexHtmlPath, 'utf-8')
   if (indexHtml.includes('data-vue-install="theme-init"')) return
+  // 新模板已内置主题初始化条件块，由标记处理器按 feature 求值
+  if (hasFeatureMarker(indexHtmlPath)) return
 
   const initScript = `  <script data-vue-install="theme-init">
     ;(function () {
@@ -260,14 +335,17 @@ export async function featureHandler(selected, targetDir) {
   const themeTargetDir = path.join(targetDir, 'src/theme')
 
   fs.copySync(templateDir, themeTargetDir)
-  // 覆盖安装时清理旧版随模板分发的 README（文档现统一收敛到 .agents/skills/）
+  // 覆盖安装时清理旧版随模板分发的 README（文档现统一收敛到源码 JSDoc 与 .agents/skills/）
   fs.removeSync(path.join(themeTargetDir, 'README.md'))
 
   injectThemeCssVariables(targetDir)
   injectThemeInitScript(targetDir)
 
   const mainTsPath = path.join(targetDir, 'src/main.ts')
-  if (fs.existsSync(mainTsPath)) {
+  const mainSource = fs.existsSync(mainTsPath) ? fs.readFileSync(mainTsPath, 'utf-8') : ''
+  const hasThemeIntegration =
+    /from ['"](?:@\/|\.\/)theme['"]/.test(mainSource) && mainSource.includes('app.use(theme)')
+  if (fs.existsSync(mainTsPath) && !hasFeatureMarker(mainTsPath) && !hasThemeIntegration) {
     addImport(mainTsPath, {
       defaultImport: 'theme',
       moduleSpecifier: '@/theme',

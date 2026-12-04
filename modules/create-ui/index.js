@@ -4,8 +4,26 @@ import fs from 'fs-extra'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { installSkillDoc } from '../../utils/agentDocs.js'
+import { rewriteAntdvImportsForAntdvNext } from '../../utils/antdvNextAdapter.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
+
+/** UI 库展示顺序：antdv-next 系优先 */
+const LIBRARY_ORDER = ['antdv-next', 'antdv-next-mobile', 'ant-design-vue', 'element-plus', 'vant']
+
+/** 组件模板复用关系：antdv-next 复用 ant-design-vue 模板并做包名改写 */
+const COMPONENT_LIBRARY_ALIASES = {
+  'antdv-next': 'ant-design-vue',
+}
+
+/**
+ * 解析组件模板实际所属的 UI 库
+ * @param {string} libraryName - 用户选择的 UI 库
+ * @returns {string} 实际模板目录对应的 UI 库
+ */
+function resolveComponentLibrary(libraryName) {
+  return COMPONENT_LIBRARY_ALIASES[libraryName] || libraryName
+}
 
 /**
  * 模块信息
@@ -45,7 +63,14 @@ export async function loadUILibraries() {
     }
   }
 
-  return libraries
+  return libraries.sort((a, b) => {
+    const aIndex = LIBRARY_ORDER.indexOf(a.value)
+    const bIndex = LIBRARY_ORDER.indexOf(b.value)
+    return (
+      (aIndex === -1 ? LIBRARY_ORDER.length : aIndex) -
+      (bIndex === -1 ? LIBRARY_ORDER.length : bIndex)
+    )
+  })
 }
 
 /**
@@ -83,7 +108,7 @@ export function getComponentPath(libraryName, componentName) {
  * @returns {boolean}
  */
 export function hasComponent(libraryName, componentName) {
-  const componentPath = getComponentPath(libraryName, componentName)
+  const componentPath = getComponentPath(resolveComponentLibrary(libraryName), componentName)
   return fs.existsSync(componentPath)
 }
 
@@ -94,7 +119,8 @@ export function hasComponent(libraryName, componentName) {
  */
 export async function loadUIComponents(libraryName) {
   const components = []
-  const componentsDir = path.join(__dirname, libraryName, 'components')
+  const sourceLibrary = resolveComponentLibrary(libraryName)
+  const componentsDir = path.join(__dirname, sourceLibrary, 'components')
 
   if (!fs.existsSync(componentsDir)) {
     return components
@@ -110,7 +136,7 @@ export async function loadUIComponents(libraryName) {
     const indexPath = path.join(componentsDir, entry.name, 'index.js')
     if (fs.existsSync(indexPath)) {
       try {
-        const mod = await import(`./${libraryName}/components/${entry.name}/index.js`)
+        const mod = await import(`./${sourceLibrary}/components/${entry.name}/index.js`)
         if (mod.featureInfo) {
           components.push({
             ...mod.featureInfo,
@@ -145,16 +171,28 @@ export async function loadUIComponents(libraryName) {
  * @returns {Promise<Function|null>} 处理器函数
  */
 export async function getComponentHandler(libraryName, componentName) {
-  const indexPath = path.join(__dirname, libraryName, 'components', componentName, 'index.js')
-  if (fs.existsSync(indexPath)) {
-    try {
-      const mod = await import(`./${libraryName}/components/${componentName}/index.js`)
-      return mod.featureHandler || mod.default
-    } catch (err) {
-      console.warn(chalk.yellow(`警告: 无法加载组件处理器 ${componentName}: ${err.message}`))
+  const sourceLibrary = resolveComponentLibrary(libraryName)
+  const indexPath = path.join(__dirname, sourceLibrary, 'components', componentName, 'index.js')
+  if (!fs.existsSync(indexPath)) return null
+
+  try {
+    const mod = await import(`./${sourceLibrary}/components/${componentName}/index.js`)
+    const handler = mod.featureHandler || mod.default
+    if (!handler) return null
+
+    // antdv-next 复用 antd 模板：安装后统一改写包引用
+    if (sourceLibrary !== libraryName) {
+      return async (targetDir) => {
+        await handler(targetDir)
+        rewriteAntdvImportsForAntdvNext(path.join(targetDir, 'src'))
+      }
     }
+
+    return handler
+  } catch (err) {
+    console.warn(chalk.yellow(`警告: 无法加载组件处理器 ${componentName}: ${err.message}`))
+    return null
   }
-  return null
 }
 
 /**

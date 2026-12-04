@@ -7,19 +7,19 @@ import type { Ref } from 'vue'
 
 /**
  * 主题类型（解析后的实际主题）
- * - 'light': 浅色主题
- * - 'dark': 深色主题
+ * @description 仅包含可实际应用的明暗主题，'system' 由 ThemePreference 表达
  */
 export type Theme = 'light' | 'dark'
 
 /**
  * 主题偏好（用户可选项）
- * - 'system': 跟随系统偏好（prefers-color-scheme）
+ * @description 在明暗主题基础上增加 'system'，用于跟随系统配色
  */
 export type ThemePreference = Theme | 'system'
 
 /**
  * 主题配置选项
+ * @description 控制默认主题与 localStorage 持久化键名
  */
 export interface ThemeConfig {
   /**
@@ -36,6 +36,7 @@ export interface ThemeConfig {
 
 /**
  * 主题选项
+ * @description 主题切换器展示用的选项结构
  */
 export interface ThemeOption {
   value: ThemePreference
@@ -44,6 +45,7 @@ export interface ThemeOption {
 
 /**
  * Theme Store 类型
+ * @description 对外暴露的响应式主题状态与切换方法
  */
 export interface ThemeStore {
   /**

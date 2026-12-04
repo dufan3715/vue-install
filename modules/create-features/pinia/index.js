@@ -11,6 +11,7 @@ import { fileURLToPath } from 'url'
 import { resolveAuthTokenModule } from '../../../utils/authTokenHelpers.js'
 import { uninstallSkillDoc } from '../../../utils/agentDocs.js'
 import { getPackageVersion } from '../../../utils/packageHelpers.js'
+import { hasFeatureMarker } from '../../../utils/templateMarkers.js'
 import { addArrayElement, addImport, addStatementBefore } from '../../../utils/tsMorphHelpers.js'
 
 /**
@@ -47,7 +48,7 @@ export async function featureHandler(selected, targetDir, options = {}) {
   const templateDir = getTemplateDir()
   const storesTargetDir = path.join(targetDir, 'src/stores')
   fs.copySync(templateDir, storesTargetDir)
-  // 覆盖安装时清理旧版随模板分发的 README（文档现统一收敛到 .agents/skills/）
+  // 覆盖安装时清理旧版随模板分发的 README（文档现统一收敛到源码 JSDoc 与 .agents/skills/）
   fs.removeSync(path.join(storesTargetDir, 'README.md'))
 
   // 动态清理不匹配的 import 依赖，提供类型安全的 fallback 声明
@@ -80,12 +81,15 @@ export async function featureHandler(selected, targetDir, options = {}) {
   }
 
   // 2. 添加 pinia 依赖
-  packageJson.dependencies['pinia'] = `^${await getPackageVersion('pinia', '3.0.4')}`
+  packageJson.dependencies['pinia'] = `^${await getPackageVersion('pinia', '4.1.0')}`
   fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
 
   // 3. 修改 main.ts - 导入 createPinia 并注册
   const mainTsPath = path.join(targetDir, 'src/main.ts')
-  if (fs.existsSync(mainTsPath)) {
+  const mainSource = fs.existsSync(mainTsPath) ? fs.readFileSync(mainTsPath, 'utf-8') : ''
+  const hasPiniaIntegration =
+    mainSource.includes('createPinia') && mainSource.includes('app.use(createPinia())')
+  if (fs.existsSync(mainTsPath) && !hasFeatureMarker(mainTsPath) && !hasPiniaIntegration) {
     addImport(mainTsPath, {
       namedImports: ['createPinia'],
       moduleSpecifier: 'pinia',
@@ -99,7 +103,7 @@ export async function featureHandler(selected, targetDir, options = {}) {
 
   // 4. 修改 vite.config.ts - 添加 AutoImport
   const viteConfigPath = path.join(targetDir, 'vite.config.ts')
-  if (fs.existsSync(viteConfigPath)) {
+  if (fs.existsSync(viteConfigPath) && !hasFeatureMarker(viteConfigPath)) {
     addArrayElement(viteConfigPath, {
       arrayPath: 'AutoImport.imports',
       element: "'pinia'",

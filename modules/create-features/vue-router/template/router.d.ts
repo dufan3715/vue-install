@@ -30,24 +30,26 @@ declare module 'vue-router' {
      * - `false`：隐藏整个布局（header & sider & breadcrumb & footer）
      * - 对象形式：按区块控制，省略的区块默认显示，置 `false` 的区块隐藏
      */
-    layout?: false | {
-      /**
-       * 隐藏顶部 header
-       */
-      header?: false
-      /**
-       * 隐藏侧边栏 sider
-       */
-      sider?: false
-      /**
-       * 隐藏面包屑 breadcrumb
-       */
-      breadcrumb?: false
-      /**
-       * 隐藏底部 footer
-       */
-      footer?: false
-    }
+    layout?:
+      | false
+      | {
+          /**
+           * 隐藏顶部 header
+           */
+          header?: false
+          /**
+           * 隐藏侧边栏 sider
+           */
+          sider?: false
+          /**
+           * 隐藏面包屑 breadcrumb
+           */
+          breadcrumb?: false
+          /**
+           * 隐藏底部 footer
+           */
+          footer?: false
+        }
     /**
      * 是否需要登录token鉴权
      */

@@ -4,16 +4,21 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "prepare": "husky",
+    "format:install": "node scripts/format-on-install.mjs",
+    "prepare": "pnpm format:install && husky",
     "clean": "node -e \"require('fs').rmSync('node_modules', { recursive: true, force: true })\" && pnpm -r exec node -e \"require('fs').rmSync('node_modules', { recursive: true, force: true })\""
   },
   "devDependencies": {
-    "@commitlint/cli": "^20.1.0",
-    "@commitlint/config-conventional": "^20.0.0",
-    "@types/node": "^24.10.0",
-    "husky": "^9.1.7"
+    "@commitlint/cli": "^21.2.4",
+    "@commitlint/config-conventional": "^21.2.4",
+    "@types/node": "^22.20.6",
+    "husky": "^9.1.7",
+    "vite": "^8.3.8"
+  },
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "volta": {
-    "node": "22.21.1"
+    "node": "22.23.5"
   }
 }

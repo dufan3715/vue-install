@@ -42,17 +42,11 @@ export interface DictItem {
   data: Array<{ label: string; value: string | number; [key: string]: any }>
 }
 
-export interface DictResponse {
-  code: number
-  data: DictItem[]
-  message: string
-}
-
 /**
  * 批量获取字典列表
  * @param params - { keys: 'gender,orderStatus' } 逗号分隔的字典 Key
  */
-export const getDictList = (params: { keys: string }): Promise<DictResponse> => {
+export const getDictList = (params: { keys: string }): API.Res<DictItem[]> => {
   return request.get('/dict/list', { params })
 }
 `

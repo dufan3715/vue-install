@@ -7,29 +7,29 @@ description: 本项目主题切换（src/theme）速查：useTheme Hook、ThemeP
 
 ## API 速查
 
-| 导出 | 类型 | 说明 |
-|---|---|---|
-| `useTheme()` | `() => { theme, preference, setTheme, themeOptions, resolvedTheme }` | 主题 Hook（inject 现有 store，或未提供时回退模块级兜底 store） |
-| `ThemeProvider` | Component | 以 scoped slot 暴露 useTheme 同形状状态 |
-| default export | Vue Plugin | `app.use(theme, options)`，provide 主题 store |
-| `createThemeStore(options?)` | factory | 显式创建 store（插件内部使用） |
-| `themeOptions` | 常量数组 | 浅色/深色/跟随系统 三选项（value + 中文 label） |
+| 导出                         | 类型                                                                 | 说明                                                           |
+| ---------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `useTheme()`                 | `() => { theme, preference, setTheme, themeOptions, resolvedTheme }` | 主题 Hook（inject 现有 store，或未提供时回退模块级兜底 store） |
+| `ThemeProvider`              | Component                                                            | 以 scoped slot 暴露 useTheme 同形状状态                        |
+| default export               | Vue Plugin                                                           | `app.use(theme, options)`，provide 主题 store                  |
+| `createThemeStore(options?)` | factory                                                              | 显式创建 store（插件内部使用）                                 |
+| `themeOptions`               | 常量数组                                                             | 浅色/深色/跟随系统 三选项（value + 中文 label）                |
 
 ### `ThemeConfig` 插件选项
 
-| 属性 | 类型 | 默认值 | 说明 |
-|---|---|---|---|
-| `defaultTheme` | `ThemePreference` | `'light'` | 无持久化记录时的初始偏好 |
-| `storageKey` | `string` | `'__theme__'` | localStorage 持久化键名 |
+| 属性           | 类型              | 默认值        | 说明                     |
+| -------------- | ----------------- | ------------- | ------------------------ |
+| `defaultTheme` | `ThemePreference` | `'light'`     | 无持久化记录时的初始偏好 |
+| `storageKey`   | `string`          | `'__theme__'` | localStorage 持久化键名  |
 
 `useTheme()` 返回：
 
-| 属性 | 类型 | 说明 |
-|---|---|---|
-| `preference` | `Ref<ThemePreference>` | 用户偏好（light/dark/system） |
-| `theme` | `ComputedRef<Theme>` | 解析后的实际主题（system 时跟随系统，实时） |
-| `setTheme(t)` | `(t: ThemePreference) => void` | 设置偏好并持久化 + 同步 DOM |
-| `themeOptions` | 常量 | 选项列表（渲染切换 UI 用） |
+| 属性           | 类型                           | 说明                                        |
+| -------------- | ------------------------------ | ------------------------------------------- |
+| `preference`   | `Ref<ThemePreference>`         | 用户偏好（light/dark/system）               |
+| `theme`        | `ComputedRef<Theme>`           | 解析后的实际主题（system 时跟随系统，实时） |
+| `setTheme(t)`  | `(t: ThemePreference) => void` | 设置偏好并持久化 + 同步 DOM                 |
+| `themeOptions` | 常量                           | 选项列表（渲染切换 UI 用）                  |
 
 ## 行为契约
 
@@ -44,17 +44,20 @@ description: 本项目主题切换（src/theme）速查：useTheme Hook、ThemeP
 
 深浅两套：`:root`（浅色）与 `:root.dark`（深色）各提供——
 
-| 类别 | 变量 |
-|---|---|
-| 背景 | `--color-background` / `-soft` / `-mute` |
-| 前景 | `--color-foreground` / `-soft` / `-mute` |
-| 边框 | `--color-border` / `-soft` |
-| 主色 | `--color-primary` / `-soft` / `-foreground` |
-| 语义色 | `--color-success` / `--color-warning` / `--color-danger` |
-| 阴影 | `--shadow-sm` / `--shadow` / `--shadow-md` / `--shadow-lg` |
+| 类别   | 变量                                                       |
+| ------ | ---------------------------------------------------------- |
+| 背景   | `--color-background` / `-soft` / `-mute`                   |
+| 前景   | `--color-foreground` / `-soft` / `-mute`                   |
+| 边框   | `--color-border` / `-soft`                                 |
+| 主色   | `--color-primary` / `-soft` / `-foreground`                |
+| 语义色 | `--color-success` / `--color-warning` / `--color-danger`   |
+| 阴影   | `--shadow-sm` / `--shadow` / `--shadow-md` / `--shadow-lg` |
 
 ```css
-.card { background: var(--color-background-soft); border: 1px solid var(--color-border); }
+.card {
+  background: var(--color-background-soft);
+  border: 1px solid var(--color-border);
+}
 ```
 
 ## 典型用法
@@ -63,7 +66,7 @@ description: 本项目主题切换（src/theme）速查：useTheme Hook、ThemeP
 import { useTheme } from '@/theme'
 
 const { theme, setTheme } = useTheme()
-setTheme('dark')   // 或 'light' / 'system'
+setTheme('dark') // 或 'light' / 'system'
 ```
 
 ## 扩展点

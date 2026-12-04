@@ -1,14 +1,27 @@
 import { checkbox, input, select } from '@inquirer/prompts'
 import chalk from 'chalk'
-import { execSync } from 'child_process'
 import fs from 'fs-extra'
 import { pastel } from 'gradient-string'
 import ora from 'ora'
 import path from 'path'
 import { fileURLToPath } from 'url'
-import { getCliInfo, getPackageVersion } from '../../utils/packageHelpers.js'
+import { getCliInfo, getPackageVersion, isWorkspaceProtocol } from '../../utils/packageHelpers.js'
 import { generateAgentsMd, installSkillDoc } from '../../utils/agentDocs.js'
 import { rewriteAntdvImportsForAntdvNext } from '../../utils/antdvNextAdapter.js'
+import {
+  formatBrowserBaseline,
+  injectBrowserSupport,
+  resolveBrowserBaseline,
+} from '../../utils/browserSupport.js'
+import { initGitRepository } from '../../utils/git.js'
+import {
+  assertNoFeatureMarkers,
+  createFeatureContext,
+  hasFeatureMarker,
+  renderFeatureMarkers,
+} from '../../utils/templateMarkers.js'
+import { sortScripts } from '../../utils/packageScripts.js'
+import { runProInitAiForMonorepo } from '../../utils/proInitAi.js'
 import { monorepoLinterHandler } from '../create-features/linter/monorepo-handler.js'
 import { featureHandler as axiosFeatureHandler } from '../create-features/axios/index.js'
 import { featureHandler as jsxFeatureHandler } from '../create-features/jsx/index.js'
@@ -20,6 +33,10 @@ import { featureHandler as themeFeatureHandler } from '../create-features/theme/
 import { featureHandler as i18nFeatureHandler } from '../create-features/vue-i18n/index.js'
 import { featureHandler as vueRouterFeatureHandler } from '../create-features/vue-router/index.js'
 import { getComponentHandler, getUILibraryHandler, loadUILibraries } from '../create-ui/index.js'
+import {
+  featureHandler as proComponentsFeatureHandler,
+  getProPackageInfo,
+} from '../create-features/pro-components/index.js'
 
 // 子项目定义（name 对应 template/apps/ 下的目录名）
 const APP_CONFIGS = [
@@ -57,13 +74,15 @@ const APP_SCRIPTS_BY_LINTER = {
   oxc: {
     lint: 'pnpm -w lint',
     'lint:style': 'pnpm -w lint:style',
-    // 保持与模板一致的「format=写入」语义
-    format: 'pnpm -w format:fix',
+    // format=检查、format:fix=写入，与单应用模板语义一致
+    format: 'pnpm -w format',
+    'format:fix': 'pnpm -w format:fix',
   },
   eslint: {
-    lint: 'eslint .',
+    lint: 'pnpm sync:types && eslint .',
     'lint:style': 'stylelint "**/*.{css,scss,less,vue}"',
-    format: 'prettier --write .',
+    format: 'prettier --check .',
+    'format:fix': 'prettier --write .',
   },
 }
 
@@ -74,6 +93,8 @@ const APP_SCRIPTS_BY_LINTER = {
  */
 async function updateDepsWithinRange(deps) {
   for (const [name, versionRange] of Object.entries(deps)) {
+    // workspace 协议指向本地包，不能查询 npm 或拼接 ^ 前缀
+    if (isWorkspaceProtocol(versionRange)) continue
     const prefix = versionRange.match(/^([\^~>=<\s]+)/)?.[1] || ''
     const latest = await getPackageVersion(name, versionRange)
     deps[name] = `${prefix}${latest}`
@@ -104,6 +125,7 @@ async function initAppPackageJson(appDir, appName, projectName, linter) {
       ...appScripts,
     }
   }
+  packageJson.scripts = sortScripts(packageJson.scripts)
 
   fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
 }
@@ -121,12 +143,16 @@ function initRootPackageJson(rootDir, projectName) {
     '@commitlint/cli': `^${packageJson.devDependencies?.['@commitlint/cli']?.replace('^', '') || '20.1.0'}`,
     '@commitlint/config-conventional': `^${packageJson.devDependencies?.['@commitlint/config-conventional']?.replace('^', '') || '20.0.0'}`,
     husky: `^${packageJson.devDependencies?.['husky']?.replace('^', '') || '9.1.7'}`,
+    // 根目录 scripts/sync-dts.mjs 需要 vite（lint/build 前生成自动导入文件）
+    vite: `^${packageJson.devDependencies?.vite?.replace('^', '') || '8.3.8'}`,
   }
   // 清空 lint-staged（由 monorepoLinterHandler 动态注入）
   delete packageJson['lint-staged']
   // 清空 scripts（由 monorepoLinterHandler 动态注入）
   packageJson.scripts = {
-    prepare: 'husky',
+    prepare: 'pnpm format:install && husky',
+    'format:install': 'node scripts/format-on-install.mjs',
+    'sync:types': 'node scripts/sync-dts.mjs',
     // node 内置 rmSync，替代 POSIX rm -rf 保证 Windows 兼容
     clean:
       "node -e \"require('fs').rmSync('node_modules', { recursive: true, force: true })\" && pnpm -r exec node -e \"require('fs').rmSync('node_modules', { recursive: true, force: true })\"",
@@ -135,43 +161,23 @@ function initRootPackageJson(rootDir, projectName) {
 }
 
 /**
- * 生成包含脚手架版本号与 Monorepo 配置信息的 README.md
+ * 生成精简的 Monorepo README.md（结构、开发命令与文档入口）
  * @param {string} rootDir - 根目录
  * @param {object} answers - 用户选择的配置
  */
-function generateMonorepoReadme(rootDir, answers) {
+export function generateMonorepoReadme(rootDir, answers) {
+  const { projectName, appUISelections = {} } = answers
   const cliInfo = getCliInfo()
-  const {
-    projectName,
-    linter = 'oxc',
-    globalFeatures = [],
-    globalStyleTools = [],
-    appUISelections = {},
-  } = answers
+  const appNames =
+    Object.keys(appUISelections).length > 0 ? Object.keys(appUISelections) : ['pc', 'h5']
 
-  const linterName = linter === 'oxc' ? 'Oxlint + Oxfmt (极速模式)' : 'ESLint + Prettier'
-
-  const featureMap = {
-    vueRouter: 'Vue Router',
-    pinia: 'Pinia',
-    axios: 'Axios',
-    i18n: 'Vue I18n',
-    theme: 'Theme',
-    jsx: 'JSX / TSX',
-  }
-
-  const styleMap = {
-    tailwindcss: 'Tailwind CSS v4',
-    less: 'Less',
-    sass: 'Sass',
-  }
-
-  const selectedFeatureNames = globalFeatures.map((f) => featureMap[f] || f)
-  const selectedStyleNames = globalStyleTools.map((s) => styleMap[s] || s)
-
-  const uiSummary = Object.entries(appUISelections)
-    .map(([appName, ui]) => `apps/${appName}: ${ui === 'none' ? '不使用' : ui}`)
-    .join(', ')
+  const appDirs = appNames
+    .map((app, index) => `│   ${index === appNames.length - 1 ? '└──' : '├──'} ${app}/`)
+    .join('\n')
+  const devCommands = appNames.map((app) => `pnpm --filter @${projectName}/${app} dev`).join('\n')
+  const buildCommands = appNames
+    .map((app) => `pnpm --filter @${projectName}/${app} build`)
+    .join('\n')
 
   const content = `# ${projectName}
 
@@ -179,59 +185,39 @@ function generateMonorepoReadme(rootDir, answers) {
 
 基于 pnpm workspace 的 Monorepo 项目。
 
-## 🛠️ 技术栈与功能集成
+## 项目结构
 
-- **代码规范**：${linterName} + Stylelint + Husky + Lint-staged
-${selectedFeatureNames.length > 0 ? `- **全局基础功能**：${selectedFeatureNames.join('、')}\n` : ''}${selectedStyleNames.length > 0 ? `- **样式工具**：${selectedStyleNames.join('、')}\n` : ''}- **子应用 UI 库**：${uiSummary}
-
-## 📁 项目结构
-
-\`\`\`
+\`\`\`text
 .
 ├── apps/
-│   ├── pc/           # PC 端应用
-│   └── h5/           # H5 移动端应用
-├── shared/           # 共享代码（工具函数、组件、hooks）
-├── package.json      # 根 package.json
+${appDirs}
+├── shared/           # 跨应用共享代码
 ├── pnpm-workspace.yaml
-└── ...配置文件
+└── package.json
 \`\`\`
 
-## 📦 开始使用
-
-### 安装依赖
+## 开发
 
 \`\`\`bash
 pnpm install
+
+# 启动子应用
+${devCommands}
+
+# 构建子应用
+${buildCommands}
+
+# 全仓代码检查
+pnpm -w lint
 \`\`\`
 
-### 开发调试
+## 文档
 
-\`\`\`bash
-# 启动 PC 应用
-pnpm --filter @${projectName}/pc dev
-
-# 启动 H5 应用
-pnpm --filter @${projectName}/h5 dev
-\`\`\`
-
-### 构建打包
-
-\`\`\`bash
-# 构建所有子应用
-pnpm -r build
-\`\`\`
-
-### 代码检查
-
-\`\`\`bash
-# 检查整个 Monorepo 代码规范
-pnpm lint
-\`\`\`
+- 项目结构、应用边界、编码规范与协作约束：见 [\`AGENTS.md\`](./AGENTS.md)
+- 功能 API 与行为边界：见源码 JSDoc；启用 AI skills 时另见各子应用的 \`apps/<app>/.agents/skills/\`
 `
 
-  const readmePath = path.join(rootDir, 'README.md')
-  fs.writeFileSync(readmePath, content)
+  fs.writeFileSync(path.join(rootDir, 'README.md'), content)
 }
 
 // ──────────────────────────────────────────────
@@ -254,7 +240,7 @@ async function applyAppFeatures(appDir, appName, { selectedFeatures, selectedSty
     if (fs.existsSync(viewsDir)) {
       fs.removeSync(viewsDir)
     }
-    if (fs.existsSync(appVuePath)) {
+    if (fs.existsSync(appVuePath) && !hasFeatureMarker(appVuePath)) {
       fs.writeFileSync(appVuePath, '<template>\n  <h1>Hello World</h1>\n</template>\n')
     }
   }
@@ -349,7 +335,12 @@ async function promptMonorepoConfig() {
   const globalStyleTools = await checkbox({
     message: `${chalk.green('样式工具：')}${chalk.green('选择样式工具（对所有子项目生效）')}`,
     choices: [
-      { name: 'Tailwind CSS', value: 'tailwindcss', checked: true, description: '原子化 CSS 框架' },
+      {
+        name: 'Tailwind CSS',
+        value: 'tailwindcss',
+        checked: true,
+        description: '原子化 CSS 框架；要求 Chrome 111+ / Safari 16.4+ / Firefox 128+',
+      },
       { name: 'Less', value: 'less', checked: false, description: 'CSS 预处理器' },
       { name: 'Sass (SCSS)', value: 'sass', checked: false, description: 'CSS 预处理器' },
     ],
@@ -365,8 +356,9 @@ async function promptMonorepoConfig() {
     value: globalStyleTools.length ? globalStyleTools.join('、') : 'None',
   })
 
-  // ── Step 5：每个子项目选 UI 库 ──
+  // ── Step 5：每个子项目选 UI 库 + Pro 高级组件 ──
   const appUISelections = {}
+  const appProSelections = {}
   for (const app of APP_CONFIGS) {
     renderHistory(history)
     const uiChoices = [
@@ -379,7 +371,7 @@ async function promptMonorepoConfig() {
     ]
     const defaultUIByApp = {
       pc: 'antdv-next',
-      h5: 'vant',
+      h5: 'antdv-next-mobile',
     }
     const desiredDefault = defaultUIByApp[app.name] || 'none'
     const defaultUI = uiChoices.some((c) => c.value === desiredDefault) ? desiredDefault : 'none'
@@ -398,13 +390,56 @@ async function promptMonorepoConfig() {
           ? '不使用'
           : (uiChoices.find((c) => c.value === selectedUI)?.name ?? selectedUI),
     })
+
+    // 跟随 UI 库询问是否安装对应 Pro 高级组件
+    const proInfo = selectedUI === 'none' ? null : getProPackageInfo(selectedUI)
+    let usePro = false
+    if (proInfo) {
+      renderHistory(history)
+      const proChoice = await select({
+        message: `${chalk.green(`${app.label} Pro 高级组件：`)}${chalk.green(`是否安装 ${proInfo.package}？`)}
+${chalk.green('│')}`,
+        choices: [
+          { name: '集成（推荐）', value: 'yes', description: '安装对应 ProForm / ProTable' },
+          { name: '不集成', value: 'no' },
+        ],
+        default: 'yes',
+        theme: globalThemes.selectTheme,
+      }).catch(exitOnCancel)
+      usePro = proChoice === 'yes'
+      history.push({
+        label: `${app.label} Pro 组件`,
+        value: usePro ? proInfo.package : '不集成',
+      })
+    }
+    appProSelections[app.name] = usePro
   }
 
   // 最终确认渲染
   renderHistory(history)
+  for (const app of APP_CONFIGS) {
+    const { baseline, reasons } = resolveBrowserBaseline({
+      features: globalFeatures,
+      styleTools: globalStyleTools,
+      uiLibrary: appUISelections[app.name],
+    })
+    console.log(
+      `${chalk.green('│')}  ${app.label} 浏览器基线- ${chalk.blueBright(formatBrowserBaseline(baseline))}`,
+    )
+    if (reasons.length) {
+      console.log(`${chalk.green('│')}  基线来源- ${chalk.blueBright(reasons.join('、'))}`)
+    }
+  }
   console.log(chalk.green('└'), chalk.green('Done!'))
 
-  return { projectName, linter, globalFeatures, globalStyleTools, appUISelections }
+  return {
+    projectName,
+    linter,
+    globalFeatures,
+    globalStyleTools,
+    appUISelections,
+    appProSelections,
+  }
 }
 
 function exitOnCancel(error) {
@@ -420,8 +455,15 @@ function exitOnCancel(error) {
 // ──────────────────────────────────────────────
 // 项目结构创建
 // ──────────────────────────────────────────────
-async function createProjectStructure(answers) {
-  const { projectName, linter, globalFeatures, globalStyleTools, appUISelections } = answers
+export async function createProjectStructure(answers) {
+  const {
+    projectName,
+    linter,
+    globalFeatures,
+    globalStyleTools,
+    appUISelections,
+    appProSelections = {},
+  } = answers
   const rootDir = path.join(process.cwd(), projectName)
   const spinner = ora('正在创建 Monorepo 项目结构...').start()
 
@@ -451,6 +493,12 @@ async function createProjectStructure(answers) {
             ),
           )
         }
+        const { baseline } = resolveBrowserBaseline({
+          features: globalFeatures,
+          styleTools: globalStyleTools,
+          uiLibrary: appUISelections[app.name],
+        })
+        injectBrowserSupport(appIndexPath, baseline)
       }
 
       // shared 包名随项目名（apps 的依赖引用在 initAppPackageJson 中同步替换）
@@ -508,6 +556,7 @@ async function createProjectStructure(answers) {
       }
 
       // ── 5. 为每个子项目集成特性 ──
+      const layoutAppNames = []
       for (const app of APP_CONFIGS) {
         const appDir = path.join(rootDir, 'apps', app.name)
         spinner.text = `正在为 apps/${app.name} 集成功能...`
@@ -517,8 +566,20 @@ async function createProjectStructure(answers) {
           linter,
         })
 
-        // ── 6. 为每个子项目安装 UI 库 ──
+        // ── 5.1 App 条件块在 UI/Layout/Pro 之前求值 ──
         const selectedUI = appUISelections[app.name]
+        renderFeatureMarkers(
+          path.join(appDir, 'src/App.vue'),
+          createFeatureContext({
+            features: globalFeatures,
+            styleTools: globalStyleTools,
+            ui: selectedUI,
+            linter,
+            pro: appProSelections[app.name],
+          }),
+        )
+
+        // ── 6. 为每个子项目安装 UI 库 ──
         if (selectedUI && selectedUI !== 'none') {
           spinner.text = `正在为 apps/${app.name} 集成 ${selectedUI}...`
           const uiHandler = await getUILibraryHandler(selectedUI)
@@ -533,12 +594,45 @@ async function createProjectStructure(answers) {
             const layoutHandler = await getComponentHandler(layoutLib, 'layout')
             if (layoutHandler) {
               await layoutHandler(appDir)
+              layoutAppNames.push(app.name)
               if (selectedUI === 'antdv-next') {
-                rewriteAntdvImportsForAntdvNext(path.join(appDir, 'src/components'))
+                rewriteAntdvImportsForAntdvNext(path.join(appDir, 'src'))
               }
             }
           }
+
+          // ── 6.2 Pro 高级组件（按子应用 UI 库安装）──
+          if (appProSelections[app.name]) {
+            spinner.text = `正在为 apps/${app.name} 安装 Pro 高级组件...`
+            await proComponentsFeatureHandler(true, appDir, {
+              uiLibrary: selectedUI,
+            })
+          }
         }
+      }
+
+      // ── 6.3 处理 main.ts 条件块并校验无残留标记 ──
+      for (const app of APP_CONFIGS) {
+        const appDir = path.join(rootDir, 'apps', app.name)
+        const featureContext = createFeatureContext({
+          features: globalFeatures,
+          styleTools: globalStyleTools,
+          ui: appUISelections[app.name],
+          linter,
+          pro: appProSelections[app.name],
+        })
+        renderFeatureMarkers(path.join(appDir, 'src/main.ts'), featureContext)
+        renderFeatureMarkers(path.join(appDir, 'src/App.vue'), featureContext)
+        renderFeatureMarkers(path.join(appDir, 'vite.config.ts'), featureContext)
+        renderFeatureMarkers(path.join(appDir, 'index.html'), featureContext)
+        renderFeatureMarkers(path.join(appDir, 'src/assets/styles/main.css'), featureContext)
+        assertNoFeatureMarkers(path.join(appDir, 'src/main.ts'))
+        assertNoFeatureMarkers(path.join(appDir, 'src/App.vue'))
+        assertNoFeatureMarkers(path.join(appDir, 'vite.config.ts'))
+        assertNoFeatureMarkers(path.join(appDir, 'index.html'))
+        assertNoFeatureMarkers(path.join(appDir, 'src/assets/styles/main.css'))
+        assertNoFeatureMarkers(path.join(appDir, 'src/components/Layout/Header.vue'))
+        assertNoFeatureMarkers(path.join(appDir, 'src/components/Layout/index.vue'))
       }
 
       // ── 7. Husky 权限与 git 初始化 ──
@@ -551,13 +645,6 @@ async function createProjectStructure(answers) {
           }
         })
       }
-      try {
-        execSync('git init', { cwd: rootDir, stdio: 'ignore' })
-        execSync('git config core.hooksPath .husky', { cwd: rootDir, stdio: 'ignore' })
-      } catch {
-        // git 初始化失败不影响项目创建
-      }
-
       // ── 8. 根 AGENTS.md（AI 工具的结构化总览 + skills 索引，注明各功能归属的子应用）──
       const featureSkillMap = {
         vueRouter: 'vue-router',
@@ -571,12 +658,7 @@ async function createProjectStructure(answers) {
       const selectedFeatureSkills = Object.entries(featureSkillMap)
         .filter(([featureKey]) => globalFeatures.includes(featureKey))
         .map(([, skillKey]) => skillKey)
-      const layoutApps = APP_CONFIGS.filter(
-        (app) =>
-          globalFeatures.includes('vueRouter') &&
-          appUISelections[app.name] &&
-          appUISelections[app.name] !== 'none',
-      )
+      const layoutApps = APP_CONFIGS.filter((app) => layoutAppNames.includes(app.name))
       if (selectedFeatureSkills.length > 0 || layoutApps.length > 0) {
         // 各 app 的 skill 文件统一落位（feature 与 ui-layout）
         for (const app of APP_CONFIGS) {
@@ -588,19 +670,28 @@ async function createProjectStructure(answers) {
         for (const app of layoutApps) {
           installSkillDoc(path.join(rootDir, 'apps', app.name), 'ui-layout')
         }
-        generateAgentsMd(rootDir, {
-          projectName,
-          // ui-layout 仅按实际安装了 UI 库的 app 归属，其余为全局功能
-          features: [
-            ...selectedFeatureSkills,
-            ...(layoutApps.length > 0
-              ? [{ key: 'ui-layout', apps: layoutApps.map((a) => a.name) }]
-              : []),
-          ],
-          cliInfo: getCliInfo(),
-          apps: APP_CONFIGS.map((app) => ({ name: app.name, dir: `apps/${app.name}` })),
-        })
       }
+
+      generateAgentsMd(rootDir, {
+        projectName,
+        // ui-layout 仅按实际安装了 UI 库的 app 归属，其余为全局功能
+        features: [
+          ...selectedFeatureSkills,
+          ...(layoutApps.length > 0
+            ? [{ key: 'ui-layout', apps: layoutApps.map((a) => a.name) }]
+            : []),
+        ],
+        cliInfo: getCliInfo(),
+        apps: APP_CONFIGS.map((app) => ({
+          name: app.name,
+          dir: `apps/${app.name}`,
+          ui: appUISelections[app.name] === 'none' ? undefined : appUISelections[app.name],
+        })),
+        linter,
+        styleTools: globalStyleTools,
+        jsx: globalFeatures.includes('jsx'),
+        pro: Object.values(appProSelections).some(Boolean),
+      })
 
       generateMonorepoReadme(rootDir, answers)
     } catch (error) {
@@ -609,7 +700,13 @@ async function createProjectStructure(answers) {
       throw error
     }
 
-    spinner.succeed('Monorepo 项目结构已创建\n')
+    const gitInitialized = initGitRepository(rootDir)
+    spinner.succeed(
+      gitInitialized
+        ? 'Monorepo 项目结构已创建（已初始化 Git 仓库）\n'
+        : 'Monorepo 项目结构已创建（Git 初始化失败，请手动检查）\n',
+    )
+    runProInitAiForMonorepo(rootDir)
   } catch (error) {
     spinner.fail('创建项目结构失败')
     throw error

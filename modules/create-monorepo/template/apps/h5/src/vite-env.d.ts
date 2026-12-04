@@ -12,7 +12,7 @@ interface ImportMetaEnv {
   /**
    * 后端接口服务地址
    */
-  readonly VITE_SERVICE_URL: number
+  readonly VITE_SERVICE_URL: string
 }
 
 interface ImportMeta {

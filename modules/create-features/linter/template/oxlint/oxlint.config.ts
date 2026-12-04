@@ -6,8 +6,9 @@
 
 import { defineConfig } from 'oxlint'
 
-// with type attribute 是必需的：oxlint 通过 Node 原生加载 .ts 配置，
-// 缺少该属性时 JSON 导入会报 ERR_IMPORT_ATTRIBUTE_MISSING
+// 需要 Node.js >= 22.22.2：oxlint 通过 Node 原生 TS 支持加载 .ts 配置
+// （生成项目的 package.json 已通过 engines 声明该要求）
+// with type attribute 是必需的：缺少该属性时 JSON 导入会报 ERR_IMPORT_ATTRIBUTE_MISSING
 import autoImports from './.eslintrc-auto-import.json' with { type: 'json' }
 
 export default defineConfig({

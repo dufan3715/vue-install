@@ -1,6 +1,6 @@
 {
   "name": "@qin-ui/vue-install",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Create a new Vue 3 project with customizable features",
   "type": "module",
   "license": "MIT",
@@ -17,16 +17,20 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/qin-ui/vue-install.git"
+    "url": "https://github.com/dufan3715/vue-install.git"
   },
-  "homepage": "https://github.com/qin-ui/vue-install#readme",
+  "homepage": "https://dufan3715.github.io/vue-install/",
   "engines": {
-    "node": ">=20"
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0",
+    "pnpm": ">=11"
   },
   "files": [
     "bin",
     "modules",
-    "utils"
+    "utils",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md"
   ],
   "bin": {
     "vue-install": "./bin/install.js",
@@ -35,32 +39,39 @@
   "scripts": {
     "prepare": "chmod +x ./bin/install.js",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "lint:check": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node scripts/test-template-markers.mjs && node scripts/test-preflight.mjs && node scripts/e2e-template-cases.mjs && node scripts/e2e-feature-manifest.mjs && node scripts/e2e-skill-index.mjs && node scripts/e2e-theme-import.mjs && node scripts/e2e-antdv-adapter.mjs && node scripts/e2e-package-versions.mjs && node scripts/e2e-windows-command.mjs && node scripts/e2e-pinia-axios-order.mjs && node scripts/e2e-i18n-antdv-next.mjs && node scripts/e2e-standalone-switchers.mjs && node scripts/test-release-metadata.mjs",
+    "test:e2e": "node scripts/e2e-build.mjs",
+    "pack:check": "npm pack --dry-run",
+    "prepublishOnly": "pnpm lint:check && pnpm test && pnpm test:e2e && pnpm test:e2e:monorepo",
+    "test:e2e:monorepo": "node scripts/e2e-monorepo.mjs --build"
   },
   "dependencies": {
-    "@inquirer/prompts": "^7.10.1",
-    "@vue/compiler-dom": "^3.5.25",
-    "@vue/compiler-sfc": "^3.5.24",
-    "chalk": "^5.3.0",
-    "commander": "^12.0.0",
-    "fs-extra": "^11.0.0",
+    "@inquirer/prompts": "^8.8.1",
+    "@vue/compiler-dom": "^3.5.46",
+    "@vue/compiler-sfc": "^3.5.46",
+    "chalk": "^6.0.1",
+    "commander": "^15.1.0",
+    "fs-extra": "^11.4.1",
     "gradient-string": "^3.0.0",
-    "inquirer-file-selector": "^1.0.1",
-    "ora": "^8.1.0",
-    "ts-morph": "^27.0.2"
+    "inquirer-file-selector": "^2.0.0",
+    "ora": "^10.0.0",
+    "ts-morph": "^28.0.0"
   },
   "devDependencies": {
-    "@commitlint/cli": "^20.1.0",
-    "@commitlint/config-conventional": "^20.0.0",
-    "@eslint/js": "^9.39.1",
-    "@types/node": "^24.10.1",
-    "eslint": "^9.39.1",
+    "@commitlint/cli": "^21.2.4",
+    "@commitlint/config-conventional": "^21.2.4",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.6",
+    "eslint": "^10.15.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.4",
-    "globals": "^16.5.0",
+    "globals": "^17.14.0",
     "husky": "^9.1.7",
-    "lint-staged": "^16.2.6",
-    "prettier": "^3.6.2"
+    "lint-staged": "^17.6.2",
+    "prettier": "^3.10.1"
   },
   "lint-staged": {
     "*.{js,ts}": [
@@ -72,6 +83,14 @@
     ]
   },
   "volta": {
-    "node": "22.21.1"
+    "node": "22.23.5"
+  },
+  "packageManager": "pnpm@11.9.0",
+  "bugs": {
+    "url": "https://github.com/dufan3715/vue-install/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   }
 }

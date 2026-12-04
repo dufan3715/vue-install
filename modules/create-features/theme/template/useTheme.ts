@@ -5,6 +5,11 @@
  * 自动同步持久化到 localStorage 并设置 DOM 根节点的 class 与 color-scheme，
  * 完全兼容 Tailwind CSS dark mode 及原生 CSS 变量系统。
  *
+ * @remarks
+ * - 配置：`defaultTheme`（light / dark / system，默认 light）、`storageKey`（默认 `__theme__`）
+ * - CSS 变量：`--color-background` / `--color-foreground` / `--color-border` / `--color-primary` / `--shadow-*`（定义在 main.css）
+ * - 集成：通过 `html.dark` 类名联动 Tailwind；index.html 内联脚本在首屏前同步主题，避免刷新闪烁（FOUC）
+ *
  * @example
  * ```ts
  * import { useTheme } from '@/theme'
@@ -19,11 +24,13 @@ import type { Theme, ThemeConfig, ThemePreference, ThemeStore } from './theme'
 
 /**
  * Theme Store 注入 Key
+ * @description 用于 provide/inject 复用同一主题实例
  */
 export const ThemeStoreKey = Symbol('ThemeStore')
 
 /**
  * 主题选项列表
+ * @description 主题切换器渲染所用的固定选项
  */
 export const themeOptions = [
   { value: 'light' as const, label: '浅色' },
@@ -69,9 +76,7 @@ function applyTheme(theme: Theme): void {
   if (typeof document === 'undefined') return
   const root = document.documentElement
 
-  // 移除所有主题类名
   root.classList.remove('light', 'dark')
-  // 添加当前主题类名（Tailwind 使用 'dark' class）
   if (theme === 'dark') {
     root.classList.add('dark')
   } else {
@@ -84,12 +89,14 @@ function applyTheme(theme: Theme): void {
 
 /**
  * 创建 Theme Store
+ * @description 初始化主题状态并同步 DOM、localStorage 与系统配色监听
  */
 export function createThemeStore(userConfig?: ThemeConfig): ThemeStore {
   const config = { ...DEFAULT_CONFIG, ...userConfig }
 
-  // 获取初始主题偏好
-  const preference = ref<ThemePreference>(getStoredPreference(config.storageKey) ?? config.defaultTheme)
+  const preference = ref<ThemePreference>(
+    getStoredPreference(config.storageKey) ?? config.defaultTheme,
+  )
 
   // 系统底层主题响应式引用（供跟随系统模式联动）
   const systemTheme = ref<Theme>(getSystemTheme())
@@ -110,7 +117,6 @@ export function createThemeStore(userConfig?: ThemeConfig): ThemeStore {
     applyTheme(theme.value)
   }
 
-  // 初始化 DOM
   applyTheme(theme.value)
 
   // 跟随系统：监听系统主题变化并同步 DOM 与响应式状态
@@ -140,6 +146,7 @@ export function createThemeStore(userConfig?: ThemeConfig): ThemeStore {
 
 /**
  * Theme Hook
+ * @description 获取或创建主题 Store，供组件读取与切换主题
  * @param config 配置参数（传入时创建并 provide store，不传时 inject 现有 store）
  */
 export function useTheme(config?: ThemeConfig): ThemeStore {

@@ -3,9 +3,24 @@ import Breadcrumb from '@/components/Breadcrumb/index.vue'
 import { LogoutOutlined, UserOutlined } from '@ant-design/icons-vue'
 import type { MenuProps } from 'ant-design-vue'
 import { h } from 'vue'
+// #i18n:if
+import LocaleSwitcher from '@/components/LocaleSwitcher/index.vue'
+// #i18n:end
+// #theme:if
+import ThemeSwitcher from '@/components/ThemeSwitcher/index.vue'
+// #theme:end
+// #pinia:if
+import { useUserStore } from '@/stores/useUserStore'
+// #pinia:else
 import { useRouter } from 'vue-router'
+// #pinia:end
 
+/**
+ * Header 组件属性
+ * @description hideBreadcrumb 控制是否隐藏面包屑
+ */
 interface Props {
+  /** 是否隐藏面包屑 */
   hideBreadcrumb?: boolean
 }
 
@@ -13,7 +28,11 @@ withDefaults(defineProps<Props>(), {
   hideBreadcrumb: false,
 })
 
+// #pinia:if
+const userStore = useUserStore()
+// #pinia:else
 const router = useRouter()
+// #pinia:end
 
 /**
  * 用户下拉菜单
@@ -35,31 +54,36 @@ const userMenuItems: MenuProps['items'] = [
  */
 const handleUserMenuClick: MenuProps['onClick'] = async ({ key }) => {
   if (key === 'logout') {
-    // 项目装有 Pinia 时走 useUserStore().logout()（清理用户信息并回登录页），
-    // 未安装时降级为直接跳转
-    try {
-      const { useUserStore } = await import('@/stores/useUserStore')
-      const userStore = useUserStore()
-      await userStore.logout()
-    } catch {
-      router.replace('/login')
-    }
+    // #pinia:if
+    await userStore.logout()
+    // #pinia:else
+    router.replace('/login')
+    // #pinia:end
   }
 }
 </script>
 
 <template>
   <div class="header-content">
-    <!-- 面包屑 -->
     <Breadcrumb v-if="!hideBreadcrumb" />
 
-    <!-- 右侧操作区 -->
     <div class="header-actions">
-      <!-- i18n:LocaleSwitcher -->
+      <!-- #i18n:if -->
+      <slot name="locale-switcher">
+        <LocaleSwitcher />
+      </slot>
+      <!-- #i18n:else -->
+      <slot name="locale-switcher" />
+      <!-- #i18n:end -->
 
-      <!-- theme:ThemeSwitcher -->
+      <!-- #theme:if -->
+      <slot name="theme-switcher">
+        <ThemeSwitcher />
+      </slot>
+      <!-- #theme:else -->
+      <slot name="theme-switcher" />
+      <!-- #theme:end -->
 
-      <!-- 用户菜单 -->
       <a-dropdown>
         <a-button type="text" class="user-btn">
           <a-space size="small">

@@ -9,36 +9,36 @@ import { getPackageVersion } from '../../../utils/packageHelpers.js'
 
 /** Stylelint 及其生态（两种 linter 方案共用） */
 export const STYLELINT_DEPS = {
-  stylelint: '^16.25.0',
-  'postcss-html': '^2.0.0',
-  'stylelint-config-recess-order': '^7.4.0',
-  'stylelint-config-recommended-vue': '^1.6.1',
-  'stylelint-config-standard': '^39.0.1',
-  'stylelint-order': '^7.0.0',
+  stylelint: '^18.1.0',
+  'postcss-html': '^2.0.1',
+  'stylelint-config-recess-order': '^7.10.1',
+  'stylelint-config-recommended-vue': '^2.0.0',
+  'stylelint-config-standard': '^41.1.0',
+  'stylelint-order': '^8.1.3',
 }
 
 /** ESLint + Prettier 方案依赖 */
 export const ESLINT_DEPS = {
-  '@eslint/js': '^9.39.1',
-  '@typescript-eslint/eslint-plugin': '^8.46.3',
-  '@typescript-eslint/parser': '^8.46.3',
-  eslint: '^9.39.1',
+  '@eslint/js': '^10.0.1',
+  '@typescript-eslint/eslint-plugin': '^8.74.0',
+  '@typescript-eslint/parser': '^8.74.0',
+  eslint: '^10.15.0',
   'eslint-config-prettier': '^10.1.8',
-  'eslint-plugin-perfectionist': '^4.15.1',
-  'eslint-plugin-prettier': '^5.5.4',
-  'eslint-plugin-vue': '^10.5.1',
-  // ESLint 9 加载 .ts flat config 需要 jiti
-  jiti: '^2.6.1',
-  globals: '^16.5.0',
-  prettier: '^3.6.2',
-  'typescript-eslint': '^8.46.3',
-  'vue-eslint-parser': '^10.2.0',
+  'eslint-plugin-perfectionist': '^5.14.0',
+  'eslint-plugin-prettier': '^5.5.7',
+  'eslint-plugin-vue': '^10.12.1',
+  // ESLint 10 加载 .ts flat config 需要 jiti
+  jiti: '^2.7.0',
+  globals: '^17.14.0',
+  prettier: '^3.10.1',
+  'typescript-eslint': '^8.74.0',
+  'vue-eslint-parser': '^10.4.2',
 }
 
 /** Oxlint + Oxfmt 方案依赖 */
 export const OXC_DEPS = {
-  oxlint: '^1.51.0',
-  oxfmt: '^0.57.0',
+  oxlint: '^1.95.0',
+  oxfmt: '^0.80.0',
 }
 
 /**

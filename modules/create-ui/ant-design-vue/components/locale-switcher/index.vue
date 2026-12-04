@@ -17,7 +17,7 @@ import { GlobalOutlined } from '@ant-design/icons-vue'
           <a-menu-item
             v-for="option in localeOptions"
             :key="option.value"
-            :class="{ 'menu-item-active': locale === option.value }"
+            :class="locale === option.value ? 'menu-item-active' : ''"
           >
             {{ option.label }}
           </a-menu-item>

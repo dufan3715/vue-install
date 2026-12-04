@@ -6,7 +6,9 @@
  * - 响应式全局 Loading 与防抖优化
  * - 最大并发数控制与请求队列调度机制（排队请求被取消时 reject CanceledError，Promise 不会挂起）
  * - 重复/同路由请求自动取消 (abortPrevious)
+ * - 统一响应类型：API 函数声明 API.Res<T>，TypeScript 会从返回上下文推断 Axios 响应类型
  * - 统一响应拦截与业务状态码统一处理（默认 code === 0 || code === 200 视为业务成功）
+ * - Blob 下载识别：Content-Type 为 JSON 时先解析响应体，再走统一业务码校验
  * - 错误拦截与 UI 消息提示解耦
  *
  * 注意：文件头部的 `vue-install:managed` 标记用于标识本文件由脚手架生成并托管，
@@ -15,6 +17,7 @@
  */
 
 import type {
+  AxiosInstance,
   AxiosRequestConfig,
   AxiosResponse,
   CreateAxiosDefaults,
@@ -22,9 +25,14 @@ import type {
 } from 'axios'
 
 import axios from 'axios'
+import type { Ref } from 'vue'
 import { ref } from 'vue'
 
 declare module 'axios' {
+  /**
+   * Axios 请求配置扩展
+   * @description 项目级取消、Loading、原始响应与重复请求控制字段
+   */
   export interface AxiosRequestConfig {
     /**
      * 手动取消请求的方法
@@ -53,6 +61,10 @@ declare module 'axios' {
   }
 }
 
+/**
+ * 创建请求实例的配置项
+ * @description 控制 Axios 默认配置、请求改写、并发上限与统一错误回调
+ */
 export interface CreateRequestOptions {
   /** Axios 默认创建配置 */
   axiosConfig?: CreateAxiosDefaults
@@ -65,26 +77,46 @@ export interface CreateRequestOptions {
     config?: InternalAxiosRequestConfig
     message?: string
     request?: any
-    response?: AxiosResponse
+    response?: AxiosResponse<API.Body>
     status?: number
   }) => void
 }
 
 /**
+ * 业务错误
+ * @description 业务码非 0/200 时抛出，携带后端业务码与原始响应
+ */
+export class BusinessError extends Error {
+  /** 后端业务码 */
+  code: number
+  /** 原始 Axios 响应 */
+  response: AxiosResponse<API.Body>
+
+  constructor(message: string, code: number, response: AxiosResponse<API.Body>) {
+    super(message)
+    this.name = 'BusinessError'
+    this.code = code
+    this.response = response
+  }
+}
+
+/**
  * 创建 Axios 请求实例
+ * @description 创建带并发控制与统一错误处理的 Axios 请求实例；响应体类型由 API 函数通过 Axios 泛型声明
  * @param options - 创建请求实例的配置项
  * @returns 包含 request 实例、全局 requestLoading 状态及 cancelRequest 方法的对象
  */
-export function createRequest(options: CreateRequestOptions = {}) {
+export function createRequest(options: CreateRequestOptions = {}): {
+  cancelRequest: (requestId?: symbol) => void
+  request: AxiosInstance
+  requestLoading: Ref<boolean>
+} {
   const { axiosConfig, maxConcurrent = 6, onError, configRewrite } = options
 
-  // 创建 Axios 实例
   const instance = axios.create(axiosConfig)
 
-  // 响应式全局 Loading
   const requestLoading = ref(false)
 
-  // 活跃中正在发送请求的集合
   const activeRequests = new Map<symbol, AxiosRequestConfig>()
 
   // 排队等待执行的请求队列（保存 resolve/reject 以便在排队阶段取消时安全拒绝 Promise）
@@ -95,7 +127,6 @@ export function createRequest(options: CreateRequestOptions = {}) {
     reject: (reason?: any) => void
   }> = []
 
-  // Loading 防抖定时器
   let loadingDebounceTimer: null | ReturnType<typeof setTimeout> = null
 
   /**
@@ -224,7 +255,6 @@ export function createRequest(options: CreateRequestOptions = {}) {
 
     const targetMethod = (method || 'get').toLowerCase()
 
-    // 检查活跃请求
     for (const [id, pendingConfig] of activeRequests) {
       const pendingMethod = (pendingConfig.method || 'get').toLowerCase()
       if (pendingConfig.url === url && pendingMethod === targetMethod) {
@@ -233,7 +263,6 @@ export function createRequest(options: CreateRequestOptions = {}) {
       }
     }
 
-    // 检查排队请求
     for (let i = requestQueue.length - 1; i >= 0; i--) {
       const item = requestQueue[i]
       if (!item) continue
@@ -249,7 +278,6 @@ export function createRequest(options: CreateRequestOptions = {}) {
     updateLoading()
   }
 
-  // 请求拦截器
   instance.interceptors.request.use((config) => {
     const requestId = config.requestId || Symbol('request_id')
     const controller = new AbortController()
@@ -279,11 +307,22 @@ export function createRequest(options: CreateRequestOptions = {}) {
     })
   })
 
-  // 响应拦截器
   instance.interceptors.response.use(
-    (response: AxiosResponse) => {
-      const { config, data } = response
+    async (response: AxiosResponse) => {
+      const { config } = response
+      let data = response.data
       complete(config.requestId)
+
+      // Blob 下载：Content-Type 为 JSON 时先把响应体解析为 JSON，交给后续业务码校验
+      const contentType = String(response.headers?.['content-type'] ?? '').toLowerCase()
+      if (data instanceof Blob && contentType.includes('json')) {
+        try {
+          data = JSON.parse(await data.text())
+          response.data = data
+        } catch {
+          // 不是合法 JSON：保留原 Blob，按普通文件返回
+        }
+      }
 
       // 业务状态码校验（根据实际后端约定，默认 0 或 200 为成功）
       if (
@@ -293,7 +332,8 @@ export function createRequest(options: CreateRequestOptions = {}) {
         data.code !== 0 &&
         data.code !== 200
       ) {
-        const errorMessage = data.message || '请求处理失败'
+        const record = data as { code?: number; message?: string; msg?: string }
+        const errorMessage = record.message || record.msg || '请求处理失败'
         if (!config?.ignoreError) {
           onError?.({
             config,
@@ -302,7 +342,9 @@ export function createRequest(options: CreateRequestOptions = {}) {
             status: response.status,
           })
         }
-        return Promise.reject(new Error(errorMessage))
+        return Promise.reject(
+          new BusinessError(errorMessage, Number(record.code), response as AxiosResponse<API.Body>),
+        )
       }
       return config.raw ? response : data
     },
@@ -324,9 +366,13 @@ export function createRequest(options: CreateRequestOptions = {}) {
   }
 }
 
+/**
+ * 默认请求实例与全局 Loading 状态
+ * @description 业务 API 直接使用该 request；requestLoading 用于全局加载指示
+ */
 export const { cancelRequest, request, requestLoading } = createRequest({
   axiosConfig: {
-    baseURL: import.meta.env.VITE_SERVICE_BASE_URL, // '/api'
+    baseURL: import.meta.env.VITE_SERVICE_BASE_URL,
     timeout: 30000,
   },
 })

@@ -8,6 +8,7 @@ import chalk from 'chalk'
 import fs from 'fs-extra'
 import path from 'path'
 import { getPackageVersion } from '../../../utils/packageHelpers.js'
+import { hasFeatureMarker } from '../../../utils/templateMarkers.js'
 import { addArrayElement, addImport } from '../../../utils/tsMorphHelpers.js'
 
 /**
@@ -26,12 +27,12 @@ export async function featureHandler(selected, targetDir, options = {}) {
   const packageJsonPath = path.join(targetDir, 'package.json')
   const packageJson = fs.readJsonSync(packageJsonPath)
   packageJson.devDependencies['@vitejs/plugin-vue-jsx'] =
-    `^${await getPackageVersion('@vitejs/plugin-vue-jsx', '5.1.3')}`
+    `^${await getPackageVersion('@vitejs/plugin-vue-jsx', '5.1.6')}`
   fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
 
   // 2. 修改 vite.config.ts - 添加 JSX 插件
   const viteConfigPath = path.join(targetDir, 'vite.config.ts')
-  if (fs.existsSync(viteConfigPath)) {
+  if (fs.existsSync(viteConfigPath) && !hasFeatureMarker(viteConfigPath)) {
     addImport(viteConfigPath, {
       defaultImport: 'vueJsx',
       moduleSpecifier: '@vitejs/plugin-vue-jsx',

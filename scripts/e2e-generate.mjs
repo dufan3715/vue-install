@@ -23,6 +23,7 @@ const { featureHandler: themeHandler } = await import('../modules/create-feature
 const { featureHandler: jsxHandler } = await import('../modules/create-features/jsx/index.js')
 const { featureHandler: tailwindHandler } =
   await import('../modules/create-features/tailwindcss/index.js')
+const { createFeatureContext, renderFeatureMarkers } = await import('../utils/templateMarkers.js')
 
 const singleTemplate = path.join(repoRoot, 'modules/create-app/template')
 
@@ -54,6 +55,17 @@ async function buildApp(name, answers) {
   await jsxHandler(selected.includes('jsx'), targetDir, { linter })
   await tailwindHandler(selected.includes('tailwindcss'), targetDir, { linter })
 
+  const featureContext = createFeatureContext({
+    features: answers.baseFeatures,
+    styleTools: answers.styleTools,
+    ui: 'none',
+    linter,
+  })
+  renderFeatureMarkers(path.join(targetDir, 'src/main.ts'), featureContext)
+  renderFeatureMarkers(path.join(targetDir, 'src/App.vue'), featureContext)
+  renderFeatureMarkers(path.join(targetDir, 'vite.config.ts'), featureContext)
+  renderFeatureMarkers(path.join(targetDir, 'index.html'), featureContext)
+  renderFeatureMarkers(path.join(targetDir, 'src/assets/styles/main.css'), featureContext)
   console.log(`✔ ${name} 生成完成`)
   return targetDir
 }

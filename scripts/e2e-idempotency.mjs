@@ -23,6 +23,7 @@ const { featureHandler: themeHandler } = await import('../modules/create-feature
 const { featureHandler: antdvHandler } =
   await import('../modules/create-ui/ant-design-vue/index.js')
 const { getComponentHandler } = await import('../modules/create-ui/index.js')
+const { createFeatureContext, renderFeatureMarkers } = await import('../utils/templateMarkers.js')
 
 // ─────────── 测试 1：幂等性 ───────────
 const caseDir = path.join(outRoot, 'idem1-double-install')
@@ -39,9 +40,27 @@ const installOnce = async () => {
   await piniaHandler(true, caseDir, { useVueRouter: true, linter: 'oxc' })
   await i18nHandler(true, caseDir, { linter: 'oxc' })
   await themeHandler(true, caseDir, { linter: 'oxc' })
+  renderFeatureMarkers(
+    path.join(caseDir, 'src/App.vue'),
+    createFeatureContext({
+      features: ['vueRouter', 'pinia', 'axios', 'i18n', 'theme'],
+      ui: 'ant-design-vue',
+      linter: 'oxc',
+    }),
+  )
   await antdvHandler(true, caseDir)
   const layoutHandler = await getComponentHandler('ant-design-vue', 'layout')
   await layoutHandler(caseDir)
+  const featureContext = createFeatureContext({
+    features: ['vueRouter', 'pinia', 'axios', 'i18n', 'theme'],
+    ui: 'ant-design-vue',
+    linter: 'oxc',
+  })
+  renderFeatureMarkers(path.join(caseDir, 'src/main.ts'), featureContext)
+  renderFeatureMarkers(path.join(caseDir, 'src/App.vue'), featureContext)
+  renderFeatureMarkers(path.join(caseDir, 'vite.config.ts'), featureContext)
+  renderFeatureMarkers(path.join(caseDir, 'index.html'), featureContext)
+  renderFeatureMarkers(path.join(caseDir, 'src/assets/styles/main.css'), featureContext)
 }
 
 await installOnce()

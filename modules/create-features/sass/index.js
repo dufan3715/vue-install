@@ -20,9 +20,9 @@ export async function featureHandler(selected, targetDir) {
 
   const packageJsonPath = path.join(targetDir, 'package.json')
   const packageJson = fs.readJsonSync(packageJsonPath)
-  packageJson.devDependencies['sass'] = `^${await getPackageVersion('sass', '1.94.0')}`
+  packageJson.devDependencies['sass'] = `^${await getPackageVersion('sass', '1.108.2')}`
   packageJson.devDependencies['stylelint-config-standard-scss'] =
-    `^${await getPackageVersion('stylelint-config-standard-scss', '16.0.0')}`
+    `^${await getPackageVersion('stylelint-config-standard-scss', '18.0.0')}`
   fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
 
   const stylelintConfigPath = path.join(targetDir, 'stylelint.config.js')

@@ -12,6 +12,7 @@ import { fileURLToPath } from 'url'
 import { resolveAuthTokenModule } from '../../../utils/authTokenHelpers.js'
 import { uninstallSkillDoc } from '../../../utils/agentDocs.js'
 import { getPackageVersion } from '../../../utils/packageHelpers.js'
+import { hasFeatureMarker } from '../../../utils/templateMarkers.js'
 import {
   addArrayElement,
   addImport,
@@ -51,7 +52,7 @@ export async function featureHandler(selected, targetDir, options = {}) {
   const templateDir = getTemplateDir()
   const routerTargetDir = path.join(targetDir, 'src/router')
   fs.copySync(templateDir, routerTargetDir)
-  // 覆盖安装时清理旧版随模板分发的 README（文档现统一收敛到 .agents/skills/）
+  // 覆盖安装时清理旧版随模板分发的 README（文档现统一收敛到源码 JSDoc 与 .agents/skills/）
   fs.removeSync(path.join(routerTargetDir, 'README.md'))
 
   // 检查目标项目中是否有 authToken 模块（支持 ts/tsx/js 多后缀），若无则自动注入安全 fallback
@@ -69,12 +70,15 @@ export async function featureHandler(selected, targetDir, options = {}) {
   // 2. 添加 vue-router 依赖
   const packageJsonPath = path.join(targetDir, 'package.json')
   const packageJson = fs.readJsonSync(packageJsonPath)
-  packageJson.dependencies['vue-router'] = `^${await getPackageVersion('vue-router', '5.0.4')}`
+  packageJson.dependencies['vue-router'] = `^${await getPackageVersion('vue-router', '5.5.1')}`
   fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 })
 
   // 3. 修改 main.ts - 导入 router 并注册
   const mainTsPath = path.join(targetDir, 'src/main.ts')
-  if (fs.existsSync(mainTsPath)) {
+  const mainSource = fs.existsSync(mainTsPath) ? fs.readFileSync(mainTsPath, 'utf-8') : ''
+  const hasRouterIntegration =
+    /from ['"](?:@\/|\.\/)router['"]/.test(mainSource) && mainSource.includes('app.use(router)')
+  if (fs.existsSync(mainTsPath) && !hasFeatureMarker(mainTsPath) && !hasRouterIntegration) {
     addImport(mainTsPath, {
       defaultImport: 'router',
       moduleSpecifier: '@/router',
@@ -109,7 +113,7 @@ export async function featureHandler(selected, targetDir, options = {}) {
 
   // 5. 修改 vite.config.ts - 注册自动路由插件和 AutoImports
   const viteConfigPath = path.join(targetDir, 'vite.config.ts')
-  if (fs.existsSync(viteConfigPath)) {
+  if (fs.existsSync(viteConfigPath) && !hasFeatureMarker(viteConfigPath)) {
     addImport(viteConfigPath, {
       defaultImport: 'VueRouter',
       moduleSpecifier: 'vue-router/vite',

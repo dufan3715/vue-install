@@ -5,32 +5,37 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc -b && vite build",
+    "build": "pnpm sync:types && vue-tsc -b && vite build",
     "preview": "vite preview",
-    "prepare": "husky",
+    "format:install": "node scripts/format-on-install.mjs",
+    "sync:types": "node scripts/sync-dts.mjs",
+    "prepare": "pnpm format:install && husky",
     "clean": "node -e \"require('fs').rmSync('node_modules', { recursive: true, force: true })\""
   },
   "dependencies": {
-    "vue": "^3.5.24",
-    "lodash-es": "^4.17.22"
+    "vue": "^3.5.46",
+    "lodash-es": "^4.18.1"
   },
   "devDependencies": {
-    "@commitlint/cli": "^20.1.0",
-    "@commitlint/config-conventional": "^20.0.0",
+    "@commitlint/cli": "^21.2.4",
+    "@commitlint/config-conventional": "^21.2.4",
     "@types/lodash-es": "^4.17.12",
-    "@types/node": "^24.10.0",
-    "@vitejs/plugin-vue": "^6.0.6",
-    "@vue/tsconfig": "^0.8.1",
+    "@types/node": "^22.20.6",
+    "@vitejs/plugin-vue": "^6.0.11",
+    "@vue/tsconfig": "^0.9.1",
     "html-auto-reload": "^0.1.4",
     "husky": "^9.1.7",
     "typescript": "~6.0.3",
-    "unplugin-auto-import": "^20.2.0",
-    "unplugin-vue-components": "^30.0.0",
-    "vite": "^8.0.10",
-    "vite-plugin-vue-devtools": "^8.1.1",
-    "vue-tsc": "^3.2.8"
+    "unplugin-auto-import": "^21.1.0",
+    "unplugin-vue-components": "^32.1.0",
+    "vite": "^8.3.8",
+    "vite-plugin-vue-devtools": "^8.2.1",
+    "vue-tsc": "^3.3.14"
+  },
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "volta": {
-    "node": "22.21.1"
+    "node": "22.23.5"
   }
 }

@@ -1,8 +1,5 @@
 <script lang="ts" setup>
-/**
- * 首页
- */
-definePage({ meta: { title: '首页', icon: 'home' } })
+definePage({ meta: { title: '首页', icon: 'home', order: 1 } })
 </script>
 
 <template>

@@ -363,11 +363,31 @@ export function modifyObjectProperty(filePath, options) {
     const { property } = result
 
     // property 可能是 MethodDeclaration/GetAccessorDeclaration/ShorthandPropertyAssignment 等类型，
-    // 它们没有 getInitializer；仅 PropertyAssignment/ArrayLiteralExpression 可安全取值
+    // 它们没有 getInitializer；PropertyAssignment/ArrayLiteralExpression 可安全取值，
+    // ShorthandPropertyAssignment（如 createRouter({ routes })）需先展开为完整属性赋值
     const isPropertyAssignment = property.getKind() === SyntaxKind.PropertyAssignment
     const isArrayLiteral = property.getKind() === SyntaxKind.ArrayLiteralExpression
-    if (!isPropertyAssignment && !isArrayLiteral) {
+    const isShorthand = property.getKind() === SyntaxKind.ShorthandPropertyAssignment
+    if (!isPropertyAssignment && !isArrayLiteral && !isShorthand) {
       return // 目标属性类型不支持修改，静默跳过避免 TypeError
+    }
+
+    // 简写属性没有 initializer，直接跳过会让修改静默丢失（曾导致根路由 redirect 未注入），
+    // 先展开成「name: 新值」再写入；函数形态以标识符文本作为当前值传入
+    if (isShorthand) {
+      const name = property.getName()
+      const nextValue =
+        typeof value === 'function'
+          ? value(name)
+          : position === 'start'
+            ? `[${value}, ${name}]`
+            : position === 'end'
+              ? `[${name}, ${value}]`
+              : String(value)
+
+      property.replaceWithText(`${name}: ${nextValue}`)
+      sourceFile.saveSync()
+      return
     }
 
     const initializer = isPropertyAssignment ? property.getInitializer() : property
@@ -788,7 +808,10 @@ export function findTemplateNode(node, tagName) {
  * @returns {RegExp} 匹配占位符的正则表达式
  */
 function getSlotRegex(feature, component) {
-  return new RegExp(`<!--\\s*${feature}:${component}\\s*-->`, 'g')
+  const marker = `<!--\\s*${feature}:${component}\\s*-->`
+  const slotName = feature === 'i18n' ? 'locale-switcher' : 'theme-switcher'
+  const slot = `<slot\\s+name=["']${slotName}["']\\s*/>`
+  return new RegExp(`(?:${marker}|${slot})`, 'g')
 }
 
 /**

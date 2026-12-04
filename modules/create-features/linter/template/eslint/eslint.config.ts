@@ -1,5 +1,5 @@
 /**
- * @file ESLint 9 Flat Config 统一配置文件
+ * @file ESLint 10 Flat Config 统一配置文件
  * @description
  * 整合 JS/TS、Vue 3 SFC、Perfectionist 属性排序、Prettier 冲突规避及自动导入声明。
  */
@@ -17,6 +17,15 @@ import autoImports from './.eslintrc-auto-import.json' with { type: 'json' }
 
 export default defineConfig([
   { ignores: ['**/*.d.ts', '**/node_modules/**', '**/dist/**'] },
+  {
+    // 脚手架脚本（sync-auto-imports 等）运行在 Node 环境
+    files: ['scripts/**/*.{js,mjs,cjs}'],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
+    },
+  },
   js.configs.recommended,
   tseslint.configs.recommended,
   pluginVue.configs['flat/recommended'],

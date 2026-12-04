@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 420" fill="none">
+  <defs>
+    <linearGradient id="screen" x1="80" y1="80" x2="420" y2="330" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0f172a"/>
+      <stop offset="1" stop-color="#172033"/>
+    </linearGradient>
+    <linearGradient id="vue" x1="380" y1="40" x2="500" y2="180" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#42b883"/>
+      <stop offset="1" stop-color="#2f8d63"/>
+    </linearGradient>
+    <filter id="shadow" x="0" y="0" width="560" height="420" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#0f172a" flood-opacity=".18"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#shadow)">
+    <rect x="42" y="66" width="356" height="258" rx="18" fill="url(#screen)"/>
+    <rect x="42.5" y="66.5" width="355" height="257" rx="17.5" stroke="#334155"/>
+    <path d="M42 100H398" stroke="#263449"/>
+    <circle cx="66" cy="83" r="5" fill="#fb7185"/>
+    <circle cx="84" cy="83" r="5" fill="#fbbf24"/>
+    <circle cx="102" cy="83" r="5" fill="#34d399"/>
+
+    <text x="67" y="139" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">$</text>
+    <text x="84" y="139" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">npx @qin-ui/vue-install</text>
+
+    <rect x="66" y="166" width="308" height="1" fill="#263449"/>
+    <text x="67" y="198" fill="#42b883" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">✓</text>
+    <text x="86" y="198" fill="#a7f3d0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">Vue 3 + TypeScript + Vite</text>
+    <text x="67" y="224" fill="#42b883" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">✓</text>
+    <text x="86" y="224" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">Router · Pinia · Axios · i18n</text>
+    <text x="67" y="250" fill="#42b883" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">✓</text>
+    <text x="86" y="250" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">Antdv Next · Theme · Pro</text>
+
+    <rect x="66" y="278" width="214" height="24" rx="6" fill="#12352b"/>
+    <text x="79" y="294" fill="#6ee7b7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">Ready in 1.2s</text>
+  </g>
+
+  <g transform="translate(362 30) rotate(7)">
+    <rect width="138" height="138" rx="30" fill="url(#vue)"/>
+    <path d="M33 38h18l18 31 18-31h18L69 104 33 38Z" fill="#fff"/>
+    <path d="M53 38h11l14 24 14-24h11L69 88 53 38Z" fill="#35495e"/>
+  </g>
+
+  <circle cx="486" cy="244" r="7" fill="#42b883" opacity=".8"/>
+  <circle cx="430" cy="300" r="4" fill="#42b883" opacity=".5"/>
+  <circle cx="507" cy="300" r="3" fill="#42b883" opacity=".45"/>
+  <path d="M478 244c8-12 20-14 30-20" stroke="#42b883" stroke-opacity=".35" stroke-dasharray="4 5"/>
+</svg>

@@ -23,3 +23,13 @@ dist-ssr
 .cursor
 .codegraph
 .zcode
+
+# 脚手架验收脚本产物（node scripts/e2e-*.mjs）
+.e2e-out/
+
+# pnpm store（避免误落仓库）
+.pnpm-store/
+
+# VitePress docs
+docs/.vitepress/cache
+docs/.vitepress/dist

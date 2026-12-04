@@ -8,6 +8,7 @@ const TokenKey = '__token__'
 
 /**
  * 获取本地存储的 Token
+ * @description 从 localStorage 读取当前登录凭据，未登录时返回 null
  */
 export function getToken() {
   return localStorage.getItem(TokenKey)
@@ -15,6 +16,7 @@ export function getToken() {
 
 /**
  * 移除本地存储的 Token
+ * @description 退出登录或凭据失效时清理本地会话
  */
 export function removeToken(): void {
   localStorage.removeItem(TokenKey)
@@ -22,6 +24,7 @@ export function removeToken(): void {
 
 /**
  * 设置本地存储的 Token
+ * @description 登录成功后持久化凭据，供后续请求与路由守卫读取
  * @param token - Token 字符串
  */
 export function setToken(token: string): void {
