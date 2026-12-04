@@ -4,6 +4,7 @@
 
 - Node.js `^22.22.2 || ^24.15.0 || >=26.0.0`（推荐 22.23.x LTS 或 24.15+）
 - pnpm
+- Git（创建时执行 `git init`，首次安装格式化与 Husky 需要）
 - 可访问 npm registry（查询版本与安装依赖需要联网）
 
 ## 创建项目
@@ -28,6 +29,9 @@ cd <project-name>
 pnpm install
 ```
 
+> 首次 `pnpm install` 会通过 `prepare` 执行一次格式化（复用 lint-staged），完成后移除一次性脚本与 `.vue-install/format-pending`。
+> 该步骤依赖 Git 仓库，请保留创建时生成的 `.git`；若使用 `--ignore-scripts` 安装，请手动执行 `pnpm format:fix`。
+
 创建阶段只执行 `git init`，不会自动提交。安装依赖后执行首次提交：
 
 ```bash
@@ -51,6 +55,8 @@ pnpm dev
 | `pnpm build`      | 类型检查 + 构建                                   |
 | `pnpm lint`       | 代码检查                                          |
 | `pnpm lint:style` | Stylelint 检查                                    |
+| `pnpm format`     | 格式检查（oxfmt / prettier）                      |
+| `pnpm format:fix` | 格式化写入                                        |
 | `pnpm sync:types` | 生成自动导入 / 路由类型（build、lint 已自动执行） |
 
 ## 生成结构
@@ -65,7 +71,8 @@ src/
 ├── i18n/           # 国际化（可选）
 ├── theme/          # 主题（可选）
 ├── utils/request/  # Axios 封装与 API.d.ts
-└── views/          # 页面（camelCase）
+├── views/          # 页面（camelCase）
+└── scripts/        # sync-dts.mjs（构建/检查前生成类型）
 ```
 
 项目同时生成 `AGENTS.md`，约定命名、注释、接口分层与提交规范。

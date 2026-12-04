@@ -23,9 +23,11 @@ pnpm test
 
 ```bash
 pnpm test:e2e
+pnpm test:e2e:monorepo
 ```
 
-`pnpm test:e2e` 会安装依赖并构建 10 个典型组合，需要网络和 pnpm store。
+`pnpm test:e2e` 会安装依赖并构建 10 个典型组合，`pnpm test:e2e:monorepo` 会构建 mono1/mono3；
+两者都需要网络和 pnpm store，耗时数分钟。
 
 ## 提交规范
 

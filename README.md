@@ -21,6 +21,7 @@
 - **Node.js `^22.22.2 || ^24.15.0 || >=26.0.0`**（推荐 22.23.x LTS 或 24.15+）：默认的 Oxlint + Oxfmt 方案通过 Node 原生 TS 支持加载 `oxlint.config.ts`，
   且 Stylelint 18 在两种 linter 方案下都会安装，因此 Node 23.x、24.0–24.14 不受支持；切换 ESLint + Prettier 也不能规避。
 - 包管理器：pnpm（推荐）
+- Git：创建阶段执行 `git init`，首次安装格式化与 Husky 也需要 Git 仓库
 
 > 说明：pnpm 11 首次安装可能自动向项目的 `pnpm-workspace.yaml` 追加 `minimumReleaseAgeExclude`
 > （依赖最小发布年龄的供应链安全特性），属于预期行为，提交时一并带上即可。
@@ -225,26 +226,21 @@ pnpm format           # 代码格式化检查（oxfmt --check 或 prettier --che
 pnpm format:fix       # 代码格式化写入
 ```
 
-### 验证脚本
+> 首次 `pnpm install` 会通过 `prepare` 自动执行一次格式化（复用 lint-staged），完成后移除一次性脚本与 `.vue-install/format-pending`。
+> 该步骤要求项目是 Git 仓库，请保留创建时生成的 `.git`；若使用 `--ignore-scripts` 安装，请手动执行 `pnpm format:fix`。
 
-脚手架自身的验收脚本（均从仓库根目录执行，产物写入 `.e2e-out/`）：
+### 仓库验证
 
 ```bash
-node scripts/e2e-antdv-next-mobile.mjs   # Antdv Next Mobile 集成全链路（离线）
-node scripts/test-preflight.mjs          # 功能清单、前置校验与二次确认
-node scripts/e2e-template-cases.mjs      # 模板推演用例（含简写属性改写、i18n 索引安全）
-node scripts/e2e-stage5.mjs              # 组件依赖拦截与移动端视口
-node scripts/e2e-idempotency.mjs         # 重复安装幂等性与 linter 探测
-node scripts/e2e-pro-components.mjs      # Pro 高级组件：5 个 UI 库映射、Provider 包裹、幂等与报错
-node scripts/e2e-agents-md.mjs           # AGENTS.md 规范：章节、条件模块、Monorepo 边界与占位符检查
-node scripts/e2e-axios-blob.mjs          # Axios Blob 下载错误识别（HTTP 200 + JSON 错误对象）
-node scripts/e2e-monorepo.mjs            # monorepo 生成（E2E_BUILD=1 追加依赖安装与构建）
-node scripts/e2e-build.mjs               # 典型组合真实构建（需网络 + pnpm，可加 --keep 保留产物）
+pnpm lint:check         # ESLint
+pnpm format:check       # Prettier
+pnpm test               # 13 个离线/集成断言脚本
+pnpm test:e2e           # 10 个典型组合真实 install + build
+pnpm test:e2e:monorepo  # mono1 / mono3 安装与构建
 ```
 
-> `e2e-build.mjs` 会对典型组合执行 `pnpm install` + `pnpm build`（`vue-tsc` 类型检查 + `vite build`），
-> 是「生成项目可构建」的最终验收依据；可用 `node scripts/e2e-build.mjs b-mobile` 只跑单个组合。
-> 生成产物统一落在 `.e2e-out/`（已加入 `.gitignore`），pnpm store 默认写入系统临时目录，不会污染仓库。
+`test:e2e` 与 `test:e2e:monorepo` 需要网络和 pnpm store，耗时数分钟；逐项调试可执行 `node scripts/e2e-*.mjs`，
+生成产物统一落在 `.e2e-out/`（已加入 `.gitignore`），pnpm store 默认写入系统临时目录，不会污染仓库。
 
 ## 文档策略
 
