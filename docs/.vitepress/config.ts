@@ -41,6 +41,10 @@ export default defineConfig({
       ],
     },
     socialLinks: [{ icon: 'github', link: 'https://github.com/dufan3715/vue-install' }],
+    editLink: {
+      pattern: 'https://github.com/dufan3715/vue-install/edit/main/docs/:path',
+      text: '在 GitHub 编辑此页',
+    },
     footer: {
       message: 'Vue 3 + Vite + TypeScript 项目脚手架',
       copyright: 'MIT Licensed',
